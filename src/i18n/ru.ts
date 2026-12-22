@@ -19,6 +19,13 @@ export const t = {
     step: (n: number, of: number) => `Шаг ${n} из ${of}`, rakat: (n: number, of: number) => `Ракаат ${n} из ${of}`, rakats: (n: number) => count(n, 'ракаат', 'ракаата', 'ракаатов'),
     repeat: (n: number) => `Повторите ${count(n, 'раз', 'раза', 'раз')}`, pose: (title: string, sex: 'male' | 'female') => `${title}, ${sex === 'male' ? 'для мужчин' : 'для женщин'}`,
   },
+  times: {
+    title: 'Время намаза', left: (m: number) => (m < 60 ? `${m} мин` : m % 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m / 60} ч`), until: (name: string) => `до намаза ${name}`,
+    chip: (name: string, at: string, left: string) => `${name} в ${at}, через ${left}`, arc: (now: string, name: string, at: string) => `Дуга дня: сейчас ${now}, следующий ${name} в ${at}`,
+    source: {official: 'Расписание ДУМК', loading: 'Расчёт. Уточняем по расписанию ДУМК…', calc: 'Расчёт, сверьтесь с мечетью'}, loading: 'Загружаем расписание…', choose: 'Выбрать город', change: 'Сменить город',
+    fix: 'Поправить минуты', fixText: 'Если в вашей мечети время немного другое.', later: (name: string) => `${name}: на минуту позже`, earlier: (name: string) => `${name}: на минуту раньше`, minutes: (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)} мин`,
+  },
+  city: {title: 'Где вы живёте?', text: 'Нужно только для времени намаза. Город остаётся на вашем устройстве.', label: 'Город или село', none: 'Ничего не нашлось. Попробуйте название соседнего города.', hint: 'Пока есть города и сёла Казахстана.', failed: 'Не получилось загрузить список. Проверьте интернет и попробуйте ещё раз.'},
   quranCredit: (who: string, version: string) => `Аяты и перевод: QuranEnc.com, ${who}, версия ${version}`,
   stages: {intro: 'Знакомство', faith: 'Вера', purity: 'Чистота', prayer: 'Намаз', life: 'Жизнь мусульманина'},
   start: {

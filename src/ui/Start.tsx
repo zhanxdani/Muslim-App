@@ -3,6 +3,7 @@ import {useRouter} from 'next/navigation'
 import {useEffect, useRef, useState, type ReactNode} from 'react'
 import {t} from '@/i18n/ru'
 import {updateProgress, type Progress} from '@/progress/store'
+import {CityPicker} from './CityPicker'
 
 type Step = {title: string; text: string; body: (next: (change?: Partial<Progress>) => void) => ReactNode}
 const STEPS: Step[] = [
@@ -10,6 +11,7 @@ const STEPS: Step[] = [
   {...t.start.look, body: next => (['playful', 'calm'] as const).map(x => (
     <button type="button" className={`opt look-${x}`} key={x} onClick={() => next({look: x})}><b>{t.look[x]}</b><span>{t.start.look[x]}</span></button>
   ))},
+  {...t.city, body: next => <CityPicker onPick={() => next()} />},
 ]
 
 /** Первый запуск: каждый вопрос можно пропустить. */

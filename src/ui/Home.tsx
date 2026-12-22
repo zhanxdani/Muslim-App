@@ -8,11 +8,13 @@ import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady} from '@/progress/store'
 import {localDay, streak} from '@/progress/streak'
 import {Cub} from './Cub'
+import {TimesBoard, TimesChip} from './Times'
+import {useTimes} from './useTimes'
 
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number}
 
 export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) {
-  const [p] = useProgress(), ready = useReady(), router = useRouter()
+  const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes()
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
   const next = nextLesson(lessons, p), days = ready ? streak(p.days, localDay()) : 0
   const open = STAGES.filter(s => lessons.some(l => l.stage === s))
@@ -24,6 +26,7 @@ export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) 
       </header>
       <h1 className="sr">{t.home.title}</h1>
       <div className="playful-only"><Cub /></div>
+      <div className="calm-only"><TimesBoard times={times} /></div>
       <section className="card next">
         {next ? (
           <>
@@ -33,6 +36,7 @@ export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) 
           </>
         ) : <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></>}
       </section>
+      <div className="playful-only"><TimesChip times={times} /></div>
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage)
         return (

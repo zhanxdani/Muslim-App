@@ -118,3 +118,22 @@ ul{margin:6px 0 0;padding-left:20px}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .rows a,.rows div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:0 16px;border-radius:var(--r-s);text-decoration:none}
 .rows a{background:var(--card)}.rows div{border:1px solid var(--line)}
+
+/* время намаза */
+.board{display:grid;gap:4px}.board-wait{min-height:480px}
+.big{font-size:2.9rem;font-weight:var(--w);line-height:1.1;font-variant-numeric:tabular-nums;margin-top:6px}
+.arc{width:100%;max-width:420px;justify-self:center;margin:12px 0 4px}
+.times-list{list-style:none;margin:0 0 8px;padding:0;font-variant-numeric:tabular-nums}
+.times-list li{display:flex;justify-content:space-between;min-height:46px;align-items:center;border-bottom:1px solid var(--line)}
+.times-list [aria-current]{color:var(--brand);font-weight:var(--w)}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:700}
+.chip-wait{min-height:44px}
+details.card{display:block}details[open].card>*+*{margin-top:10px}
+.city{display:grid;gap:8px}.city label{font-weight:var(--w)}
+.city input{width:100%;min-height:52px;padding:0 16px;border-radius:var(--r-s);border:2px solid var(--line);background:var(--card);font-size:1.05rem}
+.rows button{width:100%;text-align:left;min-height:58px;padding:8px 16px;border-radius:var(--r-s);background:var(--card)}
+.rows button span{display:block}
+summary{cursor:pointer;font-weight:var(--w);min-height:32px;display:flex;align-items:center}
+.fixes{list-style:none;margin:0;padding:0}.fixes li{display:grid;grid-template-columns:1fr 48px 68px 48px;align-items:center;gap:6px;padding:4px 0;text-align:center}
+.fixes li>:first-child{text-align:left}
+.fixes button{min-height:46px;border-radius:var(--r-s);background:var(--bg);border:1px solid var(--line);font-size:1.3rem;font-weight:700}

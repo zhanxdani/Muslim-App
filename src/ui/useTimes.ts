@@ -1,0 +1,66 @@
+'use client'
+import {useEffect, useState} from 'react'
+import {useProgress} from '@/progress/store'
+import {addDays} from '@/progress/streak'
+import {calcDay} from '@/times/calc'
+import {loadCities, type City} from '@/times/cities'
+import {loadYear} from '@/times/muftyat'
+import {applyFix, cityNow, nextPrayer, type DayTimes, type NextPrayer} from '@/times/next'
+
+const CITY = 'put.city'
+/** Город целиком лежит рядом с прогрессом, чтобы не загружать весь список ради координат. */
+export function rememberCity(city: City) { try { localStorage.setItem(CITY, JSON.stringify(city)) } catch { /* найдём по номеру в списке */ } }
+async function cityById(id: number): Promise<City | null> {
+  try { const c = JSON.parse(localStorage.getItem(CITY) ?? 'null') as City | null; if (c?.id === id) return c } catch { /* битая запись */ }
+  const found = (await loadCities()).find(c => c.id === id) ?? null
+  if (found) rememberCity(found)
+  return found
+}
+
+export type Times =
+  | {state: 'wait'} | {state: 'no-city'}
+  | {state: 'ready'; city: City; clock: string; today: DayTimes; next: NextPrayer; source: 'official' | 'loading' | 'calc'}
+
+export function useTimes(): Times {
+  const [{cityId, fix}] = useProgress()
+  const [now, setNow] = useState<Date | null>(null)
+  const [city, setCity] = useState<City | null>(null)
+  const [missing, setMissing] = useState<number | null>(null)
+  const [tables, setTables] = useState<Record<string, DayTimes[] | 'none'>>({})
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const tick = () => setNow(new Date()), again = () => setAttempt(n => n + 1)
+    tick()
+    const timer = setInterval(tick, 5000)
+    document.addEventListener('visibilitychange', tick)
+    addEventListener('online', again)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); removeEventListener('online', again) }
+  }, [])
+  useEffect(() => {
+    let left = false
+    if (cityId !== null) cityById(cityId).then(c => { if (!left) { setCity(c); if (!c) setMissing(cityId) } }, () => { /* списка нет без сети: попробуем при появлении */ })
+    return () => { left = true }
+  }, [cityId, attempt])
+
+  const here = city?.id === cityId ? city : null
+  const date = now && here ? cityNow(now, here.tz).date : null
+  const year = date ? Number(date.slice(0, 4)) : null, december = date?.slice(5, 7) === '12'
+  useEffect(() => {
+    if (!here || !year) return
+    let left = false
+    const put = (y: number, days: DayTimes[] | 'none') => { if (!left) setTables(t => (days === 'none' && Array.isArray(t[`${here.id}.${y}`]) ? t : {...t, [`${here.id}.${y}`]: days})) }
+    for (const y of december ? [year, year + 1] : [year]) loadYear(here, y, d => put(y, d)).then(d => put(y, d), () => put(y, 'none'))
+    return () => { left = true }
+  }, [here, year, december, attempt])
+
+  if (cityId === null || missing === cityId) return now ? {state: 'no-city'} : {state: 'wait'}
+  if (!now || !here || !date) return {state: 'wait'}
+  const table = tables[`${here.id}.${year}`]
+  const day = (d: string) => {
+    const t = tables[`${here.id}.${d.slice(0, 4)}`], found = Array.isArray(t) ? t.find(x => x.date === d) : undefined
+    return applyFix(found ?? calcDay(Number(here.lat), Number(here.lng), here.tz, d), fix)
+  }
+  const today = day(date)
+  return {state: 'ready', city: here, clock: cityNow(now, here.tz).time, today, next: nextPrayer([today, day(addDays(date, 1))], now, here.tz)!, source: !table ? 'loading' : table === 'none' ? 'calc' : 'official'}
+}

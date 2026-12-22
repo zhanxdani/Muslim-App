@@ -11,7 +11,8 @@
     "check-content": "tsx scripts/check-content.ts",
     "approve": "tsx scripts/approve.ts",
     "e2e": "next build && playwright test",
-    "check-quran": "tsx scripts/check-quran.ts"
+    "check-quran": "tsx scripts/check-quran.ts",
+    "fetch-cities": "tsx scripts/fetch-cities.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

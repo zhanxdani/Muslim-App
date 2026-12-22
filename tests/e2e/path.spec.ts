@@ -11,7 +11,8 @@ test('первый запуск: ответы запоминаются, пото
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Какой вид вам нравится?')
   await page.getByRole('button', {name: /Спокойный/}).click()
   await expect(page.locator('html')).toHaveAttribute('data-look', 'calm')
-  while (await page.getByRole('button', {name: 'Пропустить'}).isVisible()) await page.getByRole('button', {name: 'Пропустить'}).click()
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Где вы живёте?')
+  await page.getByRole('button', {name: 'Пропустить'}).click()
   await expect(page).toHaveURL('/')
   expect(await saved(page)).toMatchObject({start: 'refresh', look: 'calm', met: true})
   await page.reload()
@@ -20,9 +21,9 @@ test('первый запуск: ответы запоминаются, пото
 })
 test('все вопросы первого запуска можно пропустить', async ({page}) => {
   await page.goto('/start/')
-  for (let i = 0; i < 4 && page.url().includes('/start/'); i++) {
+  for (const title of ['Что вам ближе?', 'Какой вид вам нравится?', 'Где вы живёте?']) {
+    await expect(page.getByRole('heading', {level: 1})).toHaveText(title)
     await page.getByRole('button', {name: 'Пропустить'}).click()
-    await page.waitForTimeout(100)
   }
   await expect(page).toHaveURL('/')
   expect(await saved(page)).toMatchObject({start: null, look: 'playful', met: true})
