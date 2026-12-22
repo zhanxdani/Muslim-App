@@ -137,3 +137,12 @@ summary{cursor:pointer;font-weight:var(--w);min-height:32px;display:flex;align-i
 .fixes{list-style:none;margin:0;padding:0}.fixes li{display:grid;grid-template-columns:1fr 48px 68px 48px;align-items:center;gap:6px;padding:4px 0;text-align:center}
 .fixes li>:first-child{text-align:left}
 .fixes button{min-height:46px;border-radius:var(--r-s);background:var(--bg);border:1px solid var(--line);font-size:1.3rem;font-weight:700}
+
+/* профиль */
+progress{appearance:none;width:100%;height:10px;border:0;border-radius:99px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--star);border-radius:99px}progress::-moz-progress-bar{background:var(--star);border-radius:99px}
+.marks legend{font-size:.95rem}.marks span{padding:0 14px;background:var(--bg)}
+.pair{display:flex;flex-wrap:wrap;gap:10px}
+.file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file:focus-within{outline:3px solid var(--no);outline-offset:2px}
+.card .chips span{background:var(--bg)}

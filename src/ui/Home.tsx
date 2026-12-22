@@ -6,7 +6,8 @@ import {STAGES, type Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady} from '@/progress/store'
-import {localDay, streak} from '@/progress/streak'
+import {streak} from '@/progress/streak'
+import {useToday} from '@/progress/useToday'
 import {Cub} from './Cub'
 import {TimesBoard, TimesChip} from './Times'
 import {useTimes} from './useTimes'
@@ -14,9 +15,9 @@ import {useTimes} from './useTimes'
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number}
 
 export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) {
-  const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes()
+  const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes(), today = useToday()
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
-  const next = nextLesson(lessons, p), days = ready ? streak(p.days, localDay()) : 0
+  const next = nextLesson(lessons, p), days = today ? streak(p.days, today) : 0
   const open = STAGES.filter(s => lessons.some(l => l.stage === s))
   return (
     <div className="home page">
