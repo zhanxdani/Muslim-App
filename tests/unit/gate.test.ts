@@ -1,18 +1,17 @@
-import {expect, test, vi} from 'vitest'
-import gate from '../../gate/worker'
+import {expect, test} from 'vitest'
+import gate from '../../gate/middleware'
 
 const CODE = '4821 7390 56'
-const assets = () => ({fetch: vi.fn(async (r: Request) => new Response(`файл ${new URL(r.url).pathname}`, {headers: {etag: 'x'}}))})
-const ask = (path: string, {code = CODE, cookie, ASSETS = assets()}: {code?: string; cookie?: string; ASSETS?: ReturnType<typeof assets>} = {}) =>
-  gate.fetch(new Request(`https://put.example${path}`, {headers: cookie ? {cookie} : {}}), {ASSETS, CODE: code})
+const ask = (path: string, {code = CODE, cookie}: {code?: string; cookie?: string} = {}) => gate(new Request(`https://put.example${path}`, {headers: cookie ? {cookie} : {}}), undefined, code)
+const passed = (r: Response) => r.headers.get('x-middleware-next') === '1'
 const enter = async (code = CODE) => (await ask(`/?kod=${encodeURIComponent(code)}`)).headers.get('set-cookie')!.split(';')[0]!
 
 test('без кода виден только вход, сами страницы не отдаются', async () => {
   for (const path of ['/', '/urok/purity-01/', '/urok/purity-01/index.txt', '/_next/static/a.js', '/sw.js', '/namaz/fajr/', '/нет/']) {
-    const ASSETS = assets(), r = await ask(path, {ASSETS})
+    const r = await ask(path)
     expect(r.status, path).toBe(401)
     expect(await r.text(), path).toContain('Закрытый показ')
-    expect(ASSETS.fetch, path).not.toHaveBeenCalled()
+    expect(passed(r), path).toBe(false)
   }
 })
 test('ссылка с кодом впускает и убирает код из адреса', async () => {
@@ -24,7 +23,7 @@ test('ссылка с кодом впускает и убирает код из 
   expect(cookie).not.toContain('4821739056')
   const page = await ask('/urok/purity-01/', {cookie: `other=1; ${cookie.split(';')[0]}`})
   expect(page.status).toBe(200)
-  expect(await page.text()).toBe('файл /urok/purity-01/')
+  expect(passed(page)).toBe(true)
 })
 test('код можно набрать с пробелами и чёрточками', async () => {
   expect((await ask('/?kod=48-217+39%20056')).status).toBe(303)
@@ -43,7 +42,7 @@ test('чужая или старая отметка о входе не дейс�
 })
 test('если код не задан или короткий, не войти никому', async () => {
   for (const code of ['', '1234', undefined as unknown as string]) {
-    const r = await gate.fetch(new Request('https://put.example/?kod='), {ASSETS: assets(), CODE: code})
+    const r = await gate(new Request('https://put.example/?kod='), undefined, code)
     expect(r.status).toBe(503)
     expect(r.headers.get('set-cookie')).toBeNull()
   }
@@ -54,7 +53,7 @@ test('поисковики не запоминают ни вход, ни стр�
   expect(door.headers.get('cache-control')).toBe('no-store')
 })
 test('значок и описание приложения открыты: браузер просит их без отметки о входе', async () => {
-  for (const path of ['/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png']) expect((await ask(path)).status, path).toBe(200)
+  for (const path of ['/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png']) expect(passed(await ask(path)), path).toBe(true)
 })
 test('адрес с двумя косыми чертами не уводит на чужой сайт', async () => {
   expect((await ask('//evil.example/?kod=4821739056')).headers.get('location')).toMatch(/^https:\/\/put\.example\//)

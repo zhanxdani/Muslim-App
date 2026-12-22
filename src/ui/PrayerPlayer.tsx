@@ -9,6 +9,7 @@ import {DraftBadge} from './DraftBadge'
 import {Pose, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {Report} from './Report'
+import {PRAYER_SKY} from './scene/sky'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
 import {useWakeLock} from './useWakeLock'
@@ -48,17 +49,18 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
     go(e.clientX > left + width / 2 ? at + 1 : at - 1)
   }
   return (
-    <Solo closeHref="/namaz/" closeLabel={t.prayer.close} step={at + 1} total={steps.length} label={t.prayer.step(at + 1, steps.length)}>
-      <h1 className="kicker">{guide.title}</h1>
-      <div className="row"><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
-      <article className="card step" data-testid="step" onClick={tap}>
-        <Pose id={step.pose} sex={sex} art={art} title={step.title} />
+    <Solo stage="prayer" closeHref="/namaz/" closeLabel={t.prayer.close} step={at + 1} total={steps.length} label={t.prayer.step(at + 1, steps.length)}>
+      <div className="row head"><h1 className="kicker">{guide.title}</h1><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
+      <article className="card two step" data-testid="step" onClick={tap}>
+        <div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div>
+        <div className="say">
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
         <p className="arabic" lang="ar" dir="rtl">{step.arabic}</p>
         <p className="lines"><b>{step.translit}</b></p>
         {step.repeat > 1 && <p className="times">{t.prayer.repeat(step.repeat)}</p>}
         <p className={step.translation.includes('\n') ? 'lines many' : 'lines'}>{step.translation}</p>
         <div className="note"><p>{step.note}</p>{step.bySex && <BySexText text={step.bySex} />}</div>
+        </div>
       </article>
       <div className="pager sticky">
         <button type="button" className="btn quiet" onClick={() => go(at - 1)} disabled={at === 0}>{t.back}</button>

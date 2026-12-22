@@ -29,7 +29,7 @@ export function QuestionRun({questions, repeatWrong, onStep, onFinish}: Props) {
     setPicked(null)
   }
   return (
-    <div className="card">
+    <div className="card ask">
       <h2 ref={head} tabIndex={-1}>{q.prompt}</h2>
       <div className="options">
         {q.options.map((o, i) => (

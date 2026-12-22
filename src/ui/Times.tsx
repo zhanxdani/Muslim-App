@@ -6,6 +6,8 @@ import {TIMES, useProgress, type TimeId} from '@/progress/store'
 import {cityName} from '@/times/cities'
 import {CityPicker} from './CityPicker'
 import {DayArc} from './DayArc'
+import {SkyBand} from './scene/Land'
+import {useSky} from './scene/useSky'
 import {useTimes, type Times} from './useTimes'
 
 /** Одна строка для лёгкого вида. */
@@ -21,14 +23,16 @@ export function TimesBoard({times}: {times: Times}) {
   const {city, clock, today, next, source} = times
   return (
     <section className="board">
-      <p className="small soft">{cityName(city)}, {clock}</p>
-      <p className="big">{t.times.left(next.inMinutes)}</p>
-      <p>{t.times.until(t.prayers[next.id])}</p>
+      <div className="left">
+        <p>{cityName(city)}, {clock}</p>
+        <p className="big">{t.times.left(next.inMinutes)}</p>
+        <p className="until">{t.times.until(t.prayers[next.id])}</p>
+        <p className="small" role="status">{t.times.source[source]}</p>
+      </div>
       <DayArc day={today} clock={clock} next={next} />
       <ul className="times-list" aria-label={t.times.title}>
         {TIMES.map(id => <li key={id} aria-current={id === next.id && next.date === today.date ? 'time' : undefined}><span>{t.prayers[id]}</span><span>{today[id]}</span></li>)}
       </ul>
-      <p className="small soft" role="status">{t.times.source[source]}</p>
     </section>
   )
 }
@@ -56,6 +60,14 @@ function Fixes() {
 }
 export function TimesPage() {
   const times = useTimes(), [choosing, setChoosing] = useState(false)
-  if (choosing || times.state === 'no-city') return <><p className="soft">{t.city.text}</p><CityPicker focus={choosing} onPick={() => setChoosing(false)} /></>
-  return <><TimesBoard times={times} /><button type="button" className="link" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></>
+  useSky(times)
+  const picking = choosing || times.state === 'no-city'
+  return (
+    <>
+      <SkyBand land={picking ? 'land' : 'hills'} className={picking ? 'top pick' : 'top clock'}>
+        <div className="wrap"><h1>{t.times.title}</h1>{picking ? <><p>{t.city.text}</p><CityPicker focus={choosing} onPick={() => setChoosing(false)} /></> : <TimesBoard times={times} />}</div>
+      </SkyBand>
+      {!picking && <div className="wrap tools"><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></div>}
+    </>
+  )
 }

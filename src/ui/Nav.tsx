@@ -11,6 +11,7 @@ const TABS: {id: Tab; href: string; icon: string}[] = [
 export function Nav({active}: {active?: Tab}) {
   return (
     <nav className="nav" aria-label={t.nav.label}>
+      <img src="/icon.svg" alt="" width="44" height="44" />
       {TABS.map(({id, href, icon}) => (
         <Link key={id} href={href} aria-current={id === active ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>

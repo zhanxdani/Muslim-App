@@ -12,6 +12,7 @@ import {Picture, Pose, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
+import {SkyBand} from './scene/Land'
 import {Solo} from './Solo'
 import {Sources, sourceText} from './Sources'
 
@@ -23,7 +24,7 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
   const head = useRef<HTMLHeadingElement>(null)
   const count = lesson.cards.length
   const at = Math.min(step ?? p.at[lesson.id] ?? 0, count)
-  const card = lesson.cards[at]
+  const card = lesson.cards[at], cub = art['hero-cub']
 
   const go = (n: number) => {
     if (n < 0 || n > count) return
@@ -48,22 +49,26 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
 
   const total = count + asked.of, now = end ? total : at + (card ? 0 : asked.n)
   return (
-    <Solo closeLabel={t.lesson.close} step={now} total={total} label={t.lesson.progress(now, total)}>
-      <h1 className="kicker">{lesson.title}</h1>
-      <DraftBadge approved={lesson.approved} review={lesson.review} />
+    <Solo stage={lesson.stage} closeLabel={t.lesson.close} step={now} total={total} label={t.lesson.progress(now, total)}>
+      <div className="row head"><h1 className="kicker">{lesson.title}</h1><DraftBadge approved={lesson.approved} review={lesson.review} /></div>
       {end ? (
         <section className="card finish">
+          <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}</SkyBand>
           <h2 ref={el => el?.focus()} tabIndex={-1}>{t.lesson.done}</h2>
           {end.fresh && <p className="xp playful-only">{t.lesson.xp(10)}</p>}
+          <Link href="/" className="btn wide">{t.lesson.finish}</Link>
           <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} />
           <Report place={lesson.id} />
-          <Link href="/" className="btn wide">{t.lesson.finish}</Link>
         </section>
       ) : card ? (
         <>
-          <article className="card">
+          <article className="card two" key={card.id}>
+            <div className="view">
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
             {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}
+            {!card.assetId && !card.pose && <SkyBand land={lesson.stage === 'purity' ? 'river' : 'land'} />}
+            </div>
+            <div className="say">
             <h2 ref={head} tabIndex={-1}>{card.title}</h2>
             <p>{card.body}</p>
             {card.ayah && (
@@ -76,8 +81,9 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
             {card.bySex && <BySexText text={card.bySex} />}
             {(card.bySex || card.pose) && <SexSwitch />}
             {card.why && <p className="why"><b>{t.lesson.why}</b> {card.why}</p>}
+            </div>
           </article>
-          <div className="pager">
+          <div className="pager sticky">
             <button type="button" className="btn quiet" onClick={() => go(at - 1)} disabled={at === 0}>{t.back}</button>
             <button type="button" className="btn" onClick={() => go(at + 1)}>{t.next}</button>
           </div>

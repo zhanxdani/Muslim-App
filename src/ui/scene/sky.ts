@@ -1,0 +1,30 @@
+import type {DayTimes} from '@/times/next'
+import {toMinutes} from '@/times/next'
+
+/** Небо в приложении такое же, как за окном. Между восходом и асром день, после магриба закат, после иши ночь. */
+export const SKIES = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
+export type Sky = (typeof SKIES)[number]
+export const PRAYER_SKY = {fajr: 'fajr', dhuhr: 'day', asr: 'asr', maghrib: 'maghrib', isha: 'isha', witr: 'isha'} as const satisfies Record<string, Sky>
+/** Когда начинаются фаджр, восход, аср, магриб и иша, в минутах от полуночи. */
+export type Marks = [fajr: number, sunrise: number, asr: number, maghrib: number, isha: number]
+export const SKY_KEY = 'put.sky'
+/** Пока город не выбран. */
+export const USUAL: Marks = [300, 420, 930, 1110, 1200]
+
+export function skyAt(minute: number, [fajr, sunrise, asr, maghrib, isha]: Marks): Sky {
+  if (isha > maghrib ? minute >= isha || minute < fajr : minute >= isha && minute < fajr) return 'isha'
+  return minute < sunrise && minute >= fajr ? 'fajr' : minute < asr && minute >= sunrise ? 'day' : minute < maghrib && minute >= asr ? 'asr' : 'maghrib'
+}
+export const marksOf = (d: DayTimes): Marks => [toMinutes(d.fajr), toMinutes(d.sunrise), toMinutes(d.asr), toMinutes(d.maghrib), toMinutes(d.isha)]
+
+type Saved = {tz: number; marks: Marks}
+function saved(): Saved | null {
+  try { const s = JSON.parse(localStorage.getItem(SKY_KEY) ?? 'null') as Saved | null; return s && s.marks.length === 5 && s.marks.every(Number.isFinite) && Number.isFinite(s.tz) ? s : null } catch { return null }
+}
+/** Небо на сейчас. Часы городские: телефон может быть в другом поясе. */
+export function skyNow(now = new Date(), s = saved()): Sky {
+  if (!s) return skyAt(now.getHours() * 60 + now.getMinutes(), USUAL)
+  return skyAt((((now.getUTCHours() * 60 + now.getUTCMinutes() + s.tz * 60) % 1440) + 1440) % 1440, s.marks)
+}
+export function rememberSky(day: DayTimes, tz: number) { try { localStorage.setItem(SKY_KEY, JSON.stringify({tz, marks: marksOf(day)} satisfies Saved)) } catch { /* небо пойдёт по обычным часам */ } }
+export function paintSky() { document.documentElement.dataset.sky = skyNow() }

@@ -6,5 +6,5 @@ process.env.GATE_CODE ??= readFileSync('.dev.vars', 'utf8').match(/CODE="?(\d+)/
 export default defineConfig({
   testDir: 'tests/gate', fullyParallel: true, workers: 3, reporter: 'line', timeout: 45_000, expect: {timeout: 10_000},
   use: {baseURL: live ?? 'http://localhost:4175', viewport: {width: 390, height: 844}, locale: 'ru-RU'},
-  webServer: live ? undefined : {command: 'wrangler dev --port 4175 --local', url: 'http://localhost:4175/robots.txt', reuseExistingServer: false, timeout: 30_000},
+  webServer: live ? undefined : {command: 'tsx scripts/gate-server.ts 4175', url: 'http://localhost:4175/robots.txt', reuseExistingServer: false, timeout: 30_000},
 })

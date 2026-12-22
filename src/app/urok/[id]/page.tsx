@@ -15,6 +15,6 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({tit
 export default async function LessonPage(props: Props) {
   const lesson = await find(props)
   if (!lesson) notFound()
-  const {art, books} = loadContent(config.mode), used = lesson.cards.flatMap(cardArt)
+  const {art, books} = loadContent(config.mode), used = [...lesson.cards.flatMap(cardArt), 'hero-cub']
   return <LessonPlayer lesson={lesson} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
 }

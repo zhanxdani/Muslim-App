@@ -1,5 +1,5 @@
 /** Собирает лист проверки для имама из папки content/: docs/imam-sheet/index.html. Запуск: npm run imam-sheet */
-import {writeFileSync} from 'node:fs'
+import {readFileSync, writeFileSync} from 'node:fs'
 import {loadContent} from '../src/content/load'
 import type {Card, PrayerStep, Question, Source} from '../src/content/schema'
 import {t} from '../src/i18n/ru'
@@ -23,6 +23,7 @@ const ASK: [string, string][] = [
   ['Купание в пятницу', 'Хадис говорит о нём строго, учёные мазхаба считают его сунной. Так и написано. Верно?'],
   ['Рисунки людей', 'Лица нарисованы без черт. Подходят ли такие рисунки? Все они ниже на этой странице.'],
   ['Помощник приложения', 'Можно ли показывать детёныша снежного барса? Он не совершает намаз и не говорит о религии. На открытом сайте его пока нет.'],
+  ['Пейзаж и дорожка уроков', 'Сайт украшен горами, мечетью и небом, которое меняется к каждому намазу. Уроки о намазе стоят вдоль ковровой дорожки с узором, внизу экрана есть полоса с узором молитвенных арок. Уместно ли это? Снимок ниже, в разделе «Рисунки».'],
   ['Названия уровней', '«Интересующийся», «Ученик», «Знающий основы». Подходят?'],
   ['Очки за намаз', 'За уроки человек получает очки. За отметку «я прочитал намаз» очков сейчас нет. Можно ли их давать, или это вредит искренности?'],
 ]
@@ -79,7 +80,7 @@ a{color:inherit;overflow-wrap:anywhere}
 .ask{padding:0;margin:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 32px}
 .ask li{counter-increment:n}.ask h3::before{content:counter(n) ". "}
 .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 32px}.toc a{padding:11px 0;border-bottom:1px solid var(--line)}
-.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.pics figure{margin:0}.pics svg{width:100%;height:auto;display:block;background:#d4f1f2;border-radius:12px}figcaption{font-size:14px;margin-top:4px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.pics figure{margin:0}.vid{display:block;width:100%;max-width:560px;border-radius:12px;margin:0 0 16px}.pics svg{width:100%;height:auto;display:block;background:#d4f1f2;border-radius:12px}figcaption{font-size:14px;margin-top:4px}
 .pale{background:var(--pale)}
 article{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px 40px;padding:20px 0;border-top:1px solid var(--line)}
 article ul{margin:0;padding:0;list-style:none;font-size:14px}article ul li{margin-bottom:10px}article ol{margin:0 0 8px;padding-left:22px}
@@ -99,7 +100,7 @@ ${books.map(b => `<p>${esc(b.title)}: ${b.url ? `<a href="${esc(b.url)}">${esc(b
 <p>Хадис ат-Тирмизи № 3334 (урок «${esc(lessons[0]!.title)}») Ахмад Шакир и аль-Албани назвали хорошим, Зубайр Али Заи слабым.</p></section>
 <section><h2>Содержание</h2><nav class="toc">${parts.map(x => `<a href="#${x.id}">${esc(x.title)}</a>`).join('')}<a href="#pictures">Рисунки</a></nav></section>
 ${parts.map((x, i) => `<section id="${x.id}"${i % 2 ? '' : ' class="pale"'}><h2>${esc(x.title)}</h2>${x.html}</section>`).join('\n')}
-<section id="pictures"><h2>Рисунки</h2><div class="pics">${pictures.map(a => `<figure>${art[a.id]}<figcaption>${esc(shows(a.id))}</figcaption></figure>`).join('')}</div></section>
+<section id="pictures"><h2>Рисунки</h2><img class="vid" alt="Главная страница: горы, мечеть, река с уроками о чистоте и ковровая дорожка с уроками о намазе" src="data:image/jpeg;base64,${readFileSync('docs/imam-sheet/glavnaya.jpg', 'base64')}"><div class="pics">${pictures.map(a => `<figure>${art[a.id]}<figcaption>${esc(shows(a.id))}</figcaption></figure>`).join('')}</div></section>
 </body></html>
 `)
 console.log(`Лист собран: ${parts.length} разделов, вопросов ${ASK.length}, рисунков ${pictures.length}`)

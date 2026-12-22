@@ -3,6 +3,8 @@ import type {ReactNode} from 'react'
 import '@fontsource-variable/onest/wght.css'
 import '@fontsource-variable/nunito/wght.css'
 import '@fontsource/scheherazade-new/arabic-500.css'
+import '@fontsource/kurale/400.css'
+import '@/ui/scene/scene.css'
 import '@/ui/looks.css'
 import {config} from '@/config'
 import {bootScript} from '@/progress/boot'
@@ -19,7 +21,7 @@ export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewp
 
 export default function Layout({children}: {children: ReactNode}) {
   return (
-    <html lang="ru" data-look="playful" suppressHydrationWarning>
+    <html lang="ru" data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
       <body>{children}<Offline /></body>
     </html>

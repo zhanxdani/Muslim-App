@@ -8,11 +8,12 @@ export function DayArc({day, clock, next}: {day: DayTimes; clock: string; next: 
   const light = clock >= day.sunrise && clock < day.maghrib, sun = point(clock), noon = point(day.dhuhr), asr = point(day.asr)
   return (
     <svg className="arc" viewBox="0 0 260 138" role="img" aria-label={t.times.arc(clock, t.prayers[next.id], next.at)}>
-      <path d="M26 112A104 92 0 0 1 234 112" fill="none" stroke="var(--line)" strokeWidth="3" />
-      {light && <path d={`M26 112A104 92 0 0 1 ${sun[0]} ${sun[1]}`} fill="none" stroke="var(--brand)" strokeWidth="3" />}
+      <path d="M26 112A104 92 0 0 1 234 112" fill="none" stroke="var(--line)" strokeWidth="4" strokeDasharray="1 9" strokeLinecap="round" />
+      {light && <path d={`M26 112A104 92 0 0 1 ${sun[0]} ${sun[1]}`} fill="none" stroke="var(--brand)" strokeWidth="4" strokeLinecap="round" />}
       <path d="M8 112h244" stroke="var(--line)" />
-      {[noon, asr].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill="var(--bg)" stroke="var(--ink)" strokeWidth="2" />)}
-      {light && <circle cx={sun[0]} cy={sun[1]} r="10" fill="#ffd97a" stroke="#c98a00" strokeWidth="1" />}
+      {[noon, asr].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill="var(--s2)" stroke="var(--ink)" strokeWidth="2" />)}
+      {light && <circle cx={sun[0]} cy={sun[1]} r="22" fill="var(--halo)" opacity=".45" />}
+      {light && <circle cx={sun[0]} cy={sun[1]} r="13" fill="var(--orb)" />}
       <g fill="var(--soft)" fontSize="13">
         <text x="8" y="131">{day.sunrise}</text><text x="252" y="131" textAnchor="end">{day.maghrib}</text>
         <text x={noon[0] - 8} y={noon[1] - 11} textAnchor="end">{t.prayers.dhuhr}</text><text x={asr[0] + 11} y={asr[1] - 5}>{t.prayers.asr}</text>

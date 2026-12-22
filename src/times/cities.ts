@@ -13,6 +13,10 @@ const RU: Record<number, string[]> = {
 const TOWN = / қаласы$/
 export const cityName = (c: City) => RU[c.id]?.[0] ?? c.title.replace(TOWN, '')
 
+/** Кого показать сразу, чтобы не печатать: Алматы, Астана, Шымкент, Актобе, Караганда, Тараз, Усть-Каменогорск, Атырау. */
+const BIG = [72, 3, 57, 20, 39, 35, 30, 18]
+export const bigCities = (cities: City[]) => BIG.flatMap(id => cities.find(c => c.id === id) ?? [])
+
 const SAME: Record<string, string> = {қ: 'к', ғ: 'г', ә: 'а', ө: 'о', ұ: 'у', ү: 'у', і: 'и', ң: 'н', һ: 'х', ё: 'е', э: 'е', ы: 'и', й: 'и'}
 const plain = (s: string) => s.toLowerCase().replace(/[қғәөұүіңһёэый]/g, c => SAME[c]!).replace(/[^a-zа-я0-9]|[ъь]/g, '')
 
