@@ -1,6 +1,6 @@
 import {z} from 'zod'
+import {STAGES} from './stages'
 
-export const STAGES = ['intro', 'faith', 'purity', 'prayer', 'life'] as const
 export const POSES = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'jalsa', 'qada', 'salam'] as const
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as const
 
@@ -40,7 +40,7 @@ export type BySex = z.infer<typeof BySex>
 export type Card = z.infer<typeof Card>
 export type Question = z.infer<typeof Question>
 export type Review = z.infer<typeof Review>
-export type Stage = (typeof STAGES)[number]
+export {STAGES, type Stage} from './stages'
 export type PoseId = (typeof POSES)[number]
 export type PrayerId = (typeof PRAYERS)[number]
 export type Sex = 'male' | 'female'

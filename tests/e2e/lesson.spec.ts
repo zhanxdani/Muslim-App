@@ -50,6 +50,7 @@ test('стрелки листают карточки, назад тоже', asyn
   await expect(card(page, 'Умыть лицо')).toBeVisible()
 })
 test('закрыли на третьей карточке: возврат на третью', async ({page}) => {
+  await seed(page, {})
   await page.goto(url)
   await next(page).click()
   await next(page).click()

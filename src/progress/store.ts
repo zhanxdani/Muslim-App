@@ -73,6 +73,7 @@ function show(p: Progress) {
   state = p
   document.documentElement.dataset.look = p.look
   document.documentElement.style.setProperty('--scale', String(p.scale))
+  if (p.met) delete document.documentElement.dataset.new
   listeners.forEach(f => f())
 }
 const snapshot = () => (state ??= read())
