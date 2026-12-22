@@ -6,10 +6,13 @@ import '@fontsource/scheherazade-new/arabic-500.css'
 import '@/ui/looks.css'
 import {config} from '@/config'
 import {bootScript} from '@/progress/boot'
+import {Offline} from '@/ui/Offline'
 
 export const metadata: Metadata = {
   title: {default: config.name, template: `%s · ${config.name}`},
   description: config.description,
+  appleWebApp: {capable: true, title: config.name, statusBarStyle: 'default'},
+  icons: {icon: [{url: '/icon.svg', type: 'image/svg+xml'}, {url: '/icon-192.png', sizes: '192x192'}], apple: '/apple-icon.png'},
   robots: config.mode === 'preview' ? {index: false, follow: false} : undefined,
 }
 export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewportFit: 'cover'}
@@ -18,7 +21,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang="ru" data-look="playful" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body>{children}</body>
+      <body>{children}<Offline /></body>
     </html>
   )
 }

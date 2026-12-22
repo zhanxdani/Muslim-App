@@ -1,0 +1,59 @@
+import {globSync, readFileSync} from 'node:fs'
+import {expect, test} from '@playwright/test'
+import {config} from '../../src/config'
+import {isApproved} from '../../src/content/review'
+import {seed} from './helpers'
+
+const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).map(f => [f, readFileSync(f, 'utf8')] as const)
+/** Куски текста без кавычек и переносов: в разных файлах сборки они записаны по-разному. */
+const pieces = (x: unknown): string[] =>
+  typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
+  : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (k === 'review' ? [] : pieces(v))) : []
+const secret = globSync('content/{lessons,tests,prayers}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
+
+test('в открытой сборке нет ни строки без отметки имама', () => {
+  test.skip(!secret.length, 'всё проверено')
+  const open = files('out-public'), closed = files('out')
+  expect(open.length).toBeGreaterThan(20)
+  for (const [name, item] of secret) {
+    const all = [...new Set(pieces(item))]
+    expect(all.length, name).toBeGreaterThan(5)
+    // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает
+    expect(all.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
+    expect(all.filter(p => open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
+  }
+  const art = (JSON.parse(readFileSync('content/assets.json', 'utf8')) as {file: string; kind: string; review: unknown}[]).filter(a => a.kind === 'art' && !a.review)
+  for (const a of art) {
+    const line = /d="([^"]{40,})"/.exec(readFileSync(`content/${a.file}`, 'utf8'))![1]!
+    expect(closed.some(([, text]) => text.includes(line)), a.file).toBe(true)
+    expect(open.some(([, text]) => text.includes(line)), a.file).toBe(false)
+  }
+})
+test('закрытый показ спрятан от поисковиков, открытый нет', async ({request}) => {
+  expect(await (await request.get('/robots.txt')).text()).toMatch(/Disallow: \/\s*$/m)
+  for (const [f, text] of files('out').filter(([f]) => f.endsWith('.html'))) expect(text, f).toContain('noindex')
+  expect(readFileSync('out-public/robots.txt', 'utf8')).not.toMatch(/Disallow: \/\s*$/m)
+  expect(readFileSync('out-public/index.html', 'utf8')).not.toContain('noindex')
+})
+test('открытый сайт без проверенных текстов честно говорит, что уроки готовятся', async ({page}) => {
+  const base = 'http://localhost:4174'
+  await seed(page, {})
+  await page.goto(base)
+  await expect(page.getByText('Уроки готовятся')).toBeVisible()
+  await expect(page.getByText('Все готовые уроки пройдены')).toHaveCount(0)
+  await page.goto(`${base}/namaz/`)
+  await expect(page.getByText('Скоро')).toHaveCount(6)
+  await page.goto(`${base}/urok/purity-02/`)
+  await expect(page.getByRole('heading', {name: 'Такой страницы нет'})).toBeVisible()
+  await page.getByRole('link', {name: 'На главную'}).click()
+  await expect(page).toHaveURL(`${base}/`)
+})
+test('имя и значок приложения берутся из настроек', async ({request}) => {
+  const m = await (await request.get('/manifest.webmanifest')).json()
+  expect(m).toMatchObject({name: config.name, short_name: config.name, lang: 'ru', start_url: '/', display: 'standalone'})
+  for (const icon of m.icons) {
+    const r = await request.get(icon.src)
+    expect(r.ok(), icon.src).toBe(true)
+    if (icon.type === 'image/png') { const b = await r.body(); expect(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`).toBe(icon.sizes) }
+  }
+})

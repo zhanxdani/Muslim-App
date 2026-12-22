@@ -1,0 +1,36 @@
+import AxeBuilder from '@axe-core/playwright'
+import {expect, test, type Page} from '@playwright/test'
+import {LOOKS, seed} from './helpers'
+
+const next = (page: Page) => page.getByRole('button', {name: 'Дальше'}).click()
+const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
+  ['главная', '/'], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
+  ['время', '/vremya/', p => p.getByText('Поправить минуты').click()], ['профиль', '/profil/'], ['урок', '/urok/purity-02/'],
+  ['вопрос', '/urok/purity-02/', async p => { while (!(await p.getByRole('group').or(p.locator('.options')).first().isVisible())) await next(p) }],
+  ['выбор города', '/vremya/', async p => { await p.getByRole('button', {name: 'Сменить город'}).click(); await p.getByRole('searchbox').fill('абай'); await p.getByRole('listitem').first().waitFor() }],
+  ['не найдено', '/net-takoy/'],
+]
+for (const look of LOOKS) for (const [name, url, act] of SCREENS)
+  test(`доступность: ${name}, ${look}`, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 780})
+    await page.clock.setFixedTime(new Date('2026-12-21T08:29:00Z'))
+    await page.route('https://api.muftyat.kz/**', r => r.abort())
+    await seed(page, {look, cityId: 72, xp: 20, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}})
+    await page.goto(url)
+    await act?.(page)
+    const {violations} = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
+    expect(violations.map(v => `${v.impact} ${v.id}: ${v.nodes.map(n => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).slice(0, 3).join(' | ')}`)).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+test('намаз проходится с клавиатуры', async ({page}) => {
+  await seed(page, {})
+  await page.goto('/namaz/')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', {name: 'К содержанию'})).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', {name: /Фаджр/})).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', {name: 'Начальный такбир'})).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', {name: 'Стояние: восхваление'})).toBeFocused()
+})

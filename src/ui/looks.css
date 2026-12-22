@@ -146,3 +146,6 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file:focus-within{outline:3px solid var(--no);outline-offset:2px}
 .card .chips span{background:var(--bg)}
+
+/* новая версия */
+.update{max-width:600px;margin:12px auto 0;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:var(--r-s)}

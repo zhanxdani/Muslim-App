@@ -35,7 +35,7 @@ export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) 
             <h2>{next.title}</h2>
             <Link href={`/urok/${next.id}/`} className="btn">{p.at[next.id] ? t.home.resume : t.home.begin}</Link>
           </>
-        ) : <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></>}
+        ) : lessons.length ? <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></> : <><h2>{t.home.none}</h2><p>{t.home.noneText}</p></>}
       </section>
       <div className="playful-only"><TimesChip times={times} /></div>
       {open.map(stage => {
