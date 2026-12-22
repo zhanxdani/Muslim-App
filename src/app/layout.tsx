@@ -5,7 +5,7 @@ import '@fontsource-variable/nunito/wght.css'
 import '@fontsource/scheherazade-new/arabic-500.css'
 import '@/ui/looks.css'
 import {config} from '@/config'
-import {lookScript} from '@/ui/LookProvider'
+import {bootScript} from '@/progress/store'
 
 export const metadata: Metadata = {
   title: {default: config.name, template: `%s · ${config.name}`},
@@ -17,7 +17,7 @@ export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewp
 export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang="ru" data-look="playful" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{__html: lookScript}} /></head>
+      <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
       <body>{children}</body>
     </html>
   )
