@@ -8,12 +8,13 @@ import {completeLesson, saveSpot, useProgress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
+import {Picture, type Art} from './Pose'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
 
-export function LessonPlayer({lesson, books}: {lesson: Marked<Lesson>; books: Book[]}) {
+export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; books: Book[]; art: Art}) {
   const [p, update] = useProgress()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
@@ -60,6 +61,7 @@ export function LessonPlayer({lesson, books}: {lesson: Marked<Lesson>; books: Bo
       ) : card ? (
         <>
           <article className="card">
+            {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
             <h2 ref={head} tabIndex={-1}>{card.title}</h2>
             <p>{card.body}</p>
             {card.bySex && <><BySexText text={card.bySex} /><SexSwitch /></>}

@@ -27,7 +27,7 @@ export const Lesson = z.strictObject({
 })
 export const StageTest = z.strictObject({id, stage: z.enum(STAGES), questions: z.array(Question).length(10), review: Review})
 export const PrayerStep = z.strictObject({
-  id, title: text, pose: z.enum(POSES), arabic: text, translit: text, translation: text, repeat: z.number().int().min(1),
+  id, rakat: z.number().int().min(1).max(4), title: text, pose: z.enum(POSES), arabic: text, translit: text, translation: text, repeat: z.number().int().min(1),
   note: text, bySex: BySex.optional(), audioId: id.optional(), sources,
 })
 export const PrayerGuide = z.strictObject({id: z.enum(PRAYERS), title: text, rakats: z.number().int().min(1).max(4), steps: z.array(PrayerStep).min(1), review: Review})

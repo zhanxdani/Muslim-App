@@ -1,1 +1,98 @@
-[]
+[
+  {
+    "id": "pose-takbir-male",
+    "kind": "art",
+    "file": "art/pose-takbir-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qiyam-male",
+    "kind": "art",
+    "file": "art/pose-qiyam-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qawma-male",
+    "kind": "art",
+    "file": "art/pose-qawma-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-ruku-male",
+    "kind": "art",
+    "file": "art/pose-ruku-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-sujud-male",
+    "kind": "art",
+    "file": "art/pose-sujud-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-jalsa-male",
+    "kind": "art",
+    "file": "art/pose-jalsa-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qada-male",
+    "kind": "art",
+    "file": "art/pose-qada-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-salam-male",
+    "kind": "art",
+    "file": "art/pose-salam-male.svg",
+    "review": null
+  },
+  {
+    "id": "pose-takbir-female",
+    "kind": "art",
+    "file": "art/pose-takbir-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qiyam-female",
+    "kind": "art",
+    "file": "art/pose-qiyam-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qawma-female",
+    "kind": "art",
+    "file": "art/pose-qawma-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-ruku-female",
+    "kind": "art",
+    "file": "art/pose-ruku-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-sujud-female",
+    "kind": "art",
+    "file": "art/pose-sujud-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-jalsa-female",
+    "kind": "art",
+    "file": "art/pose-jalsa-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-qada-female",
+    "kind": "art",
+    "file": "art/pose-qada-female.svg",
+    "review": null
+  },
+  {
+    "id": "pose-salam-female",
+    "kind": "art",
+    "file": "art/pose-salam-female.svg",
+    "review": null
+  }
+]

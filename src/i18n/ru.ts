@@ -13,6 +13,13 @@ export const t = {
     begin: 'Начать урок', resume: 'Продолжить урок', allDone: 'Все готовые уроки пройдены', allDoneText: 'Их можно повторить в любой момент. Новые уроки появятся после проверки имамом.',
     minutes: (n: number) => `${n} мин`, passed: 'пройден', soon: 'Скоро', soonTitle: 'Остальные ступени', test: 'Проверить себя', testPassed: 'Ступень пройдена', lessonsDone: (n: number, of: number) => `${n} из ${of}`,
   },
+  prayers: {fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша', witr: 'Витр'},
+  prayer: {
+    title: 'Намаз по шагам', text: 'Откройте перед намазом и листайте касанием.', close: 'Закрыть намаз', soon: 'Скоро', restart: 'Сначала',
+    step: (n: number, of: number) => `Шаг ${n} из ${of}`, rakat: (n: number, of: number) => `Ракаат ${n} из ${of}`, rakats: (n: number) => count(n, 'ракаат', 'ракаата', 'ракаатов'),
+    repeat: (n: number) => `Повторите ${count(n, 'раз', 'раза', 'раз')}`, pose: (title: string, sex: 'male' | 'female') => `${title}, ${sex === 'male' ? 'для мужчин' : 'для женщин'}`,
+  },
+  quranCredit: (who: string, version: string) => `Аяты и перевод: QuranEnc.com, ${who}, версия ${version}`,
   stages: {intro: 'Знакомство', faith: 'Вера', purity: 'Чистота', prayer: 'Намаз', life: 'Жизнь мусульманина'},
   start: {
     skip: 'Пропустить', step: (n: number, of: number) => `Вопрос ${n} из ${of}`,

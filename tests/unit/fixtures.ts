@@ -11,7 +11,7 @@ export const lesson = () => ({
 })
 export const guide = () => ({
   id: 'fajr', title: 'Утренний намаз', rakats: 2, review: null as unknown,
-  steps: [{id: 's1', title: 'Такбир', pose: 'takbir', arabic: 'اللَّهُ أَكْبَرُ', translit: 'Аллаху акбар', translation: 'Аллах превыше всего', repeat: 1, note: 'Поднимите руки', sources: src}],
+  steps: [{id: 's1', rakat: 1, title: 'Такбир', pose: 'takbir', arabic: 'اللَّهُ أَكْبَرُ', translit: 'Аллаху акбар', translation: 'Аллах превыше всего', repeat: 1, note: 'Поднимите руки', sources: src}],
 })
 /** Пишет папку content/ во временное место и возвращает её путь. */
 export function contentDir(files: Record<string, unknown>) {

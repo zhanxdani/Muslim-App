@@ -54,3 +54,7 @@ test('уроки идут по порядку ступеней и номеров
   const root = contentDir({'lessons/a.json': {...lesson(), id: 'prayer-01', stage: 'prayer', order: 1}, 'lessons/b.json': {...lesson(), id: 'purity-10', order: 10}, 'lessons/c.json': lesson()})
   expect(loadContent('preview', root).lessons.map(l => l.id)).toEqual(['purity-02', 'purity-10', 'prayer-01'])
 })
+test('рисунок отдаётся вместе с содержимым, чтобы вставить его в страницу', () => {
+  const root = contentDir({...poses, 'assets.json': [pose('male', true)]})
+  expect(loadContent('preview', root).art).toEqual({'pose-takbir-male': svg})
+})

@@ -27,10 +27,13 @@ const byStage = (a: {stage: string}, b: {stage: string}) => STAGES.indexOf(a.sta
 
 export function loadContent(mode: Mode, root = ROOT) {
   const skipped: string[] = [], entries: Entry[] = []
+  /** Рисунки вставляются прямо в страницу: так они берут цвета вида. */
+  const art: Record<string, string> = {}
   const books = new Map(read(z.array(Book), root, join(root, 'books.json')).map(b => [b.id, b]))
   const assets = read(z.array(Asset), root, join(root, 'assets.json')).map(a => {
-    const sha = createHash('sha256').update(readFileSync(join(root, a.file))).digest('hex')
-    return {...a, approved: a.review?.hash === sha}
+    const data = readFileSync(join(root, a.file))
+    if (a.kind === 'art') art[a.id] = data.toString('utf8').trim()
+    return {...a, approved: a.review?.hash === createHash('sha256').update(data).digest('hex')}
   })
   const assetById = new Map(assets.map(a => [a.id, a]))
 
@@ -58,7 +61,8 @@ export function loadContent(mode: Mode, root = ROOT) {
   const tests = take(StageTest, 'tests', t => t.questions, () => []).sort(byStage)
   const guides = take(PrayerGuide, 'prayers', g => g.steps, g => [...new Set(g.steps.flatMap(s => [`pose-${s.pose}-male`, `pose-${s.pose}-female`, ...(s.audioId ? [s.audioId] : [])]))])
     .sort((a, b) => PRAYERS.indexOf(a.id) - PRAYERS.indexOf(b.id))
-  return {lessons, tests, guides, assets: mode === 'public' ? assets.filter(a => a.approved) : assets, books: [...books.values()], entries, skipped}
+  const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
+  return {lessons, tests, guides, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}
