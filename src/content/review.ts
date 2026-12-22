@@ -13,5 +13,5 @@ export function contentHash(item: object): string {
 }
 
 /** Отметка действует, пока содержание то же самое. */
-export const isApproved = (item: {review: Review | unknown}) =>
-  (item.review as Review)?.hash === contentHash(item)
+export const isApproved = (item: object) =>
+  (item as {review?: Review}).review?.hash === contentHash(item)

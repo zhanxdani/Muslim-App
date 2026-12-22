@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {loadContent} from './load'
 import {contentHash} from './review'
-import {Review, type Source} from './schema'
+import {Review, type Lesson, type PrayerGuide, type Source, type StageTest} from './schema'
 
 /** Ставит отметку имама. Запускает только человек, после ответа имама. Возвращает изменённый файл. */
 export function approve(root: string, id: string, by: string, date: string): string {
@@ -21,7 +21,8 @@ export function approve(root: string, id: string, by: string, date: string): str
   const entry = entries.find(e => e.id === id)
   if (!entry) throw new Error(`Нет текста или рисунка с номером «${id}»`)
   const waiting = new Set(books.filter(b => b.status === 'awaiting').map(b => b.id))
-  const item = [...lessons, ...tests, ...guides].find(x => x.id === id)!
+  const items: (Lesson | StageTest | PrayerGuide)[] = [...lessons, ...tests, ...guides]
+  const item = items.find(x => x.id === id)!
   const parts: {sources: Source[]}[] = 'steps' in item ? item.steps : 'cards' in item ? [...item.cards, ...item.questions] : item.questions
   if (parts.some(p => p.sources.some(s => s.kind === 'book' && waiting.has(s.bookId)))) throw new Error(`«${id}»: сначала укажите книгу, которую назвал имам`)
   const data = JSON.parse(readFileSync(join(root, entry.file), 'utf8')) as object
