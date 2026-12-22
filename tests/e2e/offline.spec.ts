@@ -54,7 +54,7 @@ test('новая версия: «Обновить» на экранах с ме�
     await page.waitForTimeout(300)
     expect(loads, 'первая установка не перезагружает страницу').toBe(1)
 
-    writeFileSync(index, readFileSync(index, 'utf8').replace('<title>', '<title>Новая версия '))
+    writeFileSync(index, readFileSync(index, 'utf8').replace('<html ', '<html data-version="2" '))
     const old = readFileSync(sw, 'utf8'), fresh = old.replace(/(url:"index\.html",revision:")\w+|("url":"index\.html","revision":")\w+/, '$1$2new')
     expect(fresh).not.toBe(old)
     writeFileSync(sw, fresh)
@@ -65,9 +65,14 @@ test('новая версия: «Обновить» на экранах с ме�
 
     await page.getByRole('link', {name: 'Закрыть урок'}).click()
     await expect(page.getByText('Есть новая версия')).toBeVisible()
-    await expect(page).not.toHaveTitle(/Новая версия/)
+    // метка на <html>: заголовок не годится, его программа при запуске пишет заново
+    const version = page.locator('html[data-version="2"]')
+    await expect(version).toHaveCount(0)
     await page.getByRole('button', {name: 'Обновить'}).click()
-    await expect(page).toHaveTitle(/Новая версия/)
+    await expect(version).toHaveCount(1)
+    await expect.poll(() => loads).toBe(2)
+    await page.waitForTimeout(300)
+    expect(loads, 'перезагрузка ровно одна').toBe(2)
     await expect(page.getByText('Есть новая версия')).toHaveCount(0)
   } finally { server.close() }
 })
