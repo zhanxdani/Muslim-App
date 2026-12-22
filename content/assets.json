@@ -100,5 +100,83 @@
     "kind": "art",
     "file": "art/hero-cub.svg",
     "review": null
+  },
+  {
+    "id": "wudu-hands",
+    "kind": "art",
+    "file": "art/wudu-hands.svg",
+    "review": null
+  },
+  {
+    "id": "wudu-mouth",
+    "kind": "art",
+    "file": "art/wudu-mouth.svg",
+    "review": null
+  },
+  {
+    "id": "wudu-face",
+    "kind": "art",
+    "file": "art/wudu-face.svg",
+    "review": null
+  },
+  {
+    "id": "wudu-arms",
+    "kind": "art",
+    "file": "art/wudu-arms.svg",
+    "review": null
+  },
+  {
+    "id": "wudu-head",
+    "kind": "art",
+    "file": "art/wudu-head.svg",
+    "review": null
+  },
+  {
+    "id": "wudu-feet",
+    "kind": "art",
+    "file": "art/wudu-feet.svg",
+    "review": null
+  },
+  {
+    "id": "tayammum",
+    "kind": "art",
+    "file": "art/tayammum.svg",
+    "review": null
+  },
+  {
+    "id": "sun-day",
+    "kind": "art",
+    "file": "art/sun-day.svg",
+    "review": null
+  },
+  {
+    "id": "shadow-asr",
+    "kind": "art",
+    "file": "art/shadow-asr.svg",
+    "review": null
+  },
+  {
+    "id": "qibla",
+    "kind": "art",
+    "file": "art/qibla.svg",
+    "review": null
+  },
+  {
+    "id": "rakats",
+    "kind": "art",
+    "file": "art/rakats.svg",
+    "review": null
+  },
+  {
+    "id": "river",
+    "kind": "art",
+    "file": "art/river.svg",
+    "review": null
+  },
+  {
+    "id": "ghusl",
+    "kind": "art",
+    "file": "art/ghusl.svg",
+    "review": null
   }
 ]

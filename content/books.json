@@ -1,3 +1,20 @@
 [
-  {"id": "todo-imam", "title": "Книгу по ханафитскому мазхабу назовёт имам", "status": "awaiting"}
+  {
+    "id": "nur",
+    "title": "«Нур аль-идах», аш-Шурунбулали (аль-Мактаба аль-асрия, 2005)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/12117"
+  },
+  {
+    "id": "quduri",
+    "title": "«Мухтасар», аль-Кудури (Дар аль-кутуб аль-ильмийя, 1997)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/124336"
+  },
+  {
+    "id": "maraqi",
+    "title": "«Мараки аль-фалях», аш-Шурунбулали (аль-Мактаба аль-асрия, 2005)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/412"
+  }
 ]
