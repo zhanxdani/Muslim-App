@@ -9,6 +9,7 @@ import {localDay} from '@/progress/streak'
 import {DraftBadge} from './DraftBadge'
 import {QuestionRun} from './QuestionRun'
 import {SkyBand} from './scene/Land'
+import {Sparks} from './scene/Sparks'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
 
@@ -22,7 +23,7 @@ export function StageTestPlayer({test, books}: {test: Marked<StageTest>; books: 
         <QuestionRun key={run} questions={test.questions} repeatWrong={false} onStep={setN} onFinish={right => { setRight(right); updateProgress(p => passTest(p, test.stage, right, localDay())) }} />
       ) : (
         <section className="card finish">
-          {right >= 8 && <SkyBand land="land" className="cheer" />}
+          {right >= 8 && <SkyBand land="land" className="cheer"><Sparks /></SkyBand>}
           <h2 ref={el => el?.focus()} tabIndex={-1}>{right >= 8 ? t.test.passed : t.test.failed}</h2>
           <p>{t.test.score(right)} {right < 8 && t.test.need}</p>
           {right < 8 && <button type="button" className="btn wide" onClick={() => { setRight(null); setN(0); setRun(run + 1) }}>{t.test.again}</button>}

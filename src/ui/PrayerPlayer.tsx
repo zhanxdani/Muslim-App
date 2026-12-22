@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useRef, useState, type MouseEvent} from 'react'
+import {useLayoutEffect, useRef, useState, ViewTransition, type MouseEvent} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, PrayerGuide} from '@/content/schema'
 import {t} from '@/i18n/ru'
@@ -10,6 +10,7 @@ import {Pose, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {Report} from './Report'
 import {PRAYER_SKY} from './scene/sky'
+import {slide} from './slide'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
 import {useWakeLock} from './useWakeLock'
@@ -21,7 +22,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
   useWakeLock()
   const {steps} = guide, step = steps[at]!, last = at === steps.length - 1
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // ссылка на шаг: /namaz/fajr/#r1-ruku
     const open = () => { const i = steps.findIndex(s => `#${s.id}` === location.hash); if (i >= 0) setAt(i) }
     open()
@@ -33,8 +34,9 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
     setAt(n)
     scrollTo({top: 0})
     top.current?.focus({preventScroll: true})
+    slide(top.current?.closest('.step') ?? null, n - at)
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.altKey || e.metaKey || e.ctrlKey) return
       if (e.key === 'ArrowRight') go(at + 1)
@@ -52,7 +54,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
     <Solo stage="prayer" closeHref="/namaz/" closeLabel={t.prayer.close} step={at + 1} total={steps.length} label={t.prayer.step(at + 1, steps.length)}>
       <div className="row head"><h1 className="kicker">{guide.title}</h1><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
       <article className="card two step" data-testid="step" onClick={tap}>
-        <div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div>
+        <ViewTransition name={`prayer-${guide.id}`} share="morph" default="none"><div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div></ViewTransition>
         <div className="say">
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
         <p className="arabic" lang="ar" dir="rtl">{step.arabic}</p>

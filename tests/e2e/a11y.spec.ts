@@ -31,6 +31,7 @@ test('намаз проходится с клавиатуры', async ({page}) =
   await expect(page.getByRole('link', {name: /Фаджр/})).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', {name: 'Начальный такбир'})).toBeVisible()
+  await page.waitForFunction(() => !(document as {activeViewTransition?: unknown}).activeViewTransition) // экран доехал, можно листать
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('heading', {name: 'Стояние: восхваление'})).toBeFocused()
 })

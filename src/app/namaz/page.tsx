@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
 import Link from 'next/link'
+import {ViewTransition} from 'react'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
 import {PRAYERS} from '@/content/schema'
@@ -18,7 +19,7 @@ export default function PrayersPage() {
       <div className="wrap">
         <ul className="windows">
           {PRAYERS.map(id => {
-            const g = guides.find(g => g.id === id), view = <span className="window" aria-hidden="true"><SkyBand sky={PRAYER_SKY[id]} /></span>
+            const g = guides.find(g => g.id === id), view = <ViewTransition name={`prayer-${id}`} share="morph" default="none"><span className="window" aria-hidden="true"><SkyBand sky={PRAYER_SKY[id]} /></span></ViewTransition>
             return <li key={id}>{g ? <Link href={`/namaz/${id}/`}>{view}<b>{t.prayers[id]}</b><span className="soft small">{t.prayer.rakats(g.rakats)}</span></Link> : <div>{view}<b>{t.prayers[id]}</b><span className="soft small">{t.prayer.soon}</span></div>}</li>
           })}
         </ul>

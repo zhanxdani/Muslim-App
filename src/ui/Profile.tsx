@@ -1,4 +1,5 @@
 'use client'
+import {useId} from 'react'
 import {t} from '@/i18n/ru'
 import {level, useProgress, type Progress} from '@/progress/store'
 import {streak} from '@/progress/streak'
@@ -7,22 +8,26 @@ import {SexSwitch} from './BySexText'
 import {Choice} from './Choice'
 import {LookSwitch} from './LookSwitch'
 import {PrayerMarks} from './PrayerMarks'
+import {Fade, mix} from './scene/Fade'
 import {SkyBand} from './scene/Land'
+import {peak} from './scene/shape'
 import {Transfer} from './Transfer'
 
 const NEXT = {curious: ['student', 7], student: ['knows', 30], knows: null} as const
 
 /** Подъём на вершину: сколько пройдено до следующего уровня. То же самое написано словами рядом. */
 function Climb({part}: {part: number}) {
-  const at = Math.max(0.04, Math.min(1, part))
+  const at = Math.max(0.04, Math.min(1, part)), k = useId()
   return (
     <svg className="climb" viewBox="0 0 200 130" aria-hidden="true">
-      <path fill="var(--m2)" d="M0 130 62 62l26 24 44-70 68 114z" /><path fill="var(--snow)" d="m132 16 26 43-14-5-9 14-13-15-14 9z" />
+      <defs><Fade id={`${k}m`} tones={[[0, mix('m2', 'snow', 22)], [.7, 'var(--m2)'], [1, mix('m2', 'm1', 60)]]} />{PEAKS.map((p, i) => <clipPath key={i} id={`${k}${i}`}><path d={p.body} /></clipPath>)}<Fade id={`${k}v`} tones={[[.62, '#fff'], [1, '#fff', 0]]} /><mask id={`${k}w`}><path fill={`url(#${k}v)`} d="M-10 0h220v130H-10z" /></mask></defs>
+      <g mask={`url(#${k}w)`}>{PEAKS.map((p, i) => <g key={i} clipPath={`url(#${k}${i})`}><path fill={`url(#${k}m)`} d={p.body} /><path fill="var(--snow)" d={p.snow} /><path fill="var(--m2-d)" opacity=".34" d={p.shade} /></g>)}</g>
       {[1, at].map((k, i) => <path key={i} className={i ? 'gone' : ''} pathLength="1" strokeDasharray={`${k} 1`} d={CLIMB} />)}
       <circle r="7" style={{offsetPath: `path('${CLIMB}')`, offsetDistance: `${at * 100}%`}} />
     </svg>
   )
 }
+const PEAKS = [peak({x: 56, top: 56, left: 62, right: 76, base: 130, snow: .74, seed: 4}), peak({x: 132, top: 12, left: 96, right: 72, base: 130, snow: .7, seed: 3})]
 const CLIMB = 'M12 126C50 122 90 124 96 112S58 98 74 88s52 6 54-8-22-14-14-26 14-20 18-34'
 function Level({p, today}: {p: Progress; today: string | null}) {
   const done = Object.keys(p.done).length, now = level(done), next = NEXT[now], days = today ? streak(p.days, today) : 0

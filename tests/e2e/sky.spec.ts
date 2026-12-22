@@ -8,7 +8,8 @@ const PAGES = ['/', '/vremya/', '/namaz/', '/profil/']
 
 for (const look of LOOKS)
   for (const [sky, hour] of Object.entries(HOURS))
-    test(`надписи на небе читаются: ${sky}, ${look}`, async ({page}) => {
+   for (const cloudy of [false, true])
+    test(`надписи на небе читаются: ${sky}, ${look}${cloudy ? ', облака под буквами' : ''}`, async ({page}) => {
       await page.clock.setFixedTime(new Date(`2026-12-22T${hour}:00+05:00`))
       await page.emulateMedia({reducedMotion: 'reduce'})
       await page.route('https://api.muftyat.kz/**', r => r.abort())
@@ -23,6 +24,8 @@ for (const look of LOOKS)
           await expect(page.locator('html')).toHaveAttribute('data-sky', sky)
           await expect(page.locator('h1')).toBeAttached()
           await page.evaluate(() => document.fonts.ready)
+          // облака плывут: ставим копии каждого по всей его полосе, худший случай для надписи
+          if (cloudy) await page.evaluate(() => { for (const c of document.querySelectorAll<HTMLElement>('.clouds span')) for (let x = -10; x < 100; x += 7) { const copy = c.cloneNode(true) as HTMLElement; copy.setAttribute('style', `top:${getComputedStyle(c).top};translate:${x}% 0;--c-w:${c.querySelector('svg')!.getBoundingClientRect().width}px!important`); c.parentElement!.prepend(copy) } })
           const words = await page.evaluate(() => {
             const out: {text: string; color: string; big: boolean; x: number; y: number; w: number; h: number}[] = []
             const area = document.querySelector('.sky')!, nav = document.querySelector('.nav')!
@@ -42,7 +45,7 @@ for (const look of LOOKS)
           })
           expect(words.length, path).toBeGreaterThan(path === '/' ? 0 : 1)
           await page.addStyleTag({content: '*{color:transparent!important;fill-opacity:1}text{fill:transparent!important}'})
-          const shot = (await page.screenshot({fullPage: true})).toString('base64')
+          const shot = (await page.screenshot({fullPage: true, clip: await page.evaluate(() => ({x: 0, y: 0, width: innerWidth, height: Math.ceil(document.querySelector('.sky')!.getBoundingClientRect().bottom + scrollY)}))})).toString('base64')
           weak.push(...(await page.evaluate(async ({shot, words, where}) => {
             const img = new Image(); img.src = `data:image/png;base64,${shot}`; await img.decode()
             const c = document.createElement('canvas'); c.width = img.width; c.height = img.height

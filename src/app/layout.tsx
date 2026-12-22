@@ -9,6 +9,7 @@ import '@/ui/looks.css'
 import {config} from '@/config'
 import {bootScript} from '@/progress/boot'
 import {Offline} from '@/ui/Offline'
+import {Shapes} from '@/ui/scene/Shapes'
 
 export const metadata: Metadata = {
   title: {default: config.name, template: `%s · ${config.name}`},
@@ -23,7 +24,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang="ru" data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body>{children}<Offline /></body>
+      <body><Shapes />{children}<Offline /></body>
     </html>
   )
 }

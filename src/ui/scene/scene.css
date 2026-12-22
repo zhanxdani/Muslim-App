@@ -1,31 +1,66 @@
 /* Небо: пять состояний. s1 верх, s2 середина, s3 у гор, on цвет надписей на небе. */
 :root,[data-look=playful],[data-sky=day]{
+  --cloud:#fff;--cloudy:.92;--lit:0;--tulip:#e8503a;--stem:#2c8a5f;
   --water:#4fb3dc;--foam:#d9f3fb;--stone:#8fa9b0;--stone-l:#b9ccd1;
   --s1:#4cb4db;--s2:#96d8ea;--s3:#e9f8ee;--on:#0c3140;--orb:#ffd75e;--orb-x:80%;--orb-y:15%;--halo:#fff3b8;--stars:0;
   --m1:#a5d3de;--m2:#76b3c6;--m2-d:#5fa0b6;--snow:#fff;--forest:#2f7f6d;--h1:#9ad7a6;--h2:#62bd8d;--h3:#3fa57f;--road:#f8e3ae;
   --wall:#fbfdfc;--wall-d:#d2e4e8;--wall-l:#fff;--dome:#0c8b95;--dome-d:#076a74;--dome-l:#7ad5d6;--tile:#17a2a6;--glow:#1c4b57;--gold:#f0b429;
   --spruce:#1f7a63;--spruce-d:#155f4e;--trunk:#6b4a35;--wool:#cf4a2c;
 }
-[data-sky=fajr]{--water:#7d86bd;--foam:#f3d3d3;--stone:#6b7396;--stone-l:#9198b8;--s1:#24306a;--s2:#6d5698;--s3:#ffb48c;--on:#fff;--orb:#ffd9a0;--orb-x:26%;--orb-y:62%;--halo:#ffcf9a;--stars:.55;--m1:#7a6fa6;--m2:#54548a;--m2-d:#474879;--snow:#ffdccb;--forest:#2b3f63;--h1:#46668a;--h2:#335672;--h3:#28485f;--road:#8d86a8;--wall:#ece2ef;--wall-d:#b7aed0;--wall-l:#fdf3f3;--dome:#2f86a0;--dome-d:#22677f;--dome-l:#a9d3e2;--tile:#4da0b2;--glow:#ffd673;--spruce:#23405a;--spruce-d:#1b3349;--trunk:#2b2c44;--wool:#a5485a}
-[data-sky=asr]{--s1:#56acd0;--s2:#fbd79c;--s3:#fff2cf;--on:#0c3140;--orb:#ffbe3d;--orb-x:84%;--orb-y:33%;--halo:#ffe7a3;--stars:0;--m1:#dcbfa4;--m2:#b99793;--m2-d:#a38284;--snow:#fff6e2;--forest:#56795a;--h1:#dfca7a;--h2:#bdb763;--h3:#8ca75e;--road:#fbe9ba;--wall:#fff8e8;--wall-d:#eacb9c;--wall-l:#fffdf5;--dome:#12838c;--dome-d:#0c656f;--dome-l:#8fd0c8;--tile:#2a9b99;--glow:#5b4a3c;--spruce:#4a7350;--spruce-d:#38593f;--trunk:#6b4a35;--wool:#cf4a2c}
-[data-sky=maghrib]{--water:#a05a8e;--foam:#ffc9a4;--stone:#5b4870;--stone-l:#83658f;--s1:#372a68;--s2:#ad4379;--s3:#ff9d57;--on:#fff;--orb:#ffc06a;--orb-x:78%;--orb-y:60%;--halo:#ff9a5a;--stars:.35;--m1:#8a4a83;--m2:#633a72;--m2-d:#533064;--snow:#ffcbae;--forest:#38284f;--h1:#63406d;--h2:#483560;--h3:#352c54;--road:#b98399;--wall:#f8cdb6;--wall-d:#c58a94;--wall-l:#ffe0cb;--dome:#44588a;--dome-d:#34456f;--dome-l:#a7a0cc;--tile:#6d74a8;--glow:#ffd673;--spruce:#33294e;--spruce-d:#281f3e;--trunk:#241b33;--wool:#b23f54}
-[data-sky=isha]{--water:#1f5f80;--foam:#8fc3d6;--stone:#3f5f70;--stone-l:#5b7d8e;--s1:#07182f;--s2:#0f3353;--s3:#2b6380;--on:#fff;--orb:#f7edc9;--orb-x:80%;--orb-y:14%;--halo:#24557a;--stars:1;--m1:#285070;--m2:#1a3d5c;--m2-d:#15334e;--snow:#b7d5e4;--forest:#0d2c3c;--h1:#1b4c5f;--h2:#14404f;--h3:#0f3343;--road:#4d7280;--wall:#c9dee8;--wall-d:#83a5b9;--wall-l:#e2eff5;--dome:#1f7389;--dome-d:#17596c;--dome-l:#6fb6c4;--tile:#3b8b9c;--glow:#ffd673;--spruce:#0f3a43;--spruce-d:#0b2d35;--trunk:#0a2028;--wool:#8d3f47}
+[data-sky=fajr]{--cloud:#3f3f80;--cloudy:.5;--lit:.8;--tulip:#b4507a;--stem:#24485f;--water:#7d86bd;--foam:#f3d3d3;--stone:#6b7396;--stone-l:#9198b8;--s1:#24306a;--s2:#6d5698;--s3:#ffb48c;--on:#fff;--orb:#ffd9a0;--orb-x:26%;--orb-y:62%;--halo:#ffcf9a;--stars:.55;--m1:#7a6fa6;--m2:#54548a;--m2-d:#474879;--snow:#ffdccb;--forest:#2b3f63;--h1:#46668a;--h2:#335672;--h3:#28485f;--road:#8d86a8;--wall:#ece2ef;--wall-d:#b7aed0;--wall-l:#fdf3f3;--dome:#2f86a0;--dome-d:#22677f;--dome-l:#a9d3e2;--tile:#4da0b2;--glow:#ffd673;--spruce:#23405a;--spruce-d:#1b3349;--trunk:#2b2c44;--wool:#a5485a}
+[data-sky=asr]{--cloud:#fff6e0;--cloudy:.85;--lit:0;--tulip:#dd5330;--stem:#6b8a46;--s1:#56acd0;--s2:#fbd79c;--s3:#fff2cf;--on:#0c3140;--orb:#ffbe3d;--orb-x:84%;--orb-y:33%;--halo:#ffe7a3;--stars:0;--m1:#dcbfa4;--m2:#b99793;--m2-d:#a38284;--snow:#fff6e2;--forest:#56795a;--h1:#dfca7a;--h2:#bdb763;--h3:#8ca75e;--road:#fbe9ba;--wall:#fff8e8;--wall-d:#eacb9c;--wall-l:#fffdf5;--dome:#12838c;--dome-d:#0c656f;--dome-l:#8fd0c8;--tile:#2a9b99;--glow:#5b4a3c;--spruce:#4a7350;--spruce-d:#38593f;--trunk:#6b4a35;--wool:#cf4a2c}
+[data-sky=maghrib]{--cloud:#55285f;--cloudy:.5;--lit:.8;--tulip:#c74a63;--stem:#3b3157;--water:#a05a8e;--foam:#ffc9a4;--stone:#5b4870;--stone-l:#83658f;--s1:#372a68;--s2:#ad4379;--s3:#ff9d57;--on:#fff;--orb:#ffc06a;--orb-x:78%;--orb-y:60%;--halo:#ff9a5a;--stars:.35;--m1:#8a4a83;--m2:#633a72;--m2-d:#533064;--snow:#ffcbae;--forest:#38284f;--h1:#63406d;--h2:#483560;--h3:#352c54;--road:#b98399;--wall:#f8cdb6;--wall-d:#c58a94;--wall-l:#ffe0cb;--dome:#44588a;--dome-d:#34456f;--dome-l:#a7a0cc;--tile:#6d74a8;--glow:#ffd673;--spruce:#33294e;--spruce-d:#281f3e;--trunk:#241b33;--wool:#b23f54}
+[data-sky=isha]{--cloud:#1d466a;--cloudy:.5;--lit:1;--tulip:#87405f;--stem:#12394a;--water:#1f5f80;--foam:#8fc3d6;--stone:#3f5f70;--stone-l:#5b7d8e;--s1:#07182f;--s2:#0f3353;--s3:#2b6380;--on:#fff;--orb:#f7edc9;--orb-x:80%;--orb-y:14%;--halo:#24557a;--stars:1;--m1:#285070;--m2:#1a3d5c;--m2-d:#15334e;--snow:#b7d5e4;--forest:#0d2c3c;--h1:#1b4c5f;--h2:#14404f;--h3:#0f3343;--road:#4d7280;--wall:#c9dee8;--wall-d:#83a5b9;--wall-l:#e2eff5;--dome:#1f7389;--dome-d:#17596c;--dome-l:#6fb6c4;--tile:#3b8b9c;--glow:#ffd673;--spruce:#0f3a43;--spruce-d:#0b2d35;--trunk:#0a2028;--wool:#8d3f47}
 /* Спокойный вид: те же часы, но приглушённо, и земля уходит в тёмный фон страницы */
-[data-look=calm],[data-look=calm] [data-sky=day]{--water:#2b7b93;--foam:#9fd3dd;--stone:#3c5d66;--stone-l:#567982;--h3:#0c2831;--road:#2c5560;--m1:#3e7f8d;--m2:#2a6474;--m2-d:#235665;--h1:#1d4f5b;--h2:#153e4a;--forest:#1a4a55;--spruce:#17444d;--spruce-d:#11363e;--trunk:#0c2831;--s1:#0e3c50;--s2:#1c6072;--s3:#8cc8c4;--on:#f2faf9;--snow:#cfe6e6;--wall:#cfe2e4;--wall-d:#8eb0b6;--wall-l:#e2f0f0;--dome:#3aa3a5;--dome-d:#2b8285;--halo:#4f97a0;--orb:#fbe7b0;--wool:#8d4a40;--glow:#ffdf94}
-[data-look=calm][data-sky=fajr],[data-look=calm] [data-sky=fajr]{--s1:#151f44;--s2:#463e70;--s3:#c98a78;--on:#f6f4fb;--m1:#565582;--m2:#3b4468;--m2-d:#323b5b;--halo:#c98a78;--h1:#263f58;--h2:#183244;--forest:#22374f;--snow:#dcc6cc;--h3:#0c2831;--orb:#ffd9a0}
-[data-look=calm][data-sky=asr],[data-look=calm] [data-sky=asr]{--s1:#143c52;--s2:#4c6464;--s3:#d9a765;--on:#fbf7ec;--m1:#8a7e6d;--m2:#5e6a68;--m2-d:#505c5c;--halo:#d9a765;--h1:#4a5d54;--h2:#264a4b;--forest:#34504d;--snow:#efe0c4;--h3:#0c2831}
-[data-look=calm][data-sky=maghrib],[data-look=calm] [data-sky=maghrib]{--s1:#231c48;--s2:#6b2f5c;--s3:#d4764a;--on:#fdf4f2;--m1:#693f68;--m2:#472f58;--m2-d:#3c274c;--halo:#d4764a;--h1:#3d3252;--h2:#1f2e42;--forest:#2c2845;--snow:#e8b7a2;--h3:#0c2831}
-[data-look=calm][data-sky=isha],[data-look=calm] [data-sky=isha]{--s1:#061527;--s2:#0b2a42;--s3:#1f5066;--on:#eef6f8;--m1:#214862;--m2:#173a50;--m2-d:#123043;--halo:#173f5c;--h1:#173f4c;--h2:#11333e;--forest:#0d2b38;--snow:#a9c7d4;--h3:#0c2831;--orb:#f7edc9}
+[data-look=calm],[data-look=calm] [data-sky=day]{--cloud:#0f4356;--cloudy:.5;--lit:.7;--tulip:#a5564a;--stem:#2f6a5a;--water:#2b7b93;--foam:#9fd3dd;--stone:#3c5d66;--stone-l:#567982;--h3:#0c2831;--road:#2c5560;--m1:#3e7f8d;--m2:#2a6474;--m2-d:#235665;--h1:#1d4f5b;--h2:#153e4a;--forest:#1a4a55;--spruce:#17444d;--spruce-d:#11363e;--trunk:#0c2831;--s1:#0e3c50;--s2:#1c6072;--s3:#8cc8c4;--on:#f2faf9;--snow:#cfe6e6;--wall:#cfe2e4;--wall-d:#8eb0b6;--wall-l:#e2f0f0;--dome:#3aa3a5;--dome-d:#2b8285;--halo:#4f97a0;--orb:#fbe7b0;--wool:#8d4a40;--glow:#ffdf94}
+[data-look=calm][data-sky=fajr],[data-look=calm] [data-sky=fajr]{--cloud:#262450;--s1:#151f44;--s2:#463e70;--s3:#c98a78;--on:#f6f4fb;--m1:#565582;--m2:#3b4468;--m2-d:#323b5b;--halo:#c98a78;--h1:#263f58;--h2:#183244;--forest:#22374f;--snow:#dcc6cc;--h3:#0c2831;--orb:#ffd9a0}
+[data-look=calm][data-sky=asr],[data-look=calm] [data-sky=asr]{--cloud:#2b4a54;--s1:#143c52;--s2:#4c6464;--s3:#d9a765;--on:#fbf7ec;--m1:#8a7e6d;--m2:#5e6a68;--m2-d:#505c5c;--halo:#d9a765;--h1:#4a5d54;--h2:#264a4b;--forest:#34504d;--snow:#efe0c4;--h3:#0c2831}
+[data-look=calm][data-sky=maghrib],[data-look=calm] [data-sky=maghrib]{--cloud:#371c46;--s1:#231c48;--s2:#6b2f5c;--s3:#d4764a;--on:#fdf4f2;--m1:#693f68;--m2:#472f58;--m2-d:#3c274c;--halo:#d4764a;--h1:#3d3252;--h2:#1f2e42;--forest:#2c2845;--snow:#e8b7a2;--h3:#0c2831}
+[data-look=calm][data-sky=isha],[data-look=calm] [data-sky=isha]{--cloud:#0f3049;--s1:#061527;--s2:#0b2a42;--s3:#1f5066;--on:#eef6f8;--m1:#214862;--m2:#173a50;--m2-d:#123043;--halo:#173f5c;--h1:#173f4c;--h2:#11333e;--forest:#0d2b38;--snow:#a9c7d4;--h3:#0c2831;--orb:#f7edc9}
 
-.sky{position:relative;isolation:isolate;overflow:hidden;color:var(--on);background:linear-gradient(var(--s1),var(--s2) 46%,var(--s3) 80%);--ink:var(--on);--soft:var(--on);--line:color-mix(in srgb,var(--on) 32%,transparent)}
+/* Когда наступает новое время или меняется вид, цвета перетекают, а не прыгают. */
+@property --s1{syntax:"<color>";inherits:true;initial-value:#888}@property --s2{syntax:"<color>";inherits:true;initial-value:#888}@property --s3{syntax:"<color>";inherits:true;initial-value:#888}@property --on{syntax:"<color>";inherits:true;initial-value:#888}@property --orb{syntax:"<color>";inherits:true;initial-value:#888}@property --halo{syntax:"<color>";inherits:true;initial-value:#888}@property --cloud{syntax:"<color>";inherits:true;initial-value:#888}@property --m1{syntax:"<color>";inherits:true;initial-value:#888}@property --m2{syntax:"<color>";inherits:true;initial-value:#888}@property --m2-d{syntax:"<color>";inherits:true;initial-value:#888}@property --snow{syntax:"<color>";inherits:true;initial-value:#888}@property --forest{syntax:"<color>";inherits:true;initial-value:#888}@property --h1{syntax:"<color>";inherits:true;initial-value:#888}@property --h2{syntax:"<color>";inherits:true;initial-value:#888}@property --h3{syntax:"<color>";inherits:true;initial-value:#888}@property --water{syntax:"<color>";inherits:true;initial-value:#888}@property --foam{syntax:"<color>";inherits:true;initial-value:#888}@property --road{syntax:"<color>";inherits:true;initial-value:#888}@property --wall{syntax:"<color>";inherits:true;initial-value:#888}@property --wall-d{syntax:"<color>";inherits:true;initial-value:#888}@property --wall-l{syntax:"<color>";inherits:true;initial-value:#888}@property --dome{syntax:"<color>";inherits:true;initial-value:#888}@property --dome-d{syntax:"<color>";inherits:true;initial-value:#888}@property --dome-l{syntax:"<color>";inherits:true;initial-value:#888}@property --tile{syntax:"<color>";inherits:true;initial-value:#888}@property --glow{syntax:"<color>";inherits:true;initial-value:#888}@property --spruce{syntax:"<color>";inherits:true;initial-value:#888}@property --spruce-d{syntax:"<color>";inherits:true;initial-value:#888}
+@media(prefers-reduced-motion:no-preference){:root{transition:--s1 1.6s ease,--s2 1.6s ease,--s3 1.6s ease,--on 1.6s ease,--orb 1.6s ease,--halo 1.6s ease,--cloud 1.6s ease,--m1 1.6s ease,--m2 1.6s ease,--m2-d 1.6s ease,--snow 1.6s ease,--forest 1.6s ease,--h1 1.6s ease,--h2 1.6s ease,--h3 1.6s ease,--water 1.6s ease,--foam 1.6s ease,--road 1.6s ease,--wall 1.6s ease,--wall-d 1.6s ease,--wall-l 1.6s ease,--dome 1.6s ease,--dome-d 1.6s ease,--dome-l 1.6s ease,--tile 1.6s ease,--glow 1.6s ease,--spruce 1.6s ease,--spruce-d 1.6s ease}}
+
+.sky{position:relative;isolation:isolate;overflow:hidden;color:var(--on);background:linear-gradient(var(--s1),var(--s2) 46%,var(--s3) 80%);background:linear-gradient(in oklab,var(--s1),var(--s2) 46%,var(--s3) 80%);--ink:var(--on);--soft:var(--on);--line:color-mix(in srgb,var(--on) 32%,transparent)}
 .sky>*{position:relative;z-index:1}
-.sky>.stars,.sky .land,.sky>.orb{position:absolute;z-index:-1}
+.sky>.stars,.sky .land,.sky>.orb,.sky>.clouds{position:absolute;z-index:-1}
 .stars{inset:0 0 auto;width:100%;height:60%;fill:#fff;opacity:var(--stars)}
 .land{inset:auto 0 0;width:100%;height:100%;overflow:visible}.land.hills{height:min(46%,260px)}
-.orb{left:var(--orb-x);top:var(--orb-y);width:var(--orb-size,72px);height:var(--orb-size,72px);margin:calc(var(--orb-size,72px)/-2);border-radius:50%;background:var(--orb);box-shadow:0 0 0 14px color-mix(in srgb,var(--halo) 34%,transparent),0 0 90px 34px color-mix(in srgb,var(--halo) 60%,transparent)}
+.glint{opacity:.7}
+/* солнце: мягкий шар и сияние без края */
+.orb{left:var(--orb-x);top:var(--orb-y);width:var(--orb-size,72px);height:var(--orb-size,72px);margin:calc(var(--orb-size,72px)/-2);border-radius:50%;background:radial-gradient(circle at 36% 32%,color-mix(in oklab,var(--orb),#fff 62%),var(--orb) 68%)}
+.orb::before{content:"";position:absolute;--reach:var(--shine-size,2.1);--rim:calc(50%/(.5 + var(--reach)));inset:calc(var(--reach)*-100%);border-radius:50%;background:radial-gradient(closest-side,transparent calc(var(--rim)*.72),color-mix(in srgb,var(--halo) 78%,transparent) var(--rim),color-mix(in srgb,var(--halo) 44%,transparent) calc(var(--rim) + 14%),color-mix(in srgb,var(--halo) 16%,transparent) 62%,transparent)}
 /* ночью месяц */
-[data-sky=isha] .orb,.sky[data-sky=isha] .orb{background:none;box-shadow:none}
-[data-sky=isha] .orb::after{content:"";position:absolute;inset:12%;border-radius:50%;box-shadow:inset -11px 6px 0 0 var(--orb);rotate:-24deg}
-.sky[data-sky]:not([data-sky=isha]) .orb{background:var(--orb);box-shadow:0 0 0 10px color-mix(in srgb,var(--halo) 34%,transparent)}
+[data-sky=isha] .orb,.sky[data-sky=isha] .orb{background:none}
+[data-sky=isha] .orb::after,.sky[data-sky=isha] .orb::after{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 70% 70%,color-mix(in oklab,var(--orb),#fff 50%),var(--orb));-webkit-mask:radial-gradient(circle at 30% 34%,transparent 47%,#000 48.5%);mask:radial-gradient(circle at 30% 34%,transparent 47%,#000 48.5%)}
+.sky[data-sky]:not([data-sky=isha]) .orb{background:radial-gradient(circle at 36% 32%,color-mix(in oklab,var(--orb),#fff 62%),var(--orb) 68%)}
 .sky[data-sky]:not([data-sky=isha]) .orb::after{content:none}
-@media(prefers-reduced-motion:no-preference){[data-look=playful] .hero>.orb{animation:rise 1.1s cubic-bezier(.2,.7,.3,1) both}@keyframes rise{from{translate:0 34vh}}}
+/* облака: каждое в полосе шириной с небо, поэтому сдвиг в процентах считается от ширины экрана */
+.clouds{inset:0;overflow:hidden;opacity:var(--cloudy)}
+.clouds span{position:absolute;left:0;width:100%;top:var(--c-y);translate:var(--c-x) 0}.clouds span svg{width:var(--c-w);height:auto}
+.clouds span:nth-of-type(1){--c-x:4%;--c-y:44%;--c-w:clamp(90px,13vw,190px)}.clouds span:nth-of-type(2){--c-x:46%;--c-y:27%;--c-w:clamp(64px,8vw,120px)}
+.clouds span:nth-of-type(3){--c-x:58%;--c-y:9%;--c-w:clamp(100px,15vw,230px)}.clouds span:nth-of-type(4){--c-x:84%;--c-y:47%;--c-w:clamp(76px,10vw,150px)}
+@media(prefers-reduced-motion:no-preference){
+  .clouds span{animation:drift var(--c-t,120s) linear infinite;animation-delay:calc(var(--c-t,120s)*var(--c-d,0)*-1)}
+  .clouds span:nth-of-type(1){--c-t:150s;--c-d:.26}.clouds span:nth-of-type(2){--c-t:210s;--c-d:.58}.clouds span:nth-of-type(3){--c-t:180s;--c-d:.67}.clouds span:nth-of-type(4){--c-t:240s;--c-d:.87}
+  .window .clouds span,.opt .clouds span{animation:none}
+  .orb::before{animation:breathe 8s ease-in-out infinite}
+  .stars{animation:twinkle 5s ease-in-out infinite}.stars+.stars{animation-delay:-2.5s}
+  .glint{animation:glint 5s ease-in-out infinite}
+  [data-look=playful] .hero>.orb{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .hero .land{animation:settle 1.1s cubic-bezier(.2,.7,.2,1) backwards}.hero .l1{--from:46px}.hero .l2,.hero .glint{--from:30px}.hero .l3{--from:18px}.hero .l4{--from:8px}
+}
+@keyframes drift{from{translate:-34% 0}to{translate:104% 0}}
+@keyframes breathe{50%{scale:1.13;opacity:.82}}
+@keyframes twinkle{50%{opacity:calc(var(--stars)*.45)}}
+@keyframes glint{0%,100%{translate:-6px 0;opacity:.2}50%{translate:8px 0;opacity:.85}}
+@keyframes rise{from{translate:0 34vh}}
+@keyframes settle{from{translate:0 var(--from,0px)}}
+/* глубина: пока страницу листают, дальние слои отстают от ближних. Где браузер так не умеет, пейзаж просто стоит */
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
+  .hero>.orb,.hero .land{animation-name:settle,sink;animation-duration:1.1s,auto;animation-timing-function:cubic-bezier(.2,.7,.2,1),linear;animation-fill-mode:backwards,both;animation-timeline:auto,scroll(root);animation-range:normal,0 700px}
+  [data-look=playful] .hero>.orb{animation-name:rise,sink;animation-duration:1.4s,auto}.hero>.orb{--sink:150px}.hero .l1{--sink:92px}.hero .l2,.hero .glint{--sink:46px}.hero .l3{--sink:18px}.hero .l4{--sink:0px}
+}}
+@keyframes sink{to{transform:translateY(var(--sink,0px))}}
+.shapes{position:absolute}

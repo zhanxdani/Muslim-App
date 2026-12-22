@@ -1,9 +1,9 @@
 'use client'
-import {useEffect} from 'react'
+import {useLayoutEffect} from 'react'
 
 /** Не даёт экрану погаснуть, пока страница открыта. Где браузер этого не умеет, ничего не делает. */
 export function useWakeLock() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!('wakeLock' in navigator)) return
     let lock: WakeLockSentinel | null = null, left = false
     const on = async () => {

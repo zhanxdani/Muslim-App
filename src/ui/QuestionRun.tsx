@@ -1,7 +1,8 @@
 'use client'
-import {useEffect, useRef, useState} from 'react'
+import {useLayoutEffect, useRef, useState} from 'react'
 import type {Question} from '@/content/schema'
 import {t} from '@/i18n/ru'
+import {slide} from './slide'
 
 type Props = {questions: Question[]; repeatWrong: boolean; onStep?: (n: number, total: number) => void; onFinish: (right: number) => void}
 
@@ -12,7 +13,7 @@ export function QuestionRun({questions, repeatWrong, onStep, onFinish}: Props) {
   const [picked, setPicked] = useState<number | null>(null)
   const [right, setRight] = useState(0)
   const head = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { head.current?.focus() }, [at])
+  useLayoutEffect(() => { head.current?.focus(); slide(head.current?.parentElement ?? null, 1) }, [at])
 
   const q = questions[queue[at]!]!
   const answer = (i: number) => {

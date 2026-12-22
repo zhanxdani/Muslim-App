@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import {useEffect, useRef, useState} from 'react'
+import {useLayoutEffect, useRef, useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, Lesson} from '@/content/schema'
 import {t} from '@/i18n/ru'
@@ -13,6 +13,8 @@ import {QuranCredit} from './QuranCredit'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
 import {SkyBand} from './scene/Land'
+import {Sparks} from './scene/Sparks'
+import {slide} from './slide'
 import {Solo} from './Solo'
 import {Sources, sourceText} from './Sources'
 
@@ -21,18 +23,19 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
   const [end, setEnd] = useState<{fresh: boolean} | null>(null)
-  const head = useRef<HTMLHeadingElement>(null)
+  const head = useRef<HTMLHeadingElement>(null), sheet = useRef<HTMLElement>(null), way = useRef(1)
   const count = lesson.cards.length
   const at = Math.min(step ?? p.at[lesson.id] ?? 0, count)
   const card = lesson.cards[at], cub = art['hero-cub']
 
   const go = (n: number) => {
     if (n < 0 || n > count) return
+    way.current = n - at
     setStep(n)
     update(p => saveSpot(p, lesson.id, n))
   }
-  useEffect(() => { if (step !== null) head.current?.focus() }, [step])
-  useEffect(() => {
+  useLayoutEffect(() => { if (step !== null) { head.current?.focus(); slide(sheet.current, way.current) } }, [step])
+  useLayoutEffect(() => {
     if (!card) return
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.altKey || e.metaKey || e.ctrlKey) return
@@ -53,7 +56,7 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
       <div className="row head"><h1 className="kicker">{lesson.title}</h1><DraftBadge approved={lesson.approved} review={lesson.review} /></div>
       {end ? (
         <section className="card finish">
-          <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}</SkyBand>
+          <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}<Sparks /></SkyBand>
           <h2 ref={el => el?.focus()} tabIndex={-1}>{t.lesson.done}</h2>
           {end.fresh && <p className="xp playful-only">{t.lesson.xp(10)}</p>}
           <Link href="/" className="btn wide">{t.lesson.finish}</Link>
@@ -62,11 +65,11 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
         </section>
       ) : card ? (
         <>
-          <article className="card two" key={card.id}>
-            <div className="view">
+          <article className="card two" key={card.id} ref={sheet}>
+            <div className={card.pose ? 'view floor' : 'view'}>
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
             {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}
-            {!card.assetId && !card.pose && <SkyBand land={lesson.stage === 'purity' ? 'river' : 'land'} />}
+            {!card.assetId && !card.pose && (lesson.stage === 'purity' ? <SkyBand land="river" className="brook" /> : <SkyBand land="land" />)}
             </div>
             <div className="say">
             <h2 ref={head} tabIndex={-1}>{card.title}</h2>

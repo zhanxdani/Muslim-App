@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useState} from 'react'
+import {useLayoutEffect, useState} from 'react'
 import {useProgress} from '@/progress/store'
 import {addDays} from '@/progress/streak'
 import {calcDay} from '@/times/calc'
@@ -21,6 +21,7 @@ export type Times =
   | {state: 'wait'} | {state: 'no-city'}
   | {state: 'ready'; city: City; clock: string; today: DayTimes; next: NextPrayer; source: 'official' | 'fixed' | 'mixed' | 'loading' | 'calc'}
 
+/** Всё начинается до показа экрана: во время плавного перехода обычные эффекты ждут его конца, и время появлялось бы с опозданием. */
 export function useTimes(): Times {
   const [{cityId, fix}] = useProgress()
   const [now, setNow] = useState<Date | null>(null)
@@ -29,7 +30,7 @@ export function useTimes(): Times {
   const [tables, setTables] = useState<Record<string, DayTimes[] | 'none'>>({})
   const [attempt, setAttempt] = useState(0)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const tick = () => setNow(new Date()), again = () => setAttempt(n => n + 1)
     tick()
     const timer = setInterval(tick, 5000)
@@ -37,7 +38,7 @@ export function useTimes(): Times {
     addEventListener('online', again)
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); removeEventListener('online', again) }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     let left = false
     if (cityId !== null) cityById(cityId).then(c => { if (!left) { setCity(c); if (!c) setMissing(cityId) } }, () => { /* списка нет без сети: попробуем при появлении */ })
     return () => { left = true }
@@ -46,7 +47,7 @@ export function useTimes(): Times {
   const here = city?.id === cityId ? city : null
   const date = now && here ? cityNow(now, here.tz).date : null
   const year = date ? Number(date.slice(0, 4)) : null, december = date?.slice(5, 7) === '12'
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!here || !year) return
     let left = false
     const put = (y: number, days: DayTimes[] | 'none') => { if (!left) setTables(t => (days === 'none' && Array.isArray(t[`${here.id}.${y}`]) ? t : {...t, [`${here.id}.${y}`]: days})) }

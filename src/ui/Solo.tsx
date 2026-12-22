@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import {useRef, type MouseEvent, type ReactNode} from 'react'
+import {useRef, ViewTransition, type MouseEvent, type ReactNode} from 'react'
 
 /** Экран без меню: урок, проверка ступени, намаз по шагам. */
 export function Solo({stage, closeHref = '/', closeLabel, step, total, label, children}: {stage?: string; closeHref?: string; closeLabel: string; step?: number; total?: number; label?: string; children: ReactNode}) {
@@ -11,7 +11,7 @@ export function Solo({stage, closeHref = '/', closeLabel, step, total, label, ch
     else last.current = e.target
   }
   return (
-    <div className="solo" data-stage={stage} onClickCapture={guard}>
+    <ViewTransition enter="page" exit="page" default="none"><div className="solo" data-stage={stage} onClickCapture={guard}>
       <header>
         <Link href={closeHref} aria-label={closeLabel} className="close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
@@ -21,6 +21,6 @@ export function Solo({stage, closeHref = '/', closeLabel, step, total, label, ch
         )}
       </header>
       <main id="main" className="page">{children}</main>
-    </div>
+    </div></ViewTransition>
   )
 }
