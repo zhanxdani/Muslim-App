@@ -1,5 +1,8 @@
 import {createHash} from 'node:crypto'
+import {writeFileSync} from 'node:fs'
+import {join} from 'node:path'
 import {expect, test} from 'vitest'
+import {approve} from '@/content/approve'
 import {loadContent} from '@/content/load'
 import {contentHash} from '@/content/review'
 import {card, contentDir, guide, lesson} from './fixtures'
@@ -57,4 +60,19 @@ test('уроки идут по порядку ступеней и номеров
 test('рисунок отдаётся вместе с содержимым, чтобы вставить его в страницу', () => {
   const root = contentDir({...poses, 'assets.json': [pose('male', true)]})
   expect(loadContent('preview', root).art).toEqual({'pose-takbir-male': svg})
+})
+test('пока рисунки намаза не проверены, имя имама над ним не стоит', () => {
+  const files = (ok: boolean) => ({...poses, 'assets.json': [pose('male', ok), pose('female', true)], 'prayers/fajr.json': mark(guide())})
+  expect(loadContent('preview', contentDir(files(false))).guides).toMatchObject([{approved: false}])
+  expect(loadContent('preview', contentDir(files(true))).guides).toMatchObject([{approved: true}])
+})
+test('правка названия книги снимает отметку с текстов, которые на неё ссылаются', () => {
+  const l = {...lesson(), cards: [{...card(1), sources: [{kind: 'book', bookId: 'b', page: '7'}]}, card(2), card(3), card(4)]}
+  const root = contentDir({'books.json': [{id: 'b', title: 'Книга', status: 'approved'}, {id: 'c', title: 'Другая', status: 'approved'}], 'lessons/purity/02.json': l})
+  approve(root, 'purity-02', 'Имам', '2027-01-10')
+  expect(loadContent('public', root).lessons).toHaveLength(1)
+  writeFileSync(join(root, 'books.json'), JSON.stringify([{id: 'b', title: 'Книга', status: 'approved'}, {id: 'c', title: 'Другая, 2-е издание', status: 'approved'}]))
+  expect(loadContent('public', root).lessons, 'чужая книга ни при чём').toHaveLength(1)
+  writeFileSync(join(root, 'books.json'), JSON.stringify([{id: 'b', title: 'Совсем другая книга', status: 'approved'}]))
+  expect(loadContent('public', root).lessons).toEqual([])
 })

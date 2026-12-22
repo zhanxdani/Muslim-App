@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {loadContent} from './load'
+import {loadContent, type Marked} from './load'
 import {contentHash} from './review'
 import {Review, type Lesson, type PrayerGuide, type Source, type StageTest} from './schema'
 
@@ -21,11 +21,13 @@ export function approve(root: string, id: string, by: string, date: string): str
   const entry = entries.find(e => e.id === id)
   if (!entry) throw new Error(`Нет текста или рисунка с номером «${id}»`)
   const waiting = new Set(books.filter(b => b.status === 'awaiting').map(b => b.id))
-  const items: (Lesson | StageTest | PrayerGuide)[] = [...lessons, ...tests, ...guides]
+  const items: Marked<Lesson | StageTest | PrayerGuide>[] = [...lessons, ...tests, ...guides]
   const item = items.find(x => x.id === id)!
   const parts: {sources: Source[]}[] = 'steps' in item ? item.steps : 'cards' in item ? [...item.cards, ...item.questions] : item.questions
   if (parts.some(p => p.sources.some(s => s.kind === 'book' && waiting.has(s.bookId)))) throw new Error(`«${id}»: сначала укажите книгу, которую назвал имам`)
   const data = JSON.parse(readFileSync(join(root, entry.file), 'utf8')) as object
-  save(entry.file, {...data, review: mark(contentHash(data))})
+  // отпечаток берём с того, что прочитала программа: в файле могут быть лишние пробелы
+  const {approved: _, ...read} = item
+  save(entry.file, {...data, review: mark(contentHash(read, books))})
   return entry.file
 }

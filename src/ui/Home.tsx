@@ -8,13 +8,13 @@ import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady} from '@/progress/store'
 import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
-import {Cub} from './Cub'
+import {Picture} from './Pose'
 import {TimesBoard, TimesChip} from './Times'
 import {useTimes} from './useTimes'
 
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number}
 
-export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) {
+export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage[]; cub?: string}) {
   const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes(), today = useToday()
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
   const next = nextLesson(lessons, p), days = today ? streak(p.days, today) : 0
@@ -26,7 +26,8 @@ export function Home({lessons, tests}: {lessons: LessonLink[]; tests: Stage[]}) 
         <p className="chips">{days > 0 && <span>{t.home.streak(days)}</span>}{p.xp > 0 && <span>{t.home.xp(p.xp)}</span>}</p>
       </header>
       <h1 className="sr">{t.home.title}</h1>
-      <div className="playful-only"><Cub /></div>
+      {/* Герой лёгкого вида: детёныш снежного барса. Учится вместе с человеком и не совершает намаз. */}
+      {cub && <div className="playful-only scene"><Picture svg={cub} label={t.home.cub} /></div>}
       <div className="calm-only"><TimesBoard times={times} /></div>
       <section className="card next">
         {next ? (

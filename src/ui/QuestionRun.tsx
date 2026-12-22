@@ -33,7 +33,7 @@ export function QuestionRun({questions, repeatWrong, onStep, onFinish}: Props) {
       <h2 ref={head} tabIndex={-1}>{q.prompt}</h2>
       <div className="options">
         {q.options.map((o, i) => (
-          <button type="button" key={i} className="opt" disabled={picked !== null} data-mark={picked === null ? undefined : i === q.answer ? 'ok' : i === picked ? 'no' : undefined} onClick={() => answer(i)}>{o}</button>
+          <button type="button" key={i} className="opt" aria-disabled={picked !== null || undefined} data-mark={picked === null ? undefined : i === q.answer ? 'ok' : i === picked ? 'no' : undefined} onClick={() => answer(i)}>{o}</button>
         ))}
       </div>
       <div role="status">

@@ -36,6 +36,13 @@ test('вечером 31 декабря виден фаджр нового год
   await expect(page.getByText('6 ч 59 мин')).toBeVisible()
   await expect.poll(() => [...new Set(asked)].sort()).toEqual(['2026', '2027'])
 })
+test('таблицы на новый год нет: фаджр рассчитан, и об этом сказано', async ({page}) => {
+  await at(page, '2026-12-31T18:00:00Z'); await service(page); await withCity(page)
+  await page.route('https://api.muftyat.kz/prayer-times/2027/**', r => r.abort())
+  await page.goto('/vremya/')
+  await expect(page.getByText('до намаза Фаджр')).toBeVisible()
+  await expect(page.getByText('Расписание ДУМК. Время на завтра рассчитано, сверьтесь с мечетью', {exact: true})).toBeVisible()
+})
 test('после первой загрузки расписание есть без сети', async ({page}) => {
   await at(page, '2026-12-21T08:29:00Z'); await service(page); await withCity(page)
   await page.goto('/vremya/')
@@ -80,6 +87,7 @@ test('поправка в минутах меняет время и сохран
   await page.getByRole('button', {name: 'Аср: на минуту позже'}).click()
   await expect(page.getByRole('list', {name: 'Время намаза'}).getByRole('listitem').filter({hasText: 'Аср'})).toContainText('14:43')
   await expect(page.getByText('1 ч 14 мин')).toBeVisible()
+  await expect(page.getByText('Расписание ДУМК с вашей поправкой', {exact: true})).toBeVisible()
   await page.reload()
   await expect(page.getByText('1 ч 14 мин')).toBeVisible()
   expect((await saved(page)).fix).toEqual({asr: 2})

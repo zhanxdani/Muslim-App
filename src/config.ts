@@ -1,9 +1,16 @@
 import type {Mode} from '@/content/load'
 
+/** Какая сборка: закрытая с черновиками или открытая. Опечатка останавливает сборку, чтобы черновики не вышли на открытый сайт. */
+export function siteMode(value?: string): Mode {
+  if (!value || value === 'preview') return 'preview'
+  if (value === 'public') return 'public'
+  throw new Error(`SITE_MODE бывает public или preview, а не «${value}»`)
+}
+
 export const config = {
   name: 'Путь',
   description: 'Уроки об исламе с самого начала, намаз по шагам и время намаза. Бесплатно и без рекламы.',
-  mode: (process.env.SITE_MODE === 'public' ? 'public' : 'preview') as Mode,
+  mode: siteMode(process.env.SITE_MODE),
   /** Адрес для сообщений об ошибке. Пока пусто: кнопка копирует номер урока и карточки. */
   feedbackUrl: '',
   /** Откуда аяты и их перевод. Перевод утверждает имам. */

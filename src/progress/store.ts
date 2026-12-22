@@ -51,23 +51,61 @@ export function togglePrayer(p: Progress, date: string, id: PrayerId, prayerXp: 
 export const level = (done: number) => (done >= 30 ? 'knows' : done >= 7 ? 'student' : 'curious')
 
 export const exportProgress = (p: Progress) => JSON.stringify(p)
+type Raw = Record<string, unknown>
+const isRaw = (x: unknown): x is Raw => typeof x === 'object' && x !== null && !Array.isArray(x)
+/** Чужой или повреждённый файл не принимается целиком. Полей, которых ещё не было, когда его сохраняли, может не быть. */
 export function importProgress(s: string): Progress | null {
-  try { return Progress.safeParse(JSON.parse(s)).data ?? null } catch { return null }
+  try {
+    const raw: unknown = JSON.parse(s)
+    return isRaw(raw) && raw.v === 1 && isRaw(raw.done) ? (Progress.safeParse({...emptyProgress, ...raw}).data ?? null) : null
+  } catch { return null }
+}
+
+/**
+ * Разбирает запись по полям. Непонятное не прячет остальное: оно ложится в lost и при сохранении возвращается на место.
+ * Так старая вкладка не портит запись, которую сделала новая версия.
+ */
+function sift(raw: Raw): {p: Progress; lost: Raw} {
+  const p: Raw = {...emptyProgress}, lost: Raw = {}
+  for (const [key, value] of Object.entries(raw)) {
+    const field = key in emptyProgress ? Progress.shape[key as keyof Progress] : null
+    const good = (x: unknown) => field!.safeParse(x).success
+    if (field && good(value)) p[key] = value
+    else if (field && Array.isArray(value) && Array.isArray(p[key])) { p[key] = value.filter(x => good([x])); lost[key] = value.filter(x => !good([x])) }
+    else if (field && isRaw(value) && isRaw(p[key])) {
+      const parts = Object.entries(value)
+      p[key] = Object.fromEntries(parts.filter(([k, v]) => good({[k]: v})))
+      lost[key] = Object.fromEntries(parts.filter(([k, v]) => !good({[k]: v})))
+    } else lost[key] = value
+  }
+  return {p: p as Progress, lost}
+}
+function join(p: Progress, was: Progress, lost: Raw): Raw {
+  const now: Raw = {...p}
+  for (const [key, value] of Object.entries(lost)) {
+    if (!(key in now)) now[key] = value
+    else if (Array.isArray(value) && Array.isArray(now[key])) now[key] = [...value, ...(now[key] as unknown[])]
+    else if (isRaw(value) && isRaw(now[key])) now[key] = {...value, ...(now[key] as Raw)}
+    else if (now[key] === was[key as keyof Progress]) now[key] = value
+  }
+  return now
 }
 
 /* Хранение. Если браузер запрещает хранилище, прогресс живёт в памяти вкладки. */
 let state: Progress | null = null
 const listeners = new Set<() => void>()
 
-function read(): Progress {
-  let raw: string | null
-  try { raw = localStorage.getItem(KEY) } catch { return state ?? emptyProgress }
-  if (raw === null) return state ?? emptyProgress
-  let p: Progress | null = null
-  try { p = importProgress(JSON.stringify({...emptyProgress, ...JSON.parse(raw)})) } catch { /* битая запись */ }
-  if (p) return p
-  try { localStorage.setItem(BROKEN, raw) } catch { /* места нет: старая запись остаётся до первого сохранения */ }
-  return state ?? emptyProgress
+function read(): {p: Progress; lost: Raw} {
+  const mine = {p: state ?? emptyProgress, lost: {}}
+  let text: string | null
+  try { text = localStorage.getItem(KEY) } catch { return mine }
+  if (text === null) return mine
+  try {
+    const raw: unknown = JSON.parse(text)
+    if (isRaw(raw)) return sift(raw)
+  } catch { /* оборванная запись */ }
+  try { localStorage.setItem(BROKEN, text) } catch { /* места нет: старая запись остаётся до первого сохранения */ }
+  return mine
 }
 function show(p: Progress) {
   state = p
@@ -76,14 +114,14 @@ function show(p: Progress) {
   if (p.met) delete document.documentElement.dataset.new
   listeners.forEach(f => f())
 }
-const snapshot = () => (state ??= read())
+const snapshot = () => (state ??= read().p)
 export function updateProgress(f: (p: Progress) => Progress) {
-  const p = f(read())
-  try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* см. выше */ }
+  const {p: was, lost} = read(), p = f(was)
+  try { localStorage.setItem(KEY, JSON.stringify(join(p, was, lost))) } catch { /* см. выше */ }
   show(p)
 }
 /** Прогресс изменили в соседней вкладке. */
-const other = (e: StorageEvent) => { if (e.key === KEY) show(read()) }
+const other = (e: StorageEvent) => { if (e.key === KEY) show(read().p) }
 function subscribe(f: () => void) {
   if (!listeners.size) addEventListener('storage', other)
   listeners.add(f)

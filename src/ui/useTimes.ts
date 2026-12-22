@@ -19,7 +19,7 @@ async function cityById(id: number): Promise<City | null> {
 
 export type Times =
   | {state: 'wait'} | {state: 'no-city'}
-  | {state: 'ready'; city: City; clock: string; today: DayTimes; next: NextPrayer; source: 'official' | 'loading' | 'calc'}
+  | {state: 'ready'; city: City; clock: string; today: DayTimes; next: NextPrayer; source: 'official' | 'fixed' | 'mixed' | 'loading' | 'calc'}
 
 export function useTimes(): Times {
   const [{cityId, fix}] = useProgress()
@@ -61,6 +61,8 @@ export function useTimes(): Times {
     const t = tables[`${here.id}.${d.slice(0, 4)}`], found = Array.isArray(t) ? t.find(x => x.date === d) : undefined
     return applyFix(found ?? calcDay(Number(here.lat), Number(here.lng), here.tz, d), fix)
   }
-  const today = day(date)
-  return {state: 'ready', city: here, clock: cityNow(now, here.tz).time, today, next: nextPrayer([today, day(addDays(date, 1))], now, here.tz)!, source: !table ? 'loading' : table === 'none' ? 'calc' : 'official'}
+  const today = day(date), next = nextPrayer([today, day(addDays(date, 1))], now, here.tz)!
+  const nextTable = tables[`${here.id}.${next.date.slice(0, 4)}`]
+  const source = !table ? 'loading' : table === 'none' ? 'calc' : nextTable === 'none' ? 'mixed' : Object.keys(fix).length ? 'fixed' : 'official'
+  return {state: 'ready', city: here, clock: cityNow(now, here.tz).time, today, next, source}
 }

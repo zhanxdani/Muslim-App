@@ -48,10 +48,11 @@ export function loadContent(mode: Mode, root = ROOT) {
       for (const b of usedBooks) if (!books.has(b)) throw new Error(`${where}: нет книги «${b}» в books.json`)
       const used = assetIds(x)
       for (const a of used) if (!assetById.has(a)) throw new Error(`${where}: нет рисунка или звука «${a}» в assets.json`)
-      const approved = isApproved(x) && usedBooks.every(b => books.get(b)!.status === 'approved')
-      const ready = approved && used.every(a => assetById.get(a)!.approved)
-      entries.push({id: x.id, file: where, approved})
-      if (mode === 'public' && !ready) { skipped.push(x.id); return [] }
+      const text = isApproved(x, [...books.values()]) && usedBooks.every(b => books.get(b)!.status === 'approved')
+      // отметка на экране относится и к рисункам: имя имама стоит только над тем, что он видел целиком
+      const approved = text && used.every(a => assetById.get(a)!.approved)
+      entries.push({id: x.id, file: where, approved: text})
+      if (mode === 'public' && !approved) { skipped.push(x.id); return [] }
       return [{...x, approved}]
     })
   }

@@ -41,6 +41,7 @@ test('открытый сайт без проверенных текстов ч�
   await page.goto(base)
   await expect(page.getByText('Уроки готовятся')).toBeVisible()
   await expect(page.getByText('Все готовые уроки пройдены')).toHaveCount(0)
+  await expect(page.getByRole('img', {name: /барса/})).toHaveCount(0)
   await page.goto(`${base}/namaz/`)
   await expect(page.getByText('Скоро')).toHaveCount(6)
   await page.goto(`${base}/urok/purity-02/`)

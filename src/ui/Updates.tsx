@@ -11,6 +11,7 @@ export function startOffline() {
   if (started || process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return
   started = true
   navigator.serviceWorker.register('/sw.js').then(reg => {
+    if (!reg) return // некоторые браузеры с защитой от слежки подменяют эту возможность пустышкой
     const look = () => { if (reg.waiting && navigator.serviceWorker.controller) tell(reg.waiting) }
     look()
     reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', look))

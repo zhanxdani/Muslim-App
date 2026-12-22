@@ -92,3 +92,27 @@ test('прогресс из соседней вкладки виден сраз�
   act(() => { dispatchEvent(new StorageEvent('storage', {key: 'put.v1'})) })
   expect(result.current[0].xp).toBe(10)
 })
+test('одно непонятное поле не прячет остальной прогресс и не стирается', async () => {
+  const raw = {...p0, xp: 70, done: {'purity-02': d, 'purity-03': 'вчера'}, days: [d, 'позавчера'], scale: 1.2, prayers: {[d]: ['fajr'], '2026-12-21': ['duha']}, future: {a: 1}, met: true}
+  localStorage.setItem('put.v1', JSON.stringify(raw))
+  const {result} = renderHook(await fresh())
+  expect(result.current[0]).toMatchObject({xp: 70, done: {'purity-02': d}, days: [d], scale: 1, prayers: {[d]: ['fajr']}, met: true})
+  act(() => result.current[1](p => completeLesson(p, 'purity-04', '2026-12-23')))
+  const now = JSON.parse(localStorage.getItem('put.v1')!)
+  expect(now).toMatchObject({xp: 80, done: {'purity-02': d, 'purity-03': 'вчера', 'purity-04': '2026-12-23'}, scale: 1.2, future: {a: 1}, met: true})
+  expect(now.prayers).toEqual(raw.prayers)
+  expect(now.days.toSorted()).toEqual([d, '2026-12-23', 'позавчера'].toSorted())
+  act(() => result.current[1](p => ({...p, scale: 1.3})))
+  expect(JSON.parse(localStorage.getItem('put.v1')!).scale).toBe(1.3)
+})
+test('запись более новой версии: прогресс виден и её номер остаётся', async () => {
+  localStorage.setItem('put.v1', JSON.stringify({...p0, v: 2, xp: 50, done: {a: d}}))
+  const {result} = renderHook(await fresh())
+  expect(result.current[0]).toMatchObject({v: 1, xp: 50, done: {a: d}})
+  act(() => result.current[1](p => ({...p, look: 'calm'})))
+  expect(JSON.parse(localStorage.getItem('put.v1')!)).toMatchObject({v: 2, xp: 50, look: 'calm'})
+})
+test('файл, сохранённый до появления новых полей, загружается', () => {
+  const {scale: _, fix: __, ...old} = {...p0, xp: 20, done: {a: d}}
+  expect(importProgress(JSON.stringify(old))).toEqual({...p0, xp: 20, done: {a: d}})
+})

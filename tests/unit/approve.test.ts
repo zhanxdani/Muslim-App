@@ -26,3 +26,8 @@ test('урок с книгой, которую имам не назвал, от�
   const root = contentDir({'books.json': [{id: 'todo-imam', title: 'Книга', status: 'awaiting'}], 'lessons/purity/02.json': l})
   expect(() => approve(root, 'purity-02', 'Имам', '2027-01-10')).toThrow(/книг/)
 })
+test('пробел в конце текста не делает отметку недействительной', () => {
+  const root = contentDir({'lessons/purity/02.json': {...lesson(), title: 'Урок '}})
+  approve(root, 'purity-02', 'Имам', '2027-01-10')
+  expect(loadContent('public', root).lessons).toHaveLength(1)
+})
