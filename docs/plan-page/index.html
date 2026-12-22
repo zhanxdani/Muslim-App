@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>План приложения «Путь»</title>
+<meta name="claude:search" content="План бесплатного приложения об исламе для новичков: 38 уроков, намаз по шагам, время намаза, Коран и энциклопедия. Вверху два рабочих макета телефона, лёгкий и спокойный вид, с переключением экранов. Ниже состав уроков, проверка текстов имамом, закон, источники, этапы и список решений.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Onest:wght@400;500;700;800&family=Scheherazade+New:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1b21);--ink:light-dark(#0d2a33,#e4f1f1);--soft:light-dark(#48636b,#9dbabf);--tile:light-dark(#0b7a84,#0a4f58);--pale:light-dark(#dff3f2,#102d35);--line:light-dark(#bfdcdc,#24474f);--hot:light-dark(#d1401f,#ff8461)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(27px,3.6vw,38px);margin-bottom:14px}h3{font-size:19px;line-height:1.25}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.lead{font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.scroll{overflow-x:auto}
+/* hero */
+.hero{background:var(--tile);color:#fff;position:relative}
+.hero .in{display:grid;gap:32px}
+.seg{display:inline-flex;background:#ffffff26;border-radius:14px;padding:4px;margin-top:8px}
+.seg button{min-height:44px;padding:0 18px;border-radius:11px;font-weight:700}
+.seg [aria-pressed=true]{background:#fff;color:#0b5c64}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,310px));gap:28px;justify-content:center}
+figure{margin:0}figcaption{font-weight:700;margin-bottom:10px;text-align:center}
+.ph{height:640px;border-radius:44px;border:9px solid #071a20;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 26px 50px -22px #02161bcc;position:relative}
+.ph main{flex:1;overflow-y:auto;scrollbar-width:none}
+.ph nav{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px}
+.ph nav button,.ph nav span{min-height:54px;display:grid;place-content:center;justify-items:center;gap:3px;padding:0}
+.ph nav svg{width:21px;height:21px}
+@media(min-width:1080px){.hero .in{grid-template-columns:minmax(0,1fr) 660px;align-items:center}}
+@media(max-width:640px){.phones{grid-template-columns:minmax(0,320px)}}
+/* light look */
+.lt{background:#eaf8fb;color:#17323a;font-family:Nunito,Onest,sans-serif;font-weight:600}
+.lt nav{background:#fff;color:#6b858c}.lt nav .on{color:#0b7a84;font-weight:900}
+.lt .pad{padding:14px 16px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:900}
+.chip{background:#fff;border-radius:20px;padding:5px 11px;font-size:14px;display:inline-flex;gap:5px;align-items:center}
+.lt h4{font-size:21px;line-height:1.15;margin:0;font-weight:900}
+.go{background:#ff7a45;color:#3a1000;font-weight:900;border-radius:16px;min-height:46px;padding:0 20px;box-shadow:0 4px 0 #cf5320}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #cf5320}
+.scene{display:block;width:100%}
+.next{background:#fff;border-radius:22px;padding:14px 16px;margin:-26px 14px 0;position:relative;display:grid;gap:10px;justify-items:start}
+.next small,.cm small{font-size:13px;opacity:.8}
+.trail{list-style:none;margin:0;padding:18px 16px 20px;display:grid;gap:12px}
+.trail li{display:flex;gap:12px;align-items:center;font-size:15px}
+.trail li:nth-child(even){margin-left:34px}
+.dot{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#cfe6ea;font-weight:900}
+.done .dot{background:#0b7a84;color:#fff}.cur .dot{background:#ffc53d;box-shadow:0 0 0 5px #ffc53d55}
+.cardl{background:#fff;border-radius:20px;padding:14px;margin-top:12px}
+.st{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:7px 0;font-size:15px;line-height:1.3}
+.st b{width:36px;height:36px;border-radius:12px;background:#ffe3a1;display:grid;place-items:center}
+.opt{display:block;width:100%;text-align:left;border:2px solid #cfe6ea;border-radius:14px;min-height:44px;padding:8px 12px;margin-top:8px;font-size:15px;font-weight:700;line-height:1.25}
+.opt.ok{border-color:#1b8f5a;background:#dff6e9}.opt.no{border-color:#d1401f;background:#fde6df}
+.why{font-size:14px;margin:10px 0 0;line-height:1.4}
+.bar{height:12px;border-radius:9px;background:#cfe6ea;overflow:hidden}.bar i{display:block;height:100%;background:#ffc53d}
+/* calm look */
+.cm{background:#0c2831;color:#e2f0f0}
+.cm nav{border-top:1px solid #23454f;color:#8fb0b6}.cm nav .on{color:#fff;font-weight:700}
+.cm .pad{padding:20px 20px}
+.big{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.cm h4{font-size:19px;line-height:1.25;margin:0;font-weight:700}
+.tm{margin:0;padding:0;list-style:none}.tm li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1d3d47;font-variant-numeric:tabular-nums;font-size:15px}
+.tm .now{color:#7fe0dc;font-weight:700}
+.row{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;background:#143843;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px;line-height:1.3}
+.cm .st b{background:#143843;border-radius:50%;font-weight:500}
+.cm .opt{border:1px solid #2d5561;font-weight:500}.cm .opt.ok{background:#134a3a;border-color:#4fc79a}.cm .opt.no{background:#4b231b;border-color:#ff8461}
+.cm .bar{height:3px;background:#1d3d47}.cm .bar i{background:#7fe0dc}
+.cm .go{background:#e2f0f0;color:#0c2831;box-shadow:none;border-radius:12px;font-weight:700}
+.bk{min-height:46px;padding:0 14px;font-weight:700}
+.ctr .ar{font:500 28px/1.75 "Scheherazade New","Noto Naskh Arabic",serif;direction:rtl;text-align:center;margin:12px 0 4px}
+.ctr{text-align:center}.ctr p{margin:0 auto 6px;line-height:1.35}
+.pg{display:flex;justify-content:space-between;margin-top:12px}
+/* plan */
+.jump{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump div{display:flex;gap:22px;padding:0 max(5vw,16px);white-space:nowrap}
+.jump a{flex:none;min-height:48px;display:grid;place-items:center;text-decoration:none;font-weight:500}
+@media(max-width:900px){.jump{position:static}}
+.les{display:grid;gap:18px;margin-top:26px}
+.les>div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 24px;align-items:center}
+.les .w{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}
+.les .w i{height:26px;border-radius:7px;background:var(--tile)}
+.les .key .w i{background:var(--hot)}
+.les p{grid-column:2;margin:0;color:var(--soft)}
+@media(max-width:640px){.les>div{grid-template-columns:minmax(0,1fr)}.les p{grid-column:1}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 36px;margin-top:22px}
+.cols p{margin:6px 0 0}
+.pale{background:var(--pale)}
+ol.flow{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px}
+.flow li{background:var(--tile);color:#fff;padding:18px 20px}
+.flow li:first-child{border-radius:18px 0 0 18px}.flow li:last-child{border-radius:0 18px 18px 0}
+@media(max-width:960px){.flow li,.flow li:first-child,.flow li:last-child{border-radius:12px}}
+.flow p{margin:6px 0 0}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}th{font-weight:700}
+ul.q{padding-left:20px;margin:10px 0 0}.q li{margin-bottom:7px}
+.note{border:2px solid var(--hot);border-radius:16px;padding:18px 20px;margin-top:24px}.note p:last-child{margin:0}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--soft)}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="in">
+<div>
+<h1>План приложения «Путь»</h1>
+<p class="lead" style="margin-top:16px">Первая версия учит человека с нуля: понять ислам, сделать омовение и совершить намаз. Бесплатно, без рекламы и без регистрации. Каждый урок проверяет имам.</p>
+<p>Содержание одно, вида два. Переключайте экраны, нажимайте кнопки внутри телефонов.</p>
+<div class="seg" id="seg" role="group" aria-label="Экран макета"><button data-s="home">Главная</button><button data-s="lesson">Урок</button><button data-s="pray">Намаз</button></div>
+<p style="font-size:14px;margin-top:16px">Макеты черновые. Тексты уроков в них имам ещё не проверял, а из намаза показаны только четыре шага. Время намаза: Алматы, 21 декабря 2026, расписание ДУМК.</p>
+</div>
+<div class="phones">
+<figure><figcaption>Лёгкий вид</figcaption><div class="ph lt" id="lt"></div></figure>
+<figure><figcaption>Спокойный вид</figcaption><div class="ph cm" id="cm"></div></figure>
+</div>
+</div></header>
+
+<nav class="jump scroll" aria-label="Разделы плана"><div><a href="#lessons">Уроки</a><a href="#first">Первая версия</a><a href="#check">Проверка</a><a href="#law">Закон</a><a href="#sources">Источники</a><a href="#stages">Этапы</a><a href="#who">Кто что решает</a></div></nav>
+
+<section class="band" id="lessons"><div class="in">
+<h2>38 уроков, больше всего о намазе</h2>
+<p>Урок занимает 3–5 минут: карточки «что», «как» и «почему», затем несколько вопросов и источники. Ошибка показывает объяснение, жизней и штрафов нет. Следующая ступень открыта всегда. Состав уроков утверждает имам.</p>
+<div class="les" id="les"></div>
+<p style="margin-top:26px"><b>Как поймём, что получилось:</b> пять человек, которые не умеют совершать намаз, проходят ступени «Чистота» и «Намаз» сами. Имам смотрит на их омовение и утренний намаз. Успех, если у четырёх из пяти нет ошибок, которые делают их недействительными.</p>
+</div></section>
+
+<section class="band pale" id="first"><div class="in">
+<h2>Что ещё войдёт в первую версию</h2>
+<div class="cols" id="feat"></div>
+<div class="note"><h3>Опыт за намаз: ждём ответа имама</h3><p style="margin-top:8px">Человек отмечает намаз сам. Опыт видит только он, рейтинга нет, за пропуск ничего не отнимается, рядом написано, что это не савабы. Пока имам не ответил, работает только отметка, без опыта.</p></div>
+<p style="margin-top:24px"><b>Не войдёт сейчас:</b> общение и рейтинги, ответы ИИ на религиозные вопросы, карта мечетей, реклама, уроки для детей младше 12 лет, арабский алфавит, раздел о Торе и Библии (он на третьем этапе).</p>
+</div></section>
+
+<section class="band" id="check"><div class="in">
+<h2>Без отметки имама ничего не выйдет</h2>
+<p>Правило действует на уроки, вопросы, статьи, экран намаза, рисунки поз и звук.</p>
+<ol class="flow">
+<li><h3>Черновик</h3><p>Claude пишет по книгам, которые назвал имам. У каждого утверждения есть источник. Коран только из проверенного текста, хадис только с номером.</p></li>
+<li><h3>Имам читает</h3><p>На закрытой странице. Замечания присылает как удобно: сообщением, голосом, на бумаге.</p></li>
+<li><h3>Программа сверяет</h3><p>Текст без отметки не попадает на открытый сайт. Любая правка снимает отметку.</p></li>
+<li><h3>Люди сообщают</h3><p>Под уроком видны источники, дата проверки и кнопка «Сообщить об ошибке».</p></li>
+</ol>
+<p style="margin-top:22px">Пророков и сподвижников не изображаем. В намазе показываем фигуру без черт лица. Героя лёгкого вида, детёныша снежного барса, тоже одобряет имам: барс учится вместе с человеком, но намаз не совершает.</p>
+</div></section>
+
+<section class="band pale" id="law"><div class="in">
+<h2>До открытия для всех нужен юрист</h2>
+<div class="cols">
+<div><h3>Казахстан</h3><p><a href="https://adilet.zan.kz/rus/docs/Z1100000483">Закон № 483-IV</a> требует регистрации для распространения веры «с целью обращения в религию». Религиозные материалы связаны с экспертизой. Относится ли это к сайту, из текста неясно.</p></div>
+<div><h3>Кыргызстан</h3><p><a href="https://base.spinform.ru/show_doc.fwx?rgn=164768">Закон № 18 от 21.01.2025</a> прямо относит распространение религиозных материалов в интернете к религиозной деятельности. Для неё предусмотрена регистрация.</p></div>
+<div><h3>Россия</h3><p>В законе № 125-ФЗ есть отдельные правила о миссионерской деятельности. Их тоже проверяет юрист, потому что приложение на русском.</p></div>
+</div>
+<div class="note"><h3>Что это меняет</h3><ul class="q"><li>Тон «узнать об исламе», без призывов сменить веру.</li><li>Урок о шахаде объясняет смысл, а не проводит обряд. Желающих направляем к имаму.</li><li>Строить можно сразу, но до ответа юриста и разговора с муфтиятом сайт открыт только имаму и нескольким проверяющим.</li><li>Если скажут «нельзя», ищем партнёра с регистрацией: мечеть, медресе или муфтият. Пока его нет, уроки в этой стране закрыты.</li><li>Первой предлагаю открыть версию для Казахстана: там есть официальное расписание намаза по городам, а казахский язык идёт следующим.</li><li>Прогресс хранится на устройстве человека, а не у нас: сведения о религии чувствительны, а <a href="https://pavlodar.com/zakon/?dok=05410&uro=080015">закон Казахстана</a> требует хранить личные данные в стране. Минус: если очистить браузер, прогресс пропадёт. Поэтому есть сохранение в файл.</li></ul></div>
+</div></section>
+
+<section class="band" id="sources"><div class="in">
+<h2>Источники уже есть для трёх языков</h2>
+<table class="stack"><thead><tr><th>Что</th><th>Откуда</th><th>Условия</th></tr></thead><tbody id="src"></tbody></table>
+</div></section>
+
+<section class="band pale" id="stages"><div class="in">
+<h2>Пять этапов, начиная с подготовки</h2>
+<p>Скорость первой версии определяет проверка имама: 38 уроков и 30–40 статей энциклопедии.</p>
+<ol class="flow" id="stg"></ol>
+<p style="margin-top:22px"><b>Почему не всё сразу:</b> имаму пришлось бы проверить огромный объём, а разделы вышли бы поверхностными. Начать с ежедневного помощника было бы быстрее, но это уже хорошо делает Mawaqit.</p>
+<p><b>Как сделано:</b> сначала сайт, который ставится на телефон и работает без интернета. Из того же кода потом собираются приложения для App Store и Google Play. Уроки лежат отдельно от программы, поэтому новый язык добавляется переводом.</p>
+</div></section>
+
+<section class="band" id="who"><div class="in">
+<h2>Кто что решает</h2>
+<div class="cols" id="own" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))"></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={s:'home',step:0,ans:null};
+const ic={
+ path:'<path d="M5 20c8 0 2-8 9-8s3-8 6-8"/><circle cx="5" cy="20" r="1.5"/>',
+ pray:'<path d="M4 20v-7a8 8 0 0 1 16 0v7zM12 5V2M9 20v-4a3 3 0 0 1 6 0v4"/>',
+ book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',
+ enc:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/>'};
+const I=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[n]}</svg>`;
+const nav=()=>`<nav aria-label="Меню макета">${[['Путь','path','home'],['Намаз','pray','pray'],['Коран','book'],['Статьи','enc']].map(([t,i,s])=>{const on=s&&(s==S.s||(s=='home'&&S.s=='lesson'));return s?`<button data-s="${s}" class="${on?'on':''}">${I(i)}${t}</button>`:`<span>${I(i)}${t}</span>`}).join('')}</nav>`;
+const cub=`<g transform="translate(194 46)"><path d="M62 78c26 4 30-22 16-26" fill="none" stroke="#c9d6dc" stroke-width="13" stroke-linecap="round"/><g fill="#5d7480"><circle cx="70" cy="76" r="2.500"/><circle cx="80" cy="66" r="2.500"/><circle cx="81" cy="55" r="2.500"/></g><path d="M8 88c-4-30 8-44 27-44s32 14 28 44z" fill="#e8eff2"/><path d="M50 50c12 6 15 20 13 38H48z" fill="#c9d6dc"/><path d="M22 88c0-20 5-28 13-28s13 8 13 28z" fill="#fff"/><circle cx="12" cy="8" r="9" fill="#c9d6dc"/><circle cx="58" cy="8" r="9" fill="#c9d6dc"/><circle cx="12" cy="8" r="4.500" fill="#f3a7a0"/><circle cx="58" cy="8" r="4.500" fill="#f3a7a0"/><ellipse cx="35" cy="27" rx="32" ry="27" fill="#eef4f6"/><path d="M52 6c14 8 20 32 2 44 6-14 6-30-2-44z" fill="#d3dfe4"/><g fill="#5d7480"><ellipse cx="28" cy="6" rx="3" ry="4"/><ellipse cx="42" cy="6" rx="3" ry="4"/><ellipse cx="35" cy="11" rx="2.500" ry="3"/><circle cx="8" cy="26" r="2.500"/><circle cx="62" cy="26" r="2.500"/><circle cx="12" cy="35" r="2"/><circle cx="58" cy="35" r="2"/><circle cx="14" cy="66" r="3"/><circle cx="56" cy="66" r="3"/><circle cx="12" cy="78" r="2.500"/><circle cx="58" cy="78" r="2.500"/></g><ellipse cx="35" cy="38" rx="13" ry="10" fill="#fff"/><circle cx="22" cy="26" r="5.500" fill="#17323a"/><circle cx="48" cy="26" r="5.500" fill="#17323a"/><circle cx="24" cy="24" r="1.900" fill="#fff"/><circle cx="50" cy="24" r="1.900" fill="#fff"/><path d="M31 33h8l-4 4z" fill="#e4785f"/><path d="M35 37c0 5-6 6-8 3M35 37c0 5 6 6 8 3" fill="none" stroke="#17323a" stroke-width="1.800" stroke-linecap="round"/><path d="M14 51c14 8 28 8 42 0l2 8c-15 8-31 8-46 0z" fill="#ff7a45"/></g>`;
+const scene=`<svg class="scene" viewBox="0 0 292 172" role="img" aria-label="Детёныш снежного барса на фоне гор и мечети"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#59c3d6"/><stop offset="1" stop-color="#c6eef0"/></linearGradient></defs><path fill="url(#sk)" d="M0 0h292v172H0z"/><circle cx="52" cy="40" r="19" fill="#ffe08a"/><path d="M0 112 52 58l34 34 40-52 58 68 40-34 68 60v60H0z" fill="#8fc6d3"/><path d="m126 40 21 25-12 6-9-7-11 7-9-5zM52 58l14 14-10 5-8-5-9 4z" fill="#fff"/><path d="M0 132c50-26 96-18 140-6s100 4 152-10v56H0z" fill="#3aa0a0"/><g transform="translate(66 78)"><path d="M8 50V28h52v22z" fill="#fff"/><path d="M44 50V28h16v22z" fill="#d6e8ea"/><path d="M13 28c0-22 21-20 21-31 0 11 21 9 21 31z" fill="#0b7a84"/><path d="M34-3c0 11 21 9 21 31H42c2-14-3-20-8-31z" fill="#075f67"/><path d="M28 50V40a6 6 0 0 1 12 0v10z" fill="#17323a"/><path d="M66 50V8h8v42z" fill="#fff"/><path d="M71 50V8h3v42z" fill="#d6e8ea"/><path d="m64 8 6-12 6 12z" fill="#0b7a84"/></g><path d="M0 146c70-20 180-12 292-4v30H0z" fill="#1f8587"/>${cub}</svg>`;
+const T=[['Фаджр','05:55'],['Восход','07:18'],['Зухр','11:53'],['Аср','14:41'],['Магриб','16:23'],['Иша','17:46']];
+const m=t=>{const[a,b]=t.split(':');return a*60+ +b};
+const arc=()=>{const a=m('07:18'),b=m('16:20'),P=t=>{const k=(m(t)-a)/(b-a)*Math.PI;return[130-104*Math.cos(k),112-92*Math.sin(k)]};const n=P('13:29'),z=P('11:53'),s=P('14:41');
+return `<svg viewBox="0 0 260 138" role="img" aria-label="Дуга дня: сейчас 13:29, следующий аср в 14:41" style="width:100%;margin-top:14px"><path d="M26 112A104 92 0 0 1 234 112" fill="none" stroke="#2d5561" stroke-width="3"/><path d="M26 112A104 92 0 0 1 ${n}" fill="none" stroke="#7fe0dc" stroke-width="3"/><path d="M8 112h244" stroke="#2d5561"/>${[z,s].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#0c2831" stroke="#e2f0f0" stroke-width="2"/>`).join('')}<circle cx="${n[0]}" cy="${n[1]}" r="10" fill="#ffd97a"/><g fill="#8fb0b6" font-size="13"><text x="8" y="131">07:18</text><text x="252" y="131" text-anchor="end">16:20</text><text x="${z[0]-8}" y="${z[1]-10}" text-anchor="end">Зухр</text><text x="${s[0]+9}" y="${s[1]-6}">Аср</text></g></svg>`};
+const acts=['Умыть лицо','Вымыть руки до локтей включительно','Провести влажной рукой по голове, не меньше четверти','Вымыть ноги до щиколоток включительно'];
+const opts=['Умыть лицо','Прополоскать рот','Вымыть ноги до щиколоток'];
+const quiz=()=>opts.map((o,i)=>`<button class="opt ${S.ans==null?'':i==1?'ok':i==S.ans?'no':''}" data-a="${i}">${o}</button>`).join('')+(S.ans==null?'':`<p class="why"><b>${S.ans==1?'Верно.':'Не совсем.'}</b> Полоскать рот в омовении сунна. Омовение действительно и без этого.</p>`);
+const steps=acts.map((t,i)=>`<div class="st"><b>${i+1}</b><span>${t}</span></div>`).join('');
+/* позы намаза: фигура без черт лица */
+const fig=(c,r,d,mat)=>{const L=(p,w,k=r)=>`<path d="${p}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,H=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}"/><path d="M${x-13} ${y-2}a13 13 0 0 1 26 0z" fill="${d}"/>`;
+return [
+ L('M110 72v62',38)+L('M94 66 78 50V34M126 66l16-16V34',12,d)+`<circle cx="78" cy="29" r="6" fill="${c}"/><circle cx="142" cy="29" r="6" fill="${c}"/>`+H(110,34),
+ L('M110 72v62',38)+L('M93 66l-3 24 18 4M127 66l3 24-18 4',12,d)+`<circle cx="110" cy="93" r="7" fill="${c}"/>`+H(110,34),
+ L('M136 136V82',26)+L('M136 80H84',30)+L('M92 84l22 26 14 4',11,d)+`<circle cx="130" cy="114" r="6" fill="${c}"/>`+`<g transform="rotate(-90 58 80)">${H(58,80)}</g>`,
+ L('M150 138h-34l28-32',22)+L('M142 104 92 122',28)+L('M92 122 84 140H64',10,d)+`<circle cx="62" cy="141" r="6" fill="${c}"/>`+`<g transform="rotate(-150 78 130)">${H(78,130)}</g>`
+].map(f=>`<svg viewBox="0 0 220 160" style="width:100%;height:170px" role="img" aria-label="Поза намаза"><path d="M30 146h160l12 10H18z" fill="${mat}"/>${f}</svg>`)};
+const FL=fig('#e8b48c','#ffffff','#0b7a84','#ff7a45'),FC=fig('#8fb0b6','#e2f0f0','#7fe0dc','#1d3d47');
+const PR=[
+ ['Начальный такбир','اللَّهُ أَكْبَرُ','Аллаху акбар','Аллах превыше всего','Поднимите руки: мужчины до мочек ушей, женщины до плеч.'],
+ ['Стояние','ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ','Альхамду лилляхи раббиль-алямин','(Вся) хвала – (лишь одному) Аллаху, Господу миров [всех творений] (пер. Абу Аделя)','Читается аль-Фатиха, затем короткая сура.'],
+ ['Поясной поклон','سُبْحَانَ رَبِّيَ الْعَظِيمِ','Субхана раббияль-азым','Пречист мой Великий Господь','Спина ровная. Произнесите три раза.'],
+ ['Земной поклон','سُبْحَانَ رَبِّيَ الْأَعْلَى','Субхана раббияль-аля','Пречист мой Всевышний Господь','Лоб и нос касаются пола. Произнесите три раза.']];
+const pray=F=>{const p=PR[S.step];return `<div class="ctr">${F[S.step]}<h4>${p[0]}</h4><p class="ar" lang="ar">${p[1]}</p><p><b>${p[2]}</b></p><p>${p[3]}</p><p style="font-size:14px;opacity:.85;margin-top:10px">${p[4]}</p></div><div class="pg"><button class="bk" data-d="-1" ${S.step?'':'disabled style="opacity:.35"'}>Назад</button><button class="go" data-d="1">${S.step<3?'Дальше':'Сначала'}</button></div>`};
+const LT={
+home:()=>`<div class="pad top"><span style="font-size:17px">Ассаляму алейкум!</span><span class="chip" style="color:#a83c10">5 дней</span></div>${scene}<div class="next"><small>Ступень «Чистота», урок 2 из 7</small><h4>Четыре обязательных действия омовения</h4><button class="go" data-s="lesson">Начать урок</button></div><ol class="trail"><li class="done"><span class="dot">✓</span>Зачем нужна чистота</li><li class="cur"><span class="dot">2</span><b>Четыре обязательных действия</b></li><li><span class="dot">3</span>Омовение по шагам</li><li><span class="dot">4</span>Сунны омовения</li></ol><div class="pad" style="padding-top:0"><div class="chip">Аср в 14:41, через 1 ч 12 мин</div></div>`,
+lesson:()=>`<div class="pad"><div class="bar"><i style="width:55%"></i></div><h4 style="margin-top:14px">Четыре обязательных действия омовения</h4><div class="cardl">${steps}<p class="why"><b>Почему эти четыре?</b> Они названы в Коране, сура 5, аят 6.</p></div><div class="cardl"><b>Что не входит в эти четыре?</b>${quiz()}</div></div>`,
+pray:()=>`<div class="pad"><div class="top"><span>Утренний намаз</span><span class="chip">шаг ${S.step+1}</span></div><div class="cardl" style="background:#d3f0f2">${pray(FL)}</div></div>`};
+const CM={
+home:()=>`<div class="pad"><small>Алматы, 13:29</small><div class="big" style="margin-top:12px">1 ч 12 мин</div><div style="margin-top:6px">до намаза аср</div>${arc()}<ul class="tm">${T.map(([n,t])=>`<li class="${n=='Аср'?'now':''}"><span>${n}</span><span>${t}</span></li>`).join('')}</ul><button class="row" data-s="lesson"><span>Продолжить: четыре действия омовения</span><span>›</span></button></div>`,
+lesson:()=>`<div class="pad"><div class="bar"><i style="width:55%"></i></div><h4 style="margin:18px 0 8px">Четыре обязательных действия омовения</h4>${steps}<p class="why"><b>Почему эти четыре?</b> Они названы в Коране, сура 5, аят 6.</p><div style="border-top:1px solid #1d3d47;margin-top:14px;padding-top:14px"><b>Что не входит в эти четыре?</b>${quiz()}</div></div>`,
+pray:()=>`<div class="pad"><div class="top" style="font-weight:500;font-size:15px"><span>Утренний намаз</span><span>шаг ${S.step+1}</span></div>${pray(FC)}</div>`};
+const draw=()=>{for(const[id,V]of[['lt',LT],['cm',CM]]){const y=$(id).querySelector('main')?.scrollTop||0,same=$(id).dataset.v==S.s;$(id).innerHTML=`<main>${V[S.s]()}</main>${nav()}`;$(id).dataset.v=S.s;if(same)$(id).querySelector('main').scrollTop=y}
+ for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s==S.s)};
+document.querySelector('.hero').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.s)S.s=d.s;if(d.a)S.ans=+d.a;if(d.d)S.step=(S.step+ +d.d+4)%4;draw()});
+draw();
+const LS=[['Знакомство',6,'Что такое ислам, единобожие, пророк Мухаммад ﷺ, Коран, пять столпов, смысл шахады'],['Вера',7,'Шесть основ веры по одному уроку и повторение'],['Чистота',7,'Зачем чистота, четыре обязательных действия, омовение по шагам, сунны, что нарушает омовение, полное омовение, таяммум',1],['Намаз',12,'Зачем намаз, время, условия, кибла, аль-Фатиха, короткие суры, один ракаат, утренний намаз, намазы из трёх и четырёх ракаатов, витр, ошибки, пятничный намаз',1],['Жизнь мусульманина',6,'Пост, закят, хадж, дозволенное и запретное, нрав, что дальше']];
+$('les').innerHTML=LS.map(([n,c,t,k])=>`<div class="${k?'key':''}"><h3>${n}</h3><div class="w"><i style="width:${c/12*82}%"></i>${c}</div><p>${t}${k?'. <b>Делаем первыми</b>':''}</p></div>`).join('');
+$('feat').innerHTML=[['Намаз по шагам','Поза, арабский текст, транскрипция, перевод и звук. Можно открыть прямо перед молитвой. Все пять обязательных намазов и витр, для мужчин и для женщин.'],['Время намаза','Для Казахстана официальное расписание ДУМК, для других стран расчёт с ханафитским асром. Азан и уведомления появятся в приложениях из магазинов: закрытый сайт не может надёжно их включать.'],['Коран','Все 114 сур, арабский текст и перевод, закладка и продолжение с места остановки. Звук пока только для сур и слов, которые произносятся в намазе.'],['Энциклопедия','30–40 статей: что это, как, почему, источник и мнения других мазхабов. Открыта всем сразу, с поиском.'],['Профиль','Опыт и серия дней за учёбу. Уровни называют знания, а не веру: «Интересующийся», «Ученик», «Знающий основы».'],['Донаты','Отдельная страница «Поддержать» без всплывающих окон. Ни одна функция от доната не зависит.']].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+$('src').innerHTML=[['Арабский текст Корана','<a href="https://tanzil.net/docs/text_license">Tanzil</a>','Не изменять, указать источник и ссылку'],['Перевод на русский','<a href="https://quranenc.com/en/home/about">QuranEnc</a>: Абу Адель или центр «Рувад», выбирает имам','Не изменять, указать источник и версию, обновлять'],['Казахский и кыргызский переводы','QuranEnc: Халифа Алтай и Шамсуддин Хакимов','Те же'],['Время намаза в Казахстане','Служба ДУМК api.muftyat.kz, 5694 населённых пункта','Работает, но условия не опубликованы: нужно согласие ДУМК'],['Время намаза в Кыргызстане','Открытого расписания муфтията не нашлось','Пока расчёт с пометкой «сверьтесь с мечетью»'],['Фикх','Ханафитские книги, которые назовёт имам','Уроки пишем своими словами'],['Слова намаза и звук','Книга и чтец, которых предложит имам','Чтец даёт письменное разрешение']].map(r=>`<tr><td data-l="Что"><b>${r[0]}</b></td><td data-l="Откуда">${r[1]}</td><td data-l="Условия">${r[2]}</td></tr>`).join('');
+$('stg').innerHTML=[['Подготовка','Имам утверждает уроки и источники, юрист отвечает, выбираем название.'],['Первая версия, сайт','Сначала закрытый показ: 19 уроков о чистоте и намазе. Затем все 38 уроков, Коран, энциклопедия и открытие для всех.'],['Магазины и казахский','Приложения, азан, уведомления, перевод.'],['Тора и Библия','Истории Адама, Нуха, Ибрахима, Мусы и Исы: что общего и что рассказано по-разному, без споров.'],['Кыргызский и другие мазхабы','Уроки для детей, учётные записи по желанию.']].map(([h,p])=>`<li><h3>${h}</h3><p>${p}</p></li>`).join('');
+$('own').innerHTML=[['Вы',['Утвердить план','Подтвердить, что первым будет Казахстан','Выбрать название: «Путь» пока рабочее','Найти юриста по религиозному праву','Поговорить с муфтиятом через имама','Решить, как принимать донаты и кто официально владеет сайтом']],['Имам',['Состав 38 уроков','По каким ханафитским книгам писать','Какой русский перевод Корана брать','Можно ли давать опыт за намаз','Названия уровней','Рисунки поз и герой-барс','Кто запишет звук','Сколько уроков в неделю готов проверять']],['Claude',['Черновики уроков и статей','Рисунки и оформление','Программа']],['Юрист',['Нужны ли регистрация и экспертиза для сайта','Как оформить приём донатов','Условия использования']]].map(([h,l])=>`<div><h3>${h}</h3><ul class="q">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+}
+</script>
+</body>
+</html>
