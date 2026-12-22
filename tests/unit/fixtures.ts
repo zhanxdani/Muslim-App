@@ -1,0 +1,25 @@
+import {mkdtempSync, mkdirSync, writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {dirname, join} from 'node:path'
+
+const src = [{kind: 'quran', sura: 5, aya: '6'}]
+export const card = (n: number) => ({id: `c${n}`, title: `Карточка ${n}`, body: 'Текст', sources: src})
+export const question = (n: number) => ({id: `q${n}`, prompt: 'Вопрос?', options: ['Да', 'Нет'], answer: 0, explain: 'Потому что', sources: src})
+export const lesson = () => ({
+  id: 'purity-02', stage: 'purity', order: 2, title: 'Урок', minutes: 4, madhhab: 'hanafi', lang: 'ru',
+  cards: [1, 2, 3, 4].map(card), questions: [1, 2, 3].map(question), review: null as unknown,
+})
+export const guide = () => ({
+  id: 'fajr', title: 'Утренний намаз', rakats: 2, review: null as unknown,
+  steps: [{id: 's1', title: 'Такбир', pose: 'takbir', arabic: 'اللَّهُ أَكْبَرُ', translit: 'Аллаху акбар', translation: 'Аллах превыше всего', repeat: 1, note: 'Поднимите руки', sources: src}],
+})
+/** Пишет папку content/ во временное место и возвращает её путь. */
+export function contentDir(files: Record<string, unknown>) {
+  const root = mkdtempSync(join(tmpdir(), 'put-'))
+  const all: Record<string, unknown> = {'books.json': [], 'assets.json': [], ...files}
+  for (const [name, data] of Object.entries(all)) {
+    mkdirSync(dirname(join(root, name)), {recursive: true})
+    writeFileSync(join(root, name), typeof data === 'string' ? data : JSON.stringify(data))
+  }
+  return root
+}

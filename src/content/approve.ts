@@ -1,0 +1,30 @@
+import {createHash} from 'node:crypto'
+import {readFileSync, writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {loadContent} from './load'
+import {contentHash} from './review'
+import {Review, type Source} from './schema'
+
+/** Ставит отметку имама. Запускает только человек, после ответа имама. Возвращает изменённый файл. */
+export function approve(root: string, id: string, by: string, date: string): string {
+  const {entries, assets, lessons, tests, guides, books} = loadContent('preview', root)
+  const save = (file: string, data: unknown) => writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
+  const mark = (hash: string) => Review.parse({by, date, hash})
+
+  const asset = assets.find(a => a.id === id)
+  if (asset) {
+    const review = mark(createHash('sha256').update(readFileSync(join(root, asset.file))).digest('hex'))
+    const all = JSON.parse(readFileSync(join(root, 'assets.json'), 'utf8')) as {id: string}[]
+    save('assets.json', all.map(a => (a.id === id ? {...a, review} : a)))
+    return 'assets.json'
+  }
+  const entry = entries.find(e => e.id === id)
+  if (!entry) throw new Error(`Нет текста или рисунка с номером «${id}»`)
+  const waiting = new Set(books.filter(b => b.status === 'awaiting').map(b => b.id))
+  const item = [...lessons, ...tests, ...guides].find(x => x.id === id)!
+  const parts: {sources: Source[]}[] = 'steps' in item ? item.steps : 'cards' in item ? [...item.cards, ...item.questions] : item.questions
+  if (parts.some(p => p.sources.some(s => s.kind === 'book' && waiting.has(s.bookId)))) throw new Error(`«${id}»: сначала укажите книгу, которую назвал имам`)
+  const data = JSON.parse(readFileSync(join(root, entry.file), 'utf8')) as object
+  save(entry.file, {...data, review: mark(contentHash(data))})
+  return entry.file
+}
