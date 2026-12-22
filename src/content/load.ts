@@ -3,7 +3,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join, relative} from 'node:path'
 import {z} from 'zod'
 import {contentHash, isApproved} from './review'
-import {Asset, Book, Lesson, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
+import {Asset, Book, cardArt, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
 
 export type Mode = 'preview' | 'public'
 export type Marked<T> = T & {approved: boolean}
@@ -57,10 +57,10 @@ export function loadContent(mode: Mode, root = ROOT) {
     })
   }
 
-  const lessons = take(Lesson, 'lessons', l => [...l.cards, ...l.questions], l => l.cards.flatMap(c => c.assetId ?? []))
+  const lessons = take(Lesson, 'lessons', l => [...l.cards, ...l.questions], l => l.cards.flatMap(cardArt))
     .sort((a, b) => byStage(a, b) || a.order - b.order)
   const tests = take(StageTest, 'tests', t => t.questions, () => []).sort(byStage)
-  const guides = take(PrayerGuide, 'prayers', g => g.steps, g => [...new Set(g.steps.flatMap(s => [`pose-${s.pose}-male`, `pose-${s.pose}-female`, ...(s.audioId ? [s.audioId] : [])]))])
+  const guides = take(PrayerGuide, 'prayers', g => g.steps, g => [...new Set(g.steps.flatMap(s => [...poseArt(s.pose), ...(s.audioId ? [s.audioId] : [])]))])
     .sort((a, b) => PRAYERS.indexOf(a.id) - PRAYERS.indexOf(b.id))
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
   return {lessons, tests, guides, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}

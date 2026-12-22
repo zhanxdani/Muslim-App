@@ -75,10 +75,12 @@ test('экран не гаснет, пока открыт намаз', async ({p
   await expect(page).toHaveURL('/namaz/')
   expect(await page.evaluate(() => { const l = (window as never as {wakeLog: string[]}).wakeLog; return l.filter(x => x === 'off').length === l.filter(x => x === 'on screen').length })).toBe(true)
 })
-test('список намазов: готов утренний, остальные подписаны «Скоро»', async ({page}) => {
+test('список намазов: готовы все шесть', async ({page}) => {
   await seed(page, {})
   await page.goto('/namaz/')
-  for (const name of ['Зухр', 'Аср', 'Магриб', 'Иша', 'Витр']) await expect(page.getByRole('listitem').filter({hasText: name})).toContainText('Скоро')
+  await expect(page.getByText('Скоро')).toHaveCount(0)
+  for (const [name, id] of [['Зухр', 'dhuhr'], ['Аср', 'asr'], ['Магриб', 'maghrib'], ['Иша', 'isha'], ['Витр', 'witr']] as const)
+    await expect(page.getByRole('link', {name: new RegExp(name)})).toHaveAttribute('href', `/namaz/${id}/`)
   await page.getByRole('link', {name: /Фаджр/}).click()
   await expect(page).toHaveURL(url)
 })

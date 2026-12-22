@@ -1,13 +1,13 @@
 'use client'
 import {useEffect, useRef, useState, type MouseEvent} from 'react'
-import {config} from '@/config'
 import type {Marked} from '@/content/load'
-import type {Book, PrayerGuide, Sex} from '@/content/schema'
+import type {Book, PrayerGuide} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {useProgress} from '@/progress/store'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import {Pose, type Art} from './Pose'
+import {QuranCredit} from './QuranCredit'
 import {Report} from './Report'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
@@ -52,7 +52,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
       <h1 className="kicker">{guide.title}</h1>
       <div className="row"><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
       <article className="card step" data-testid="step" onClick={tap}>
-        <div className="poses">{(sex ? [sex] : ['male', 'female'] satisfies Sex[] as Sex[]).map(s => <Pose key={s} id={step.pose} sex={s} art={art} label={t.prayer.pose(step.title, s)} />)}</div>
+        <Pose id={step.pose} sex={sex} art={art} title={step.title} />
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
         <p className="arabic" lang="ar" dir="rtl">{step.arabic}</p>
         <p className="lines"><b>{step.translit}</b></p>
@@ -66,7 +66,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
       </div>
       <SexSwitch />
       <Sources items={step.sources} books={books} />
-      {step.sources.some(s => s.kind === 'quran') && <p className="small"><a href={config.quran.url}>{t.quranCredit(config.quran.who, config.quran.version)}</a></p>}
+      {step.sources.some(s => s.kind === 'quran') && <QuranCredit />}
       <Report place={`${guide.id}, ${step.id}`} />
     </Solo>
   )

@@ -76,3 +76,9 @@ test('правка названия книги снимает отметку с 
   writeFileSync(join(root, 'books.json'), JSON.stringify([{id: 'b', title: 'Совсем другая книга', status: 'approved'}]))
   expect(loadContent('public', root).lessons).toEqual([])
 })
+test('урок с позой ждёт проверки обоих рисунков этой позы', () => {
+  const l = {...lesson(), cards: [{...card(1), pose: 'takbir'}, card(2), card(3), card(4)]}
+  const files = (f: boolean) => ({...poses, 'assets.json': [pose('male', true), pose('female', f)], 'lessons/purity/02.json': mark(l)})
+  expect(loadContent('public', contentDir(files(false))).skipped).toContain('purity-02')
+  expect(loadContent('public', contentDir(files(true))).lessons).toHaveLength(1)
+})

@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {cardArt} from '@/content/schema'
 import {LessonPlayer} from '@/ui/LessonPlayer'
 
 type Props = {params: Promise<{id: string}>}
@@ -14,6 +15,6 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({tit
 export default async function LessonPage(props: Props) {
   const lesson = await find(props)
   if (!lesson) notFound()
-  const {art, books} = loadContent(config.mode), used = lesson.cards.map(c => c.assetId)
+  const {art, books} = loadContent(config.mode), used = lesson.cards.flatMap(cardArt)
   return <LessonPlayer lesson={lesson} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
 }

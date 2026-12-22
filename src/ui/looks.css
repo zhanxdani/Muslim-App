@@ -104,8 +104,8 @@ ul{margin:6px 0 0;padding-left:20px}
 .look-playful{background:#eaf8fb!important;color:#17323a;border-color:#ff7a45}.look-calm{background:#0c2831!important;color:#e2f0f0;border-color:#7fe0dc}
 
 /* намаз по шагам */
-:root{--p-skin:#e8b48c;--p-cloth:#fff;--p-shade:#cfe0e4;--p-head:#0b7a84;--p-mat:#ff9a6c;--p-edge:#e0673a;--p-arrow:#0b7a84;--p-num:#fff;--p-hair:#4a3428}
-:root[data-look=calm]{--p-skin:#a9c4c8;--p-cloth:#e2f0f0;--p-shade:#b9d0d3;--p-head:#7fe0dc;--p-mat:#1d4753;--p-edge:#2d5561;--p-arrow:#7fe0dc;--p-num:#0c2831;--p-hair:#46626a}
+:root{--p-skin:#e8b48c;--p-cloth:#fff;--p-shade:#cfe0e4;--p-head:#0b7a84;--p-mat:#ff9a6c;--p-edge:#e0673a;--p-arrow:#0b7a84;--p-num:#fff;--p-hair:#4a3428;--p-water:#2f9fd0;--p-wet:#8fd3f0;--p-skin-d:#cf9468;--p-sun:#ffb020;--p-sand:#e3c48f;--p-sand-d:#b98f55;--p-ground:#a4d3b4;--p-kaaba:#22282c;--p-gold:#e0b34a}
+:root[data-look=calm]{--p-skin:#a9c4c8;--p-cloth:#e2f0f0;--p-shade:#b9d0d3;--p-head:#7fe0dc;--p-mat:#1d4753;--p-edge:#2d5561;--p-arrow:#7fe0dc;--p-num:#0c2831;--p-hair:#46626a;--p-water:#7fc9e8;--p-wet:#4b93b3;--p-skin-d:#7f9ea3;--p-sun:#f2c46b;--p-sand:#3b5059;--p-sand-d:#5c7780;--p-ground:#1a3b44;--p-kaaba:#05131a;--p-gold:#f2c46b}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .step{text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .poses{display:flex;justify-content:center;gap:8px;background:var(--tint);border-radius:var(--r-s);padding:8px}
@@ -113,6 +113,7 @@ ul{margin:6px 0 0;padding-left:20px}
 .arabic{font:500 1.9rem/1.9 "Scheherazade New",serif;white-space:pre-line;margin:0}
 .lines{white-space:pre-line}.lines.many{text-align:left}
 .times{justify-self:center;padding:4px 14px;border-radius:99px;background:var(--star);color:#1c2a10;font-weight:800;font-size:.95rem}
+.ayah{margin:0;padding:12px 14px;border-radius:var(--r-s);background:var(--bg);display:grid;gap:6px;text-align:left}.ayah .arabic{text-align:center;font-size:1.6rem}
 .note{padding:12px 14px;border-radius:var(--r-s);background:var(--bg);display:grid;gap:6px;text-align:left}
 .pager.sticky{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}

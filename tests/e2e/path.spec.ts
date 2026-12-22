@@ -1,5 +1,8 @@
 import {expect, test} from '@playwright/test'
+import {loadContent} from '../../src/content/load'
 import {saved, seed} from './helpers'
+
+const lessons = loadContent('preview').lessons.map(l => l.id)
 
 const day = (back: number) => { const d = new Date(Date.now() - back * 864e5); return d.toISOString().slice(0, 10) }
 
@@ -54,7 +57,7 @@ test('начатый урок предлагается продолжить, п�
   await seed(page, {at: {'purity-02': 2}})
   await page.goto('/')
   await expect(page.getByRole('link', {name: /Продолжить урок/})).toHaveAttribute('href', '/urok/purity-02/')
-  await page.evaluate(() => localStorage.setItem('put.v1', JSON.stringify({met: true, done: {'purity-02': '2026-12-22'}})))
+  await page.evaluate(done => localStorage.setItem('put.v1', JSON.stringify({met: true, done})), Object.fromEntries(lessons.map(id => [id, '2026-12-22'])))
   await page.reload()
   await expect(page.getByRole('region', {name: 'Чистота'}).getByRole('link', {name: /Четыре/})).toContainText('пройден')
   await expect(page.getByText('Все готовые уроки пройдены')).toBeVisible()

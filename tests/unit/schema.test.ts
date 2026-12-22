@@ -27,3 +27,8 @@ test('в проверке ступени ровно 10 вопросов', () => 
 test('опечатка в названии поля не проходит молча', () => {
   expect(() => Lesson.parse({...lesson(), sorces: []})).toThrow()
 })
+test('аят, поза и слова книги проходят, а неизвестная поза нет', () => {
+  const c = (extra: object) => ({...lesson(), cards: [{...card(1), ...extra}, card(2), card(3), card(4)]})
+  expect(Lesson.parse(c({ayah: {sura: 74, aya: '4', arabic: 'وَثِيَابَكَ', translation: 'И свои одежды очищай!'}, pose: 'ruku', sources: [{kind: 'book', bookId: 'nur', page: '20', quote: 'غسل الوجه'}, {kind: 'hadith', collection: 'Сахих Муслим', number: '223', quote: 'الطهور شطر الإيمان'}]})).cards).toHaveLength(4)
+  expect(() => Lesson.parse(c({pose: 'сальто'}))).toThrow()
+})

@@ -23,10 +23,14 @@ test('в открытой сборке нет ни строки без отме�
     expect(all.filter(p => open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
   }
   const art = (JSON.parse(readFileSync('content/assets.json', 'utf8')) as {file: string; kind: string; review: unknown}[]).filter(a => a.kind === 'art' && !a.review)
+  // в сборке рисунок записан то как есть, то внутри строки с косыми чертами: сравниваем без кавычек, черт и пробелов
+  const bare = (s: string) => s.replace(/\\u003[cC]/g, '<').replace(/\\u003[eE]/g, '>').replace(/\\n|["\\\s]/g, '')
+  const [openBare, closedBare] = [open, closed].map(list => list.filter(([f]) => /\.(html|txt|js|svg)$/.test(f)).map(([, text]) => bare(text)))
   for (const a of art) {
-    const line = /d="([^"]{40,})"/.exec(readFileSync(`content/${a.file}`, 'utf8'))![1]!
-    expect(closed.some(([, text]) => text.includes(line)), a.file).toBe(true)
-    expect(open.some(([, text]) => text.includes(line)), a.file).toBe(false)
+    const svg = bare(readFileSync(`content/${a.file}`, 'utf8')), mid = Math.floor(svg.length / 2), line = svg.slice(mid - 100, mid + 100)
+    expect(line.length, a.file).toBe(200)
+    expect(closedBare!.some(text => text.includes(line)), a.file).toBe(true)
+    expect(openBare!.some(text => text.includes(line)), a.file).toBe(false)
   }
 })
 test('закрытый показ спрятан от поисковиков, открытый нет', async ({request}) => {

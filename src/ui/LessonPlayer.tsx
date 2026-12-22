@@ -8,11 +8,12 @@ import {completeLesson, saveSpot, useProgress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
-import {Picture, type Art} from './Pose'
+import {Picture, Pose, type Art} from './Pose'
+import {QuranCredit} from './QuranCredit'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
 import {Solo} from './Solo'
-import {Sources} from './Sources'
+import {Sources, sourceText} from './Sources'
 
 export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; books: Book[]; art: Art}) {
   const [p, update] = useProgress()
@@ -62,15 +63,25 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
         <>
           <article className="card">
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
+            {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}
             <h2 ref={head} tabIndex={-1}>{card.title}</h2>
             <p>{card.body}</p>
-            {card.bySex && <><BySexText text={card.bySex} /><SexSwitch /></>}
+            {card.ayah && (
+              <blockquote className="ayah">
+                <p className="arabic" lang="ar" dir="rtl">{card.ayah.arabic}</p>
+                <p className="lines">{card.ayah.translation}</p>
+                <footer className="small">{sourceText({kind: 'quran', ...card.ayah}, books)}</footer>
+              </blockquote>
+            )}
+            {card.bySex && <BySexText text={card.bySex} />}
+            {(card.bySex || card.pose) && <SexSwitch />}
             {card.why && <p className="why"><b>{t.lesson.why}</b> {card.why}</p>}
           </article>
           <div className="pager">
             <button type="button" className="btn quiet" onClick={() => go(at - 1)} disabled={at === 0}>{t.back}</button>
             <button type="button" className="btn" onClick={() => go(at + 1)}>{t.next}</button>
           </div>
+          {card.ayah && <QuranCredit />}
           <Report place={`${lesson.id}, ${card.id}`} />
         </>
       ) : (
