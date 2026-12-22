@@ -46,12 +46,38 @@ test('спокойный вид: ни барса, ни серии, ни опыт
   await expect(page.getByText('2 дня подряд')).toBeHidden()
   await expect(page.getByText('40 опыта')).toBeHidden()
 })
-test('уроки открыты сразу, остальные ступени подписаны «Скоро»', async ({page}) => {
+test('уроки всех готовых ступеней открыты сразу, «Скоро» только у последней', async ({page}) => {
   await seed(page, {})
   await page.goto('/')
-  for (const name of ['Знакомство', 'Вера', 'Жизнь мусульманина']) await expect(page.getByRole('listitem').filter({hasText: name})).toContainText('Скоро')
+  await expect(page.getByText('Скоро')).toHaveCount(1)
+  await expect(page.getByRole('listitem').filter({hasText: 'Жизнь мусульманина'})).toContainText('Скоро')
+  for (const [name, bed] of [['Знакомство', 'path'], ['Вера', 'rocks'], ['Чистота', 'river'], ['Намаз', 'carpet']]) {
+    const stage = page.getByRole('region', {name, exact: true})
+    await expect(stage.locator(`[data-bed=${bed}]`), `у ступени «${name}» своя дорога`).toBeVisible()
+    await expect(stage.locator('.goal a')).toBeVisible()
+  }
   await page.getByRole('region', {name: 'Чистота'}).getByRole('link', {name: /Четыре обязательных действия омовения/}).click()
   await expect(page).toHaveURL('/urok/purity-02/')
+})
+test('новичок начинает со «Знакомства», а кто укрепляет основы, с намаза', async ({page}) => {
+  await seed(page, {start: 'new'})
+  await page.goto('/')
+  await expect(page.getByRole('link', {name: /Начать урок/})).toHaveAttribute('href', '/urok/intro-01/')
+  await page.evaluate(() => localStorage.setItem('put.v1', JSON.stringify({met: true, start: 'refresh'})))
+  await page.reload()
+  await expect(page.getByRole('link', {name: /Начать урок/})).toHaveAttribute('href', '/urok/prayer-01/')
+})
+test('пока человек идёт по уроку, над пейзажем проходит день', async ({page}) => {
+  await seed(page, {})
+  await page.goto('/urok/faith-01/')
+  const seen: (string | null)[] = []
+  for (let i = 0; i < 7; i++) {
+    const sky = page.locator('.view [data-sky]')
+    await expect(page.getByRole('heading', {level: 2})).toBeVisible()
+    if (await sky.count()) seen.push(await sky.getAttribute('data-sky'))
+    await page.getByRole('button', {name: 'Дальше'}).click()
+  }
+  expect(new Set(seen).size).toBeGreaterThan(2)
 })
 test('начатый урок предлагается продолжить, пройденный отмечен', async ({page}) => {
   await seed(page, {at: {'purity-02': 2}})

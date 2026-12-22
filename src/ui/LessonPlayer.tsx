@@ -18,6 +18,9 @@ import {slide} from './slide'
 import {Solo} from './Solo'
 import {Sources, sourceText} from './Sources'
 
+/** Пока человек идёт по уроку, над пейзажем проходит день. */
+const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
+
 export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; books: Book[]; art: Art}) {
   const [p, update] = useProgress()
   const [step, setStep] = useState<number | null>(null)
@@ -69,7 +72,7 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
             <div className={card.pose ? 'view floor' : 'view'}>
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
             {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}
-            {!card.assetId && !card.pose && (lesson.stage === 'purity' ? <SkyBand land="river" className="brook" /> : <SkyBand land="land" />)}
+            {!card.assetId && !card.pose && (lesson.stage === 'purity' ? <SkyBand land="river" className="brook" /> : <SkyBand land="land" sky={DAY[Math.floor((at * DAY.length) / count)]} />)}
             </div>
             <div className="say">
             <h2 ref={head} tabIndex={-1}>{card.title}</h2>

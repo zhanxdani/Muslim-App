@@ -1,14 +1,16 @@
 :root{
   color-scheme:light;--bg:#f1faf8;--ink:#0e3440;--soft:#456069;--card:#fff;--line:#c3dcdf;--brand:#0b7a84;--brand-ink:#fff;
   --go:#ff7a45;--go-ink:#3a1000;--go-edge:#cf5320;--star:#ffc53d;--ok:#1b8f5a;--ok-bg:#dff6e9;--no:#d1401f;--no-bg:#fde6df;--tint:#d3f0f2;
-  --water-land:#d9f1e4;--steppe:#fbe6b4;--far:#d5e8f0;
+  --water-land:#d9f1e4;--steppe:#fbe6b4;--far:#d5e8f0;--spring:#dcefb8;--heights:#dfe4f4;
+  --sand-rim:#9fc677;--sand:#eccd92;--sand-lit:#f8e4b8;--pebble:#c39b5c;--scree:#c3cbe0;--gravel:#aab4cf;--slab:#f6f8fd;--slab-rim:#7d89ab;--plume:#fff4cf;
   --r:24px;--r-s:14px;--w:800;--font:"Nunito Variable",system-ui,sans-serif;--display:"Kurale","Nunito Variable",serif;--gut:20px;
   --river-bank:#b5e3dc;--river:#5cbbe0;--river-lit:#8bd3ee;--foam-line:#fff;--rug-edge:#7d2618;--rug:#d3502f;--rug-line:#ffc53d;--lamp:#fff1b5;--post:#8a5a3c;--stop:#fff;--stop-ring:#0b7a8440;
 }
 :root[data-look=calm]{
   color-scheme:dark;--bg:#0c2831;--ink:#e2f0f0;--soft:#9dbabf;--card:#143843;--line:#2d5561;--brand:#7fe0dc;--brand-ink:#0c2831;
   --go:#e2f0f0;--go-ink:#0c2831;--go-edge:transparent;--star:#7fe0dc;--ok:#4fc79a;--ok-bg:#134a3a;--no:#ff8461;--no-bg:#4b231b;--tint:transparent;
-  --water-land:#0f303a;--steppe:#132f37;--far:#0c2831;--r:18px;--r-s:10px;--w:650;--font:"Onest Variable",system-ui,sans-serif;--display:"Onest Variable",system-ui,sans-serif;
+  --water-land:#0f303a;--steppe:#132f37;--far:#0c2831;--spring:#12323a;--heights:#102b3a;
+  --sand-rim:#1c4a47;--sand:#4a4a3c;--sand-lit:#5d5a46;--pebble:#8f8560;--scree:#1a3d4e;--gravel:#234a5c;--slab:#7e9aa6;--slab-rim:#0a2029;--plume:#7f8d79;--r:18px;--r-s:10px;--w:650;--font:"Onest Variable",system-ui,sans-serif;--display:"Onest Variable",system-ui,sans-serif;
   --river-bank:#123a46;--river:#1b5468;--river-lit:#23667c;--foam-line:#5fa9ba;--rug-edge:#2a2f33;--rug:#5a3b34;--rug-line:#a98a55;--lamp:#ffe7a6;--post:#7d8f92;--stop:#143843;--stop-ring:#7fe0dc33;
 }
 *{box-sizing:border-box;min-width:0}
@@ -118,8 +120,8 @@ ul{margin:6px 0 0;padding-left:20px}
 .world{position:relative;isolation:isolate;padding:44px 0 72px;background:var(--ground)}
 /* мягкие пятна света и тени на земле; к краям ступени сходят на нет, чтобы не было шва */
 .world::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 420px at 8% 24%,color-mix(in oklab,var(--ground),var(--sun-spot) 58%),transparent),radial-gradient(62% 460px at 96% 58%,color-mix(in oklab,var(--ground),var(--shade-spot) 42%),transparent),radial-gradient(70% 420px at 14% 92%,color-mix(in oklab,var(--ground),var(--shade-spot) 26%),transparent);-webkit-mask:linear-gradient(transparent,#000 min(35%,160px),#000 max(65%,100% - 160px),transparent);mask:linear-gradient(transparent,#000 min(35%,160px),#000 max(65%,100% - 160px),transparent)}
-:root{--sun-spot:#fff;--shade-spot:#8fd0b0}.world:not([data-stage=purity],[data-stage=soon]){--shade-spot:#f0bf78}.world[data-stage=soon]{--shade-spot:#a9cfe0}:root[data-look=calm] .world{--sun-spot:#1c4b59;--shade-spot:#071d25}
-.world[data-stage=purity]{--ground:var(--water-land)}.world[data-stage=soon]{--ground:var(--far);padding-bottom:56px}
+:root{--sun-spot:#fff;--shade-spot:#f0bf78}.world[data-stage=purity]{--shade-spot:#8fd0b0}.world[data-stage=soon]{--shade-spot:#a9cfe0}.world[data-stage=intro]{--shade-spot:#a5d487}.world[data-stage=faith]{--shade-spot:#b3bce6}:root[data-look=calm] .world{--sun-spot:#1c4b59;--shade-spot:#071d25}
+.world[data-stage=purity]{--ground:var(--water-land)}.world[data-stage=intro]{--ground:var(--spring)}.world[data-stage=faith]{--ground:var(--heights)}.world[data-stage=soon]{--ground:var(--far);padding-bottom:56px}
 .world{--ground:var(--steppe)}
 .home>.world:first-of-type{margin-top:0}
 .edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(24px,4vw,56px)}.edge path{fill:var(--ground)}
@@ -141,6 +143,14 @@ ul{margin:6px 0 0;padding-left:20px}
 [data-bed=river] .b4{stroke:color-mix(in srgb,var(--river-lit) 72%,transparent);stroke-width:calc(23px*var(--broad))}[data-bed=river] .b5{stroke:var(--foam-line);stroke-width:3;stroke-dasharray:12 128 .1 26 .1 194;opacity:.85;animation:flow 14s linear infinite}
 [data-bed=river] .narrow .b4{translate:-3px}[data-bed=river] .narrow .b5{translate:3.6px}[data-bed=river] .wide .b4{translate:0 .06px}[data-bed=river] .wide .b5{translate:0 -.05px}
 @keyframes flow{to{stroke-dashoffset:-360.2}}
+/* степная тропа: примятая трава по краю, песок, светлая середина и редкие камешки */
+[data-bed=path] .b0{stroke:color-mix(in srgb,var(--sand-rim) 42%,transparent);stroke-width:68}[data-bed=path] .b1{stroke:var(--sand-rim);stroke-width:56;stroke-dasharray:.1 17}[data-bed=path] .b2{stroke:var(--sand);stroke-width:47}
+[data-bed=path] .b3{stroke:var(--sand-lit);stroke-width:26}[data-bed=path] .b4{stroke:var(--pebble);stroke-width:5;stroke-dasharray:.1 41 .1 67;opacity:.7}[data-bed=path] .b5{stroke:var(--pebble);stroke-width:3.5;stroke-dasharray:.1 59 .1 33;opacity:.55}
+[data-bed=path] .narrow .b4{translate:-3.6px}[data-bed=path] .narrow .b5{translate:3.4px .1px}[data-bed=path] .wide .b4{translate:0 .06px}[data-bed=path] .wide .b5{translate:0 -.05px}
+/* горная тропа: осыпь и плоские камни один за другим */
+[data-bed=rocks] .b0{stroke:color-mix(in srgb,var(--scree) 46%,transparent);stroke-width:66}[data-bed=rocks] .b1{stroke:var(--scree);stroke-width:52}[data-bed=rocks] .b2{stroke:var(--gravel);stroke-width:4;stroke-dasharray:.1 23 .1 31}
+[data-bed=rocks] :is(.b3,.b4){stroke-width:34;stroke-dasharray:10 38}[data-bed=rocks] .b3{stroke:var(--slab-rim);translate:0 .035px;opacity:.55}[data-bed=rocks] .b4{stroke:var(--slab)}[data-bed=rocks] .b5{stroke:#fff;stroke-width:14;stroke-dasharray:4 44;stroke-dashoffset:-3;opacity:.4}
+[data-bed=rocks] .narrow .b2{translate:4.6px}[data-bed=rocks] .wide .b2{translate:0 .1px}
 /* ковёр: тень, кайма, узор и мягкий ворс */
 [data-bed=carpet] .b0{stroke:#3a14081f;stroke-width:60}[data-bed=carpet] .b1{stroke:var(--rug-edge);stroke-width:50}[data-bed=carpet] .b2{stroke:var(--rug-line);stroke-width:42}[data-bed=carpet] .b3{stroke:var(--rug);stroke-width:35}[data-bed=carpet] .b4{stroke:var(--rug-line);stroke-width:12;stroke-dasharray:.1 26}[data-bed=carpet] .b5{stroke:#fff;stroke-width:3;stroke-dasharray:.1 26;stroke-dashoffset:-13;opacity:.6}
 [data-bed=carpet] .narrow .b0{translate:1px .05px}[data-bed=carpet] .wide .b0{translate:0 .05px}
@@ -236,7 +246,7 @@ summary{cursor:pointer;font-weight:var(--w);min-height:28px;display:flex;align-i
 
 /* урок, вопросы, намаз по шагам */
 .solo{overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column;background:var(--world)}
-.solo{--world:var(--steppe)}.solo[data-stage=purity]{--world:#d8f0f7}[data-look=calm] .solo,[data-look=calm] .solo[data-stage=purity]{--world:var(--bg)}
+.solo{--world:var(--steppe)}.solo[data-stage=purity]{--world:#d8f0f7}.solo[data-stage=intro]{--world:#e6f4cb}.solo[data-stage=faith]{--world:#e3e8f7}[data-look=calm] .solo.solo{--world:var(--bg)}
 .solo header{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;width:100%;max-width:1160px;margin:0 auto;padding:10px 16px;background:var(--world)}
 .solo .page{width:100%;max-width:1160px;margin:0 auto;padding:4px 16px 24px;display:grid;gap:14px;align-content:start;flex:1}
 .close{flex:none;width:44px;height:44px;margin-left:-8px;display:grid;place-items:center;color:var(--ink)}.close svg{width:26px;height:26px}
@@ -254,7 +264,7 @@ h2[tabindex]:focus{outline:none}
 .view[data-sky]{background:linear-gradient(var(--s1),var(--s2) 52%,var(--s3))}
 /* земля под молитвенными ковриками */
 .view[data-sky]{overflow:hidden}.view[data-sky]::before{content:"";position:absolute;inset:auto -25% 0;height:42%;border-radius:50% 50% 0 0/26% 26% 0 0;background:linear-gradient(var(--h1),var(--h2))}.view .poses{position:relative}
-[data-look=calm] .view:not([data-sky]){background:radial-gradient(circle at 50% 38%,#1f5361,#fff0 68%),#0f313b}
+[data-look=calm] .view{--p-word:#9fe8e4}[data-look=calm] .view:not([data-sky]){background:radial-gradient(circle at 50% 38%,#1f5361,#fff0 68%),#0f313b}
 .view.floor{overflow:hidden}.view.floor::before{content:"";position:absolute;inset:auto -25% 0;height:42%;border-radius:50% 50% 0 0/26% 26% 0 0;background:linear-gradient(#c3e9d2,#97d3b1)}[data-look=calm] .view.floor::before{background:linear-gradient(#1b4f5b,#123c47)}
 .poses{display:flex;justify-content:center;align-items:end;gap:8px;padding:14px 14px 10px}
 .poses .art{flex:0 1 270px}.poses .art:only-child{flex-basis:320px}.art svg{width:100%;height:auto}

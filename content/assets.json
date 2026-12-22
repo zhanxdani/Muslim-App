@@ -178,5 +178,83 @@
     "kind": "art",
     "file": "art/ghusl.svg",
     "review": null
+  },
+  {
+    "id": "intro-world",
+    "kind": "art",
+    "file": "art/intro-world.svg",
+    "review": null
+  },
+  {
+    "id": "intro-hira",
+    "kind": "art",
+    "file": "art/intro-hira.svg",
+    "review": null
+  },
+  {
+    "id": "intro-brick",
+    "kind": "art",
+    "file": "art/intro-brick.svg",
+    "review": null
+  },
+  {
+    "id": "intro-quran",
+    "kind": "art",
+    "file": "art/intro-quran.svg",
+    "review": null
+  },
+  {
+    "id": "intro-pillars",
+    "kind": "art",
+    "file": "art/intro-pillars.svg",
+    "review": null
+  },
+  {
+    "id": "intro-kaaba",
+    "kind": "art",
+    "file": "art/intro-kaaba.svg",
+    "review": null
+  },
+  {
+    "id": "faith-six",
+    "kind": "art",
+    "file": "art/faith-six.svg",
+    "review": null
+  },
+  {
+    "id": "faith-dawn",
+    "kind": "art",
+    "file": "art/faith-dawn.svg",
+    "review": null
+  },
+  {
+    "id": "faith-books",
+    "kind": "art",
+    "file": "art/faith-books.svg",
+    "review": null
+  },
+  {
+    "id": "faith-sprout",
+    "kind": "art",
+    "file": "art/faith-sprout.svg",
+    "review": null
+  },
+  {
+    "id": "faith-boat",
+    "kind": "art",
+    "file": "art/faith-boat.svg",
+    "review": null
+  },
+  {
+    "id": "intro-door",
+    "kind": "art",
+    "file": "art/intro-door.svg",
+    "review": null
+  },
+  {
+    "id": "faith-lamps",
+    "kind": "art",
+    "file": "art/faith-lamps.svg",
+    "review": null
   }
 ]

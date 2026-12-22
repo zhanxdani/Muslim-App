@@ -16,5 +16,17 @@
     "title": "«Мараки аль-фалях», аш-Шурунбулали (аль-Мактаба аль-асрия, 2005)",
     "status": "awaiting",
     "url": "https://shamela.ws/book/412"
+  },
+  {
+    "id": "fiqhakbar",
+    "title": "«Аль-Фикх аль-акбар», приписывается Абу Ханифе (Мактабат аль-Фуркан, 1999)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/6388"
+  },
+  {
+    "id": "tahawi",
+    "title": "«Аль-Акида ат-Тахавия», ат-Тахави (Дар Ибн Хазм, 1995)",
+    "status": "awaiting",
+    "url": "https://thahabi.org/book/24551"
   }
 ]

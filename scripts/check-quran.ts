@@ -18,7 +18,7 @@ for (const lesson of lessons)
     const real = await span(ayah.sura, ayah.aya)
     // сноски переводчика идут следом: слова перевода и его пояснения показываем без изменений
     const notes = real.map(a => a.footnotes.trim()).filter(Boolean)
-    const text = [real.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n')
+    const text = [real.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
     if (ayah.arabic === real.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
     else { bad++; console.error(`НЕ СОВПАДАЕТ: ${lesson.id}, ${id}`) }
   }

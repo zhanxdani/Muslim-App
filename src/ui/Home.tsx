@@ -10,7 +10,7 @@ import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {Picture} from './Pose'
 import {Hills, Land, SkyBand} from './scene/Land'
-import {TrailMap} from './scene/Trail'
+import {TrailMap, type Bed} from './scene/Trail'
 import {useSky} from './scene/useSky'
 import {TimesBoard, TimesChip} from './Times'
 import {useTimes} from './useTimes'
@@ -59,7 +59,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
             <Edge />
             <div className="wrap">
               <div className="stage-head"><h2 id={`s-${stage}`}>{t.stages[stage]}</h2><p>{t.home.lessonsDone(done, own.length)}</p></div>
-              <TrailMap bed={stage === 'purity' ? 'river' : 'carpet'}
+              <TrailMap bed={BEDS[stage]}
                 stops={own.map((l, i) => (
                   <Link key={l.id} href={`/urok/${l.id}/`} data-state={going(l.id)}>
                     <span className="dot" aria-hidden="true">{p.done[l.id] ? '✓' : i + 1}</span>
@@ -86,5 +86,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
     </div>
   )
 }
+/** У каждой ступени своя дорога. */
+const BEDS: Record<Stage, Bed> = {intro: 'path', faith: 'rocks', purity: 'river', prayer: 'carpet', life: 'carpet'}
 /** Волнистый край земли между ступенями. */
 const Edge = () => <svg className="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C180 4 360 0 560 20s380 34 560 14 220-28 320-20v46z" /></svg>
