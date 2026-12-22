@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check-content": "tsx scripts/check-content.ts",
-    "approve": "tsx scripts/approve.ts"
+    "approve": "tsx scripts/approve.ts",
+    "e2e": "next build && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
