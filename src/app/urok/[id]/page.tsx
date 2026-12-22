@@ -1,0 +1,18 @@
+import type {Metadata} from 'next'
+import {notFound} from 'next/navigation'
+import {config} from '@/config'
+import {loadContent} from '@/content/load'
+import {LessonPlayer} from '@/ui/LessonPlayer'
+
+type Props = {params: Promise<{id: string}>}
+export const dynamicParams = false
+const find = async ({params}: Props) => { const {id} = await params; return loadContent(config.mode).lessons.find(l => l.id === id) }
+
+/** Когда проверенных уроков ещё нет, сборке всё равно нужен хотя бы один адрес: он ведёт на «не найдено». */
+export const generateStaticParams = () => { const ids = loadContent(config.mode).lessons.map(({id}) => ({id})); return ids.length ? ids : [{id: 'net'}] }
+export const generateMetadata = async (props: Props): Promise<Metadata> => ({title: (await find(props))?.title})
+export default async function LessonPage(props: Props) {
+  const lesson = await find(props)
+  if (!lesson) notFound()
+  return <LessonPlayer lesson={lesson} books={loadContent(config.mode).books} />
+}

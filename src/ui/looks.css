@@ -55,3 +55,25 @@ svg{display:block}
 .choice input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .choice input:focus-visible+span{outline:3px solid var(--no);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* урок и вопросы */
+.solo{min-height:100dvh}
+.solo header{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;max-width:600px;margin:auto;padding:10px 16px;background:var(--bg)}
+.solo .page{padding-top:8px}
+.close{flex:none;width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;color:var(--soft)}.close svg{width:24px;height:24px}
+.bar{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--star);transition:width .25s}
+[data-look=calm] .bar{height:4px}
+h1.kicker{font-size:1.05rem;color:var(--soft)}
+h2[tabindex]:focus{outline:none}
+.draft{justify-self:start;padding:5px 12px;border-radius:99px;font-size:.875rem;font-weight:700;background:var(--no-bg);color:var(--ink);border:1px solid var(--no)}
+.why{padding:12px 14px;border-radius:var(--r-s);background:var(--bg)}
+.pager{display:flex;justify-content:space-between;gap:12px}
+.pager .btn{flex:1}.pager .btn.quiet{flex:0 1 auto}
+:disabled{cursor:default}.btn:disabled{opacity:.4}
+.options{display:grid;gap:10px}
+.opt{position:relative;text-align:left;min-height:52px;padding:10px 44px 10px 14px;border:2px solid var(--line);border-radius:var(--r-s);font-weight:700;line-height:1.3}
+.opt[data-mark]::after{position:absolute;right:14px;top:50%;translate:0 -50%;font-weight:900}
+.opt[data-mark=ok]{border-color:var(--ok);background:var(--ok-bg)}.opt[data-mark=ok]::after{content:"✓"}
+.opt[data-mark=no]{border-color:var(--no);background:var(--no-bg)}.opt[data-mark=no]::after{content:"✕"}
+.finish .xp{justify-self:start;padding:6px 14px;border-radius:99px;background:var(--star);color:#3a2800;font-weight:900}
+ul{margin:6px 0 0;padding-left:20px}

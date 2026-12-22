@@ -5,7 +5,7 @@ import '@fontsource-variable/nunito/wght.css'
 import '@fontsource/scheherazade-new/arabic-500.css'
 import '@/ui/looks.css'
 import {config} from '@/config'
-import {bootScript} from '@/progress/store'
+import {bootScript} from '@/progress/boot'
 
 export const metadata: Metadata = {
   title: {default: config.name, template: `%s · ${config.name}`},
