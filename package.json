@@ -11,6 +11,7 @@
     "check-content": "tsx scripts/check-content.ts",
     "approve": "tsx scripts/approve.ts",
     "e2e": "npm run -s build:public && npm run -s build && playwright test",
+    "imam-sheet": "tsx scripts/imam-sheet.ts",
     "check-quran": "tsx scripts/check-quran.ts",
     "fetch-cities": "tsx scripts/fetch-cities.ts",
     "build:public": "SITE_MODE=public OUT_DIR=out-public next build && tsx scripts/build-sw.ts out-public"
