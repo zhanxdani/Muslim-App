@@ -95,12 +95,12 @@ ul{margin:6px 0 0;padding-left:20px}
 .next{position:relative;z-index:2;margin-top:-96px;padding:22px;box-shadow:0 18px 40px -26px #06323e99}
 .next h2{font:400 1.75rem/1.12 var(--display)}[data-look=calm] .next h2{font-weight:600}
 @media(min-width:900px){
-  .hero{min-height:clamp(520px,42vw,720px)}
+  .hero{min-height:clamp(560px,43vw,720px)}
   .hero .wrap{padding-top:120px}.hero{--orb-x:80%;--orb-y:27%;--orb-size:80px}[data-look=calm] .hero{--orb-x:62%;--orb-y:22%}
   .hello{display:flex;flex-wrap:wrap;align-items:center}.greeting{width:100%;max-width:none}
   .home>.wrap{position:relative}
-  [data-look=playful] .next{position:absolute;left:var(--gut);bottom:56px;margin:0;width:390px;padding:28px}
-  .next h2{font-size:2.1rem}
+  [data-look=playful] .next{position:absolute;left:var(--gut);bottom:48px;margin:0;width:390px;padding:28px}
+  .next h2{font-size:2.1rem}[data-look=playful] .next h2{font-size:1.9rem}
   .cub{right:auto;left:min(61%,calc(50% + 190px));bottom:10%;width:clamp(210px,17vw,280px)}
   [data-look=calm] .next{grid-template-columns:1fr auto;align-items:center;column-gap:24px;margin-top:-70px;padding:26px 30px}[data-look=calm] .next .btn{grid-area:1/2/3/3}
 }

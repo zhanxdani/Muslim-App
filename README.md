@@ -37,8 +37,8 @@
 
 1. Код из 10 цифр лежит в файле `.dev.vars` строкой `CODE=…`, а на Vercel в переменной `CODE`. В хранилище он не попадает.
 2. `npm run e2e:gate` проверяет вход на своей машине. С `GATE_URL=https://…` и `GATE_CODE=…` проверяет уже выложенный сайт.
-3. `npm run deploy` собирает закрытую версию, кладёт её вместе со входом в `.vercel/output` и выкладывает готовой. Нужен ключ Vercel в `VERCEL_TOKEN`.
-4. Приглашение: `https://адрес/?kod=код`.
+3. `npm run deploy` собирает закрытую версию, кладёт её вместе со входом в `.vercel/output` и выкладывает готовой в проект `put-pokaz`: https://put-pokaz.vercel.app. Перед этим нужен вход: `npx vercel@68.7.0 login`.
+4. Приглашение: `https://put-pokaz.vercel.app/?kod=код`.
 
 Листы для печати: `docs/pokaz/listy-dlya-pechati.pdf`.
 
