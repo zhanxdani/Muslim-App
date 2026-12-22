@@ -20,8 +20,17 @@ export function startOffline() {
   }, () => { /* запрещено настройками: сайт работает как обычный */ })
 }
 function subscribe(f: () => void) { listeners.add(f); return () => { listeners.delete(f) } }
-function update() {
+/** Полсекунды без загрузок, но не дольше трёх секунд. Если дать команду во время загрузки, Chrome может её потерять. */
+const quiet = () => new Promise<void>(done => {
+  const finish = () => { seen.disconnect(); clearTimeout(pause); clearTimeout(limit); done() }
+  const seen = new PerformanceObserver(() => { clearTimeout(pause); pause = setTimeout(finish, 500) })
+  let pause = setTimeout(finish, 500)
+  const limit = setTimeout(finish, 3_000)
+  seen.observe({type: 'resource'})
+})
+async function update() {
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once: true})
+  await quiet()
   waiting?.postMessage({type: 'SKIP_WAITING'})
 }
 /** Только на экранах с меню: урок и намаз не прерываем. */
