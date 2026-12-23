@@ -46,12 +46,12 @@ test('спокойный вид: ни барса, ни серии, ни опыт
   await expect(page.getByText('2 дня подряд')).toBeHidden()
   await expect(page.getByText('40 опыта')).toBeHidden()
 })
-test('уроки всех готовых ступеней открыты сразу, «Скоро» только у последней', async ({page}) => {
+test('уроки всех пяти ступеней открыты сразу, пустого «Скоро» нет', async ({page}) => {
   await seed(page, {})
   await page.goto('/')
-  await expect(page.getByText('Скоро')).toHaveCount(1)
-  await expect(page.getByRole('listitem').filter({hasText: 'Жизнь мусульманина'})).toContainText('Скоро')
-  for (const [name, bed] of [['Знакомство', 'path'], ['Вера', 'rocks'], ['Чистота', 'river'], ['Намаз', 'carpet']]) {
+  await expect(page.getByText('Скоро')).toHaveCount(0)
+  await expect(page.getByRole('heading', {name: 'Остальные ступени'})).toHaveCount(0)
+  for (const [name, bed] of [['Знакомство', 'path'], ['Вера', 'rocks'], ['Чистота', 'river'], ['Намаз', 'carpet'], ['Жизнь мусульманина', 'street']]) {
     const stage = page.getByRole('region', {name, exact: true})
     await expect(stage.locator(`[data-bed=${bed}]`), `у ступени «${name}» своя дорога`).toBeVisible()
     await expect(stage.locator('.goal a')).toBeVisible()

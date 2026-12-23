@@ -1,7 +1,8 @@
 :root{
   color-scheme:light;--bg:#f1faf8;--ink:#0e3440;--soft:#456069;--card:#fff;--line:#c3dcdf;--brand:#0b7a84;--brand-ink:#fff;
   --go:#ff7a45;--go-ink:#3a1000;--go-edge:#cf5320;--star:#ffc53d;--ok:#1b8f5a;--ok-bg:#dff6e9;--no:#d1401f;--no-bg:#fde6df;--tint:#d3f0f2;
-  --water-land:#d9f1e4;--steppe:#fbe6b4;--far:#d5e8f0;--spring:#dcefb8;--heights:#dfe4f4;
+  --water-land:#d9f1e4;--steppe:#fbe6b4;--far:#d5e8f0;--spring:#dcefb8;--heights:#dfe4f4;--garden:#ffdfcf;
+  --kerb:#fff6ea;--joint:#c78d68;--pave:#eab990;--pave-lit:#f6d2ac;--wall:#fffaf1;--wall-2:#ecd9c4;--roof:#e2694a;--roof-2:#4f8fb5;--shutter:#25a0a8;--crown:#5fae62;--fruit:#e23f35;
   --sand-rim:#9fc677;--sand:#eccd92;--sand-lit:#f8e4b8;--pebble:#c39b5c;--scree:#c3cbe0;--gravel:#aab4cf;--slab:#f6f8fd;--slab-rim:#7d89ab;--plume:#fff4cf;
   --r:24px;--r-s:14px;--w:800;--font:"Nunito Variable",system-ui,sans-serif;--display:"Kurale","Nunito Variable",serif;--gut:20px;
   --river-bank:#b5e3dc;--river:#5cbbe0;--river-lit:#8bd3ee;--foam-line:#fff;--rug-edge:#7d2618;--rug:#d3502f;--rug-line:#ffc53d;--lamp:#fff1b5;--post:#8a5a3c;--stop:#fff;--stop-ring:#0b7a8440;
@@ -9,7 +10,8 @@
 :root[data-look=calm]{
   color-scheme:dark;--bg:#0c2831;--ink:#e2f0f0;--soft:#9dbabf;--card:#143843;--line:#2d5561;--brand:#7fe0dc;--brand-ink:#0c2831;
   --go:#e2f0f0;--go-ink:#0c2831;--go-edge:transparent;--star:#7fe0dc;--ok:#4fc79a;--ok-bg:#134a3a;--no:#ff8461;--no-bg:#4b231b;--tint:transparent;
-  --water-land:#0f303a;--steppe:#132f37;--far:#0c2831;--spring:#12323a;--heights:#102b3a;
+  --water-land:#0f303a;--steppe:#132f37;--far:#0c2831;--spring:#12323a;--heights:#102b3a;--garden:#17323b;
+  --kerb:#2b4b55;--joint:#122c35;--pave:#43606a;--pave-lit:#547480;--wall:#8ba3a8;--wall-2:#5f7a82;--roof:#7d4b43;--roof-2:#2f5b70;--shutter:#1c5f6a;--crown:#2f6658;--fruit:#b5564b;
   --sand-rim:#1c4a47;--sand:#4a4a3c;--sand-lit:#5d5a46;--pebble:#8f8560;--scree:#1a3d4e;--gravel:#234a5c;--slab:#7e9aa6;--slab-rim:#0a2029;--plume:#7f8d79;--r:18px;--r-s:10px;--w:650;--font:"Onest Variable",system-ui,sans-serif;--display:"Onest Variable",system-ui,sans-serif;
   --river-bank:#123a46;--river:#1b5468;--river-lit:#23667c;--foam-line:#5fa9ba;--rug-edge:#2a2f33;--rug:#5a3b34;--rug-line:#a98a55;--lamp:#ffe7a6;--post:#7d8f92;--stop:#143843;--stop-ring:#7fe0dc33;
 }
@@ -120,8 +122,8 @@ ul{margin:6px 0 0;padding-left:20px}
 .world{position:relative;isolation:isolate;padding:44px 0 72px;background:var(--ground)}
 /* мягкие пятна света и тени на земле; к краям ступени сходят на нет, чтобы не было шва */
 .world::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 420px at 8% 24%,color-mix(in oklab,var(--ground),var(--sun-spot) 58%),transparent),radial-gradient(62% 460px at 96% 58%,color-mix(in oklab,var(--ground),var(--shade-spot) 42%),transparent),radial-gradient(70% 420px at 14% 92%,color-mix(in oklab,var(--ground),var(--shade-spot) 26%),transparent);-webkit-mask:linear-gradient(transparent,#000 min(35%,160px),#000 max(65%,100% - 160px),transparent);mask:linear-gradient(transparent,#000 min(35%,160px),#000 max(65%,100% - 160px),transparent)}
-:root{--sun-spot:#fff;--shade-spot:#f0bf78}.world[data-stage=purity]{--shade-spot:#8fd0b0}.world[data-stage=soon]{--shade-spot:#a9cfe0}.world[data-stage=intro]{--shade-spot:#a5d487}.world[data-stage=faith]{--shade-spot:#b3bce6}:root[data-look=calm] .world{--sun-spot:#1c4b59;--shade-spot:#071d25}
-.world[data-stage=purity]{--ground:var(--water-land)}.world[data-stage=intro]{--ground:var(--spring)}.world[data-stage=faith]{--ground:var(--heights)}.world[data-stage=soon]{--ground:var(--far);padding-bottom:56px}
+:root{--sun-spot:#fff;--shade-spot:#f0bf78}.world[data-stage=purity]{--shade-spot:#8fd0b0}.world[data-stage=soon]{--shade-spot:#a9cfe0}.world[data-stage=intro]{--shade-spot:#a5d487}.world[data-stage=faith]{--shade-spot:#b3bce6}.world[data-stage=life]{--shade-spot:#f7a99a}:root[data-look=calm] .world{--sun-spot:#1c4b59;--shade-spot:#071d25}
+.world[data-stage=purity]{--ground:var(--water-land)}.world[data-stage=intro]{--ground:var(--spring)}.world[data-stage=faith]{--ground:var(--heights)}.world[data-stage=life]{--ground:var(--garden)}.world[data-stage=soon]{--ground:var(--far);padding-bottom:56px}
 .world{--ground:var(--steppe)}
 .home>.world:first-of-type{margin-top:0}
 .edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(24px,4vw,56px)}.edge path{fill:var(--ground)}
@@ -154,6 +156,9 @@ ul{margin:6px 0 0;padding-left:20px}
 /* ковёр: тень, кайма, узор и мягкий ворс */
 [data-bed=carpet] .b0{stroke:#3a14081f;stroke-width:60}[data-bed=carpet] .b1{stroke:var(--rug-edge);stroke-width:50}[data-bed=carpet] .b2{stroke:var(--rug-line);stroke-width:42}[data-bed=carpet] .b3{stroke:var(--rug);stroke-width:35}[data-bed=carpet] .b4{stroke:var(--rug-line);stroke-width:12;stroke-dasharray:.1 26}[data-bed=carpet] .b5{stroke:#fff;stroke-width:3;stroke-dasharray:.1 26;stroke-dashoffset:-13;opacity:.6}
 [data-bed=carpet] .narrow .b0{translate:1px .05px}[data-bed=carpet] .wide .b0{translate:0 .05px}
+/* улица: бордюр и три ряда плит, средний ряд сдвинут на полплиты */
+[data-bed=street] .b0{stroke:var(--kerb);stroke-width:58}[data-bed=street] :is(.b1,.b3){stroke:var(--joint)}[data-bed=street] .b1{stroke-width:48}[data-bed=street] .b3{stroke-width:21}
+[data-bed=street] :is(.b2,.b4){stroke-linecap:butt;stroke-dasharray:19 3}[data-bed=street] .b2{stroke:var(--pave);stroke-width:45}[data-bed=street] .b4{stroke:var(--pave-lit);stroke-width:15.5;stroke-dashoffset:11}[data-bed=street] .b5{stroke:#fff;stroke-width:3;stroke-dasharray:.1 87 .1 131;opacity:.5}
 .stop{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*var(--row))}
 .stop a{position:absolute;top:0;translate:0 -50%;display:flex;align-items:center;gap:14px;width:max-content;text-decoration:none;font-weight:700;line-height:1.25;border-radius:20px}
 .stop.right a{left:calc(var(--dot)/-2);max-width:calc((100 - var(--x))*1cqw + var(--dot)/2)}
@@ -246,7 +251,7 @@ summary{cursor:pointer;font-weight:var(--w);min-height:28px;display:flex;align-i
 
 /* урок, вопросы, намаз по шагам */
 .solo{overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column;background:var(--world)}
-.solo{--world:var(--steppe)}.solo[data-stage=purity]{--world:#d8f0f7}.solo[data-stage=intro]{--world:#e6f4cb}.solo[data-stage=faith]{--world:#e3e8f7}[data-look=calm] .solo.solo{--world:var(--bg)}
+.solo{--world:var(--steppe)}.solo[data-stage=purity]{--world:#d8f0f7}.solo[data-stage=intro]{--world:#e6f4cb}.solo[data-stage=faith]{--world:#e3e8f7}.solo[data-stage=life]{--world:#ffe9dd}[data-look=calm] .solo.solo{--world:var(--bg)}
 .solo header{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;width:100%;max-width:1160px;margin:0 auto;padding:10px 16px;background:var(--world)}
 .solo .page{width:100%;max-width:1160px;margin:0 auto;padding:4px 16px 24px;display:grid;gap:14px;align-content:start;flex:1}
 .close{flex:none;width:44px;height:44px;margin-left:-8px;display:grid;place-items:center;color:var(--ink)}.close svg{width:26px;height:26px}

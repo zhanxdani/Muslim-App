@@ -256,5 +256,41 @@
     "kind": "art",
     "file": "art/faith-lamps.svg",
     "review": null
+  },
+  {
+    "id": "life-fast",
+    "kind": "art",
+    "file": "art/life-fast.svg",
+    "review": null
+  },
+  {
+    "id": "life-forty",
+    "kind": "art",
+    "file": "art/life-forty.svg",
+    "review": null
+  },
+  {
+    "id": "life-hajj",
+    "kind": "art",
+    "file": "art/life-hajj.svg",
+    "review": null
+  },
+  {
+    "id": "life-table",
+    "kind": "art",
+    "file": "art/life-table.svg",
+    "review": null
+  },
+  {
+    "id": "life-neighbour",
+    "kind": "art",
+    "file": "art/life-neighbour.svg",
+    "review": null
+  },
+  {
+    "id": "life-road",
+    "kind": "art",
+    "file": "art/life-road.svg",
+    "review": null
   }
 ]

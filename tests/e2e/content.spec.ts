@@ -5,7 +5,7 @@ import {LOOKS, saved, seed} from './helpers'
 
 // Каждый настоящий урок, намаз и проверка проходятся от начала до конца так, как это делает человек.
 const {lessons, guides, tests} = loadContent('preview')
-const next = (page: Page) => page.getByRole('button', {name: 'Дальше'})
+const next = (page: Page) => page.getByRole('button', {name: 'Дальше', exact: true})
 const fits = async (page: Page, where: string) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where}: экран не едет вбок`).toBe(true)
 const answer = async (page: Page, q: Question) => {

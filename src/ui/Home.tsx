@@ -22,7 +22,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
   const next = nextLesson(lessons, p), days = today ? streak(p.days, today) : 0
-  const open = STAGES.filter(s => lessons.some(l => l.stage === s))
+  const open = STAGES.filter(s => lessons.some(l => l.stage === s)), later = STAGES.filter(s => !open.includes(s))
   const going = (id: string) => (p.done[id] ? 'done' : id === next?.id ? 'next' : undefined)
   return (
     <div className="home">
@@ -76,17 +76,17 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
           </section>
         )
       })}
-      <section aria-labelledby="soon" className="world" data-stage="soon">
+      {later.length > 0 && <section aria-labelledby="soon" className="world" data-stage="soon">
         <Edge />
         <div className="wrap">
           <h2 id="soon">{t.home.soonTitle}</h2>
-          <ul className="soon">{STAGES.filter(s => !open.includes(s)).map(s => <li key={s}><span>{t.stages[s]}</span><span className="small">{t.home.soon}</span></li>)}</ul>
+          <ul className="soon">{later.map(s => <li key={s}><span>{t.stages[s]}</span><span className="small">{t.home.soon}</span></li>)}</ul>
         </div>
-      </section>
+      </section>}
     </div>
   )
 }
 /** У каждой ступени своя дорога. */
-const BEDS: Record<Stage, Bed> = {intro: 'path', faith: 'rocks', purity: 'river', prayer: 'carpet', life: 'carpet'}
+const BEDS: Record<Stage, Bed> = {intro: 'path', faith: 'rocks', purity: 'river', prayer: 'carpet', life: 'street'}
 /** Волнистый край земли между ступенями. */
 const Edge = () => <svg className="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C180 4 360 0 560 20s380 34 560 14 220-28 320-20v46z" /></svg>

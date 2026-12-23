@@ -2,6 +2,30 @@ import type {CSSProperties, ReactNode} from 'react'
 import {Mosque, Spruce, Tulips, Yurt} from './Land'
 import {trail} from './trail'
 
+type Put = {x: number; y: number; k: number}
+/** Дом с голубыми ставнями: широкая сторона 96, стоит на нуле. */
+function House({x, y, k, roof}: Put & {roof: string}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <path fill="var(--wall-2)" d="M20-80h11v24H20z" /><path fill={roof} d="M18-83h15v5H18z" />
+      <path fill="var(--wall)" d="M-40 0v-46h80V0z" /><path fill="var(--wall-2)" d="M10 0v-46h30V0z" opacity=".55" /><path fill="#0b2340" opacity=".13" d="M-40-46h80v6h-80z" />
+      <path fill={roof} stroke={roof} strokeWidth="4" strokeLinejoin="round" d="M-46-46l20-26h52l20 26z" /><path fill="#fff" opacity=".22" d="M-44-47l19-24h16l-12 24z" /><path fill="#0b2340" opacity=".16" d="M14-47l8-24h4l18 24z" />
+      <path fill="var(--shutter)" d="M-33-31h22v17h-22zM11-31h22v17H11z" /><path fill="var(--lamp)" d="M-28-32h12v19h-12zM16-32h12v19H16z" /><path fill="none" stroke="var(--wall)" strokeWidth="2" d="M-22-32v19M-28-23h12M22-32v19M16-23h12" />
+      <path fill="var(--shutter)" d="M-7 0v-23c0-4 3-7 7-7s7 3 7 7V0z" /><path fill="#fff" opacity=".3" d="M-4-2v-20c0-2 1-4 3-4v24z" />
+    </g>
+  )
+}
+/** Яблоня. */
+const Apple = ({x, y, k}: Put) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <path fill="none" stroke="var(--trunk)" strokeWidth="7" strokeLinecap="round" d="M0-2c1-14 0-24 0-34M0-28c-5-6-10-9-14-14M1-30c5-6 9-8 13-14" />
+    <path fill="var(--crown)" d="M-30-34c-12-4-14-20-4-26-2-14 12-22 22-17 8-10 26-8 30 3 14-1 21 13 14 23 6 11-4 21-14 18-9 8-22 8-29 1-7 4-15 3-19-2z" /><path fill="#fff" opacity=".2" d="M-28-46c-6-10 2-18 9-17 1-10 13-14 21-9-10 2-14 8-15 16-9 0-13 4-15 10z" /><path fill="#0b2340" opacity=".14" d="M-10-32c18 4 34-2 40-22 8 10 0 23-12 21-9 7-20 8-28 1z" />
+    {[[-24, -46], [-8, -62], [12, -52], [-4, -40], [24, -44], [16, -70]].map(([a, b]) => <g key={a}><circle cx={a} cy={b} r="4.6" fill="var(--fruit)" /><circle cx={a! - 1.4} cy={b! - 1.6} r="1.3" fill="#fff" opacity=".7" /></g>)}
+  </g>
+)
+/** Тополь. */
+const Poplar = ({x, y, k}: Put) => <g transform={`translate(${x} ${y}) scale(${k})`}><path fill="var(--trunk)" d="M-3 0v-22h6V0z" /><path fill="var(--crown)" d="M0-118c13 20 17 46 14 72-2 18-8 26-14 26s-12-8-14-26c-3-26 1-52 14-72z" /><path fill="#0b2340" opacity=".14" d="M3-112c11 22 14 44 11 66-2 18-8 26-14 26 8-20 9-60 3-92z" /></g>
+
 /** Мелочи по сторонам дороги. */
 const THINGS: Record<string, ReactNode> = {
   spruce: <><Spruce x={38} y={92} k={.95} /><Spruce x={66} y={96} k={.62} /></>,
@@ -13,17 +37,20 @@ const THINGS: Record<string, ReactNode> = {
   stones: <>{['var(--stone)', 'url(#p-round)'].map(fill => <path key={fill} fill={fill} d="M8 86c-2-14 12-24 30-23 17 1 28 11 26 23-1 9-54 10-56 0zM56 92c-1-9 8-15 19-14 10 0 17 6 16 14-1 6-34 6-35 0z" />)}<path fill="var(--stone-l)" opacity=".75" d="M17 78c4-8 14-11 24-9 8 1 5 6-3 7-9 1-16 7-21 2zM63 87c3-5 9-6 15-5 5 1 3 4-2 4-5 1-10 4-13 1z" /></>,
   reeds: <g fill="none" strokeWidth="3" strokeLinecap="round" stroke="var(--stem)"><path d="M34 94c0-30-4-44-8-58M48 94V22M62 94c0-26 4-38 9-52M40 94c-4-14-12-20-20-24M56 94c4-12 14-18 22-20" /><path stroke="var(--trunk)" strokeWidth="8" d="M26 36l-2-14M48 28V12M71 44l3-14" /></g>,
   lantern: <><circle cx="58" cy="54" r="46" fill="url(#p-glow)" style={{opacity: 'calc(.45 + var(--lit)*.5)'}} /><path stroke="var(--post)" strokeWidth="5" strokeLinecap="round" fill="none" d="M30 94V20c0-8 28-8 28 4v8" /><path fill="var(--gold)" d="M46 32h24l5 10H41z" /><path fill="var(--lamp)" stroke="var(--gold)" strokeWidth="2.5" strokeLinejoin="round" d="M43 42h30l-4 24H47z" /><path fill="var(--gold)" d="M46 66h24v5H46z" /></>,
+  house: <House x={50} y={92} k={.92} roof="var(--roof)" />,
+  apple: <Apple x={50} y={94} k={.94} />,
 }
-const ALONG = {path: ['kovyl', 'tulips', 'yurt', 'kovyl'], rocks: ['stones', 'peak', 'lantern', 'spruce'], river: ['reeds', 'stones', 'tulips', 'spruce'], carpet: ['yurt', 'tulips', 'lantern', 'spruce']} as const
+const ALONG = {path: ['kovyl', 'tulips', 'yurt', 'kovyl'], rocks: ['stones', 'peak', 'lantern', 'spruce'], river: ['reeds', 'stones', 'tulips', 'spruce'], carpet: ['yurt', 'tulips', 'lantern', 'spruce'], street: ['apple', 'apple', 'house', 'lantern']} as const
 /** К чему приводит дорога. */
 const GATE: Partial<Record<keyof typeof ALONG, ReactNode>> = {
   path: <><Yurt x={-62} y={-2} k={1.1} /><Yurt x={64} y={0} k={.86} /><Yurt x={2} y={2} k={1.5} /><Tulips x={-126} y={4} k={.8} /><Tulips x={124} y={4} k={.9} /></>,
   rocks: <>{([[-78, 1.25], [74, 1.45], [-4, 1.9]] as const).map(([x, k]) => <g key={x} transform={`translate(${x - 50 * k} ${-92 * k}) scale(${k})`}>{THINGS.peak}</g>)}<Spruce x={-112} y={2} k={.72} /><Spruce x={-88} y={4} k={.5} /><Spruce x={116} y={2} k={.8} /></>,
   carpet: <Mosque />,
+  street: <><Poplar x={-112} y={0} k={1.06} /><Poplar x={-30} y={-2} k={1.22} /><Poplar x={112} y={0} k={.94} /><House x={-70} y={0} k={.98} roof="var(--roof-2)" /><House x={70} y={0} k={.92} roof="var(--roof)" /><House x={4} y={4} k={1.26} roof="var(--roof)" /><Apple x={-122} y={6} k={.5} /><Apple x={124} y={6} k={.56} /></>,
 }
 
 export type Bed = keyof typeof ALONG
-/** Дорога уроков: степная тропа, горная тропа из камней, река и ковровая дорожка. stops по порядку, goal последняя остановка. */
+/** Дорога уроков: степная тропа, горная тропа из камней, река, ковровая дорожка и мощёная улица. stops по порядку, goal последняя остановка. */
 export function TrailMap({bed, stops, goal}: {bed: Bed; stops: ReactNode[]; goal?: ReactNode}) {
   const n = stops.length + (goal ? 1 : 0), {narrow, wide} = trail(n)
   const place = (i: number) => ({'--x': narrow.points[i]!.x, '--y': narrow.points[i]!.y, '--X': wide.points[i]!.x, '--Y': wide.points[i]!.y}) as CSSProperties
