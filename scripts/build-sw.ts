@@ -4,7 +4,7 @@ import {generateSW} from 'workbox-build'
 const dir = process.argv[2] ?? 'out'
 const {count, size, warnings} = await generateSW({
   globDirectory: dir,
-  globPatterns: ['**/*.{html,js,css,woff2,txt,svg,png,webmanifest}'],
+  globPatterns: ['**/*.{html,js,css,woff2,txt,svg,png,json,webmanifest}'],
   // начертания для языков, которых на сайте нет
   globIgnores: ['**/*-{vietnamese,math,symbols,devanagari}-*', 'robots.txt', 'sw.js'],
   swDest: `${dir}/sw.js`,
@@ -12,7 +12,7 @@ const {count, size, warnings} = await generateSW({
   sourcemap: false,
   // имена файлов сборки уже содержат отпечаток
   dontCacheBustURLsMatching: /_next\/static\//,
-  ignoreURLParametersMatching: [/^_rsc$/],
+  ignoreURLParametersMatching: [/^_rsc$/, /^(s|a|iz)$/],
   cleanupOutdatedCaches: true,
   clientsClaim: true,
   // новая версия ждёт, пока человек сам нажмёт «Обновить»

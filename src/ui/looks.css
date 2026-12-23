@@ -39,7 +39,7 @@ ul{margin:6px 0 0;padding-left:20px}
 .shell{min-height:100dvh;padding-bottom:calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-x:clip}
 .shell>main{flex:1;display:flex;flex-direction:column}
 .wrap{width:100%;max-width:1160px;margin-inline:auto;padding-inline:var(--gut)}
-.nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+.nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
 [data-look=calm] .nav{background:var(--bg)}
 .nav img{display:none}
 .nav a{min-height:56px;display:grid;place-content:center;justify-items:center;gap:2px;text-decoration:none;font-size:.8125rem;color:var(--soft);border-radius:16px}
@@ -71,6 +71,8 @@ ul{margin:6px 0 0;padding-left:20px}
 [data-look=calm] .btn{border-radius:14px;box-shadow:none;background-image:none}
 .btn.wide{width:100%}
 .btn.quiet{background:none!important;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+/* ссылка в списке источников: чтобы попасть пальцем */
+.small li a,.ayah footer a{display:inline-block;padding:5px 0}
 .link{min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:600;justify-self:start}
 .choice{border:0;margin:0;padding:0}
 .choice legend{font-weight:var(--w);padding:0;margin-bottom:8px}
@@ -243,7 +245,7 @@ summary{cursor:pointer;font-weight:var(--w);min-height:28px;display:flex;align-i
 .city{display:grid;gap:10px;max-width:640px}.wrap>.city{margin-top:14px;padding:20px;background:var(--card);border-radius:var(--r);box-shadow:0 18px 40px -26px #06323e99}
 .pick{flex:1;padding-bottom:clamp(200px,34svh,320px)}.pick .land{height:min(72%,560px)}
 .city label{font-weight:var(--w)}
-.city input{width:100%;min-height:56px;padding:0 16px;border-radius:var(--r-s);border:2px solid var(--brand);background:var(--bg);font-size:1.1rem}
+.city input{background:var(--bg)}
 .often{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.often button{min-height:46px;padding:0 16px;border-radius:99px;background:color-mix(in srgb,var(--brand) 13%,transparent);font-weight:700}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rows button{width:100%;text-align:left;min-height:58px;padding:8px 16px;border-radius:var(--r-s);background:var(--bg)}
@@ -356,6 +358,61 @@ h2[tabindex]:focus{outline:none}
 .pair{display:flex;flex-wrap:wrap;gap:10px}
 .file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file:focus-within{outline:3px solid var(--no);outline-offset:2px}
+
+/* Коран. Заставка суры в красках рукописей: лазурит, золото и бирюза, по краям қошқар мүйіз */
+:root{--lapis:#174f97;--lapis-d:#0b2a60;--gilt:#f2c24f;--turq:#56d3cc;--horn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cpath d='M0 2h48' stroke='%23f2c24f' stroke-width='2'/%3E%3Cpath d='M24 2v9c0 11-14 13-16 5-1-6 7-8 9-3M24 11c0 11 14 13 16 5 1-6-7-8-9-3' fill='none' stroke='%23f2c24f' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 2h8l-4 7zM0 3l4 6-4 6zM48 3l-4 6 4 6z' fill='%2356d3cc'/%3E%3C/svg%3E");--horn-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cg transform='matrix%281 0 0 -1 0 26%29'%3E%3Cpath d='M0 2h48' stroke='%23f2c24f' stroke-width='2'/%3E%3Cpath d='M24 2v9c0 11-14 13-16 5-1-6 7-8 9-3M24 11c0 11 14 13 16 5 1-6-7-8-9-3' fill='none' stroke='%23f2c24f' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 2h8l-4 7zM0 3l4 6-4 6zM48 3l-4 6 4 6z' fill='%2356d3cc'/%3E%3C/g%3E%3C/svg%3E");--rosette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 46 46'%3E%3Cpath d='M13.4 4.1A7.4 7.4 0 0 1 26.6 4.1A7.4 7.4 0 0 1 35.9 13.4A7.4 7.4 0 0 1 35.9 26.6A7.4 7.4 0 0 1 26.6 35.9A7.4 7.4 0 0 1 13.4 35.9A7.4 7.4 0 0 1 4.1 26.6A7.4 7.4 0 0 1 4.1 13.4A7.4 7.4 0 0 1 13.4 4.1z' fill='%23e3f4f6' stroke='%232a9aa3' stroke-width='1.6'/%3E%3C/svg%3E")}
+:root[data-look=calm]{--lapis:#143c63;--lapis-d:#0a2036;--gilt:#d3ac5f;--turq:#5fb5b2;--horn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cpath d='M0 2h48' stroke='%23b8965a' stroke-width='2'/%3E%3Cpath d='M24 2v9c0 11-14 13-16 5-1-6 7-8 9-3M24 11c0 11 14 13 16 5 1-6-7-8-9-3' fill='none' stroke='%23b8965a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 2h8l-4 7zM0 3l4 6-4 6zM48 3l-4 6 4 6z' fill='%234b9b99'/%3E%3C/svg%3E");--horn-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cg transform='matrix%281 0 0 -1 0 26%29'%3E%3Cpath d='M0 2h48' stroke='%23b8965a' stroke-width='2'/%3E%3Cpath d='M24 2v9c0 11-14 13-16 5-1-6 7-8 9-3M24 11c0 11 14 13 16 5 1-6-7-8-9-3' fill='none' stroke='%23b8965a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 2h8l-4 7zM0 3l4 6-4 6zM48 3l-4 6 4 6z' fill='%234b9b99'/%3E%3C/g%3E%3C/svg%3E");--rosette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 46 46'%3E%3Cpath d='M13.4 4.1A7.4 7.4 0 0 1 26.6 4.1A7.4 7.4 0 0 1 35.9 13.4A7.4 7.4 0 0 1 35.9 26.6A7.4 7.4 0 0 1 26.6 35.9A7.4 7.4 0 0 1 13.4 35.9A7.4 7.4 0 0 1 4.1 26.6A7.4 7.4 0 0 1 4.1 13.4A7.4 7.4 0 0 1 13.4 4.1z' fill='none' stroke='%234c7f8a' stroke-width='1.6'/%3E%3C/svg%3E")}
+.unwan{position:relative;isolation:isolate;overflow:hidden;padding:46px 22px 44px;border-radius:var(--r);background:radial-gradient(120% 150% at 50% -10%,var(--lapis),var(--lapis-d) 78%);color:#fff;display:grid;gap:6px;justify-items:center;text-align:center}
+.unwan::before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:calc(var(--r) - 6px);border:2px solid var(--gilt)}
+.unwan::after{content:"";position:absolute;inset:7px 34px;z-index:-1;background:var(--horn) center top/48px 26px round no-repeat,var(--horn-up) center bottom/48px 26px round no-repeat}
+.unwan .title{color:var(--gilt);font-size:clamp(2.6rem,2rem + 3vw,4rem);line-height:1.5;text-align:center;margin:0}
+.unwan :focus-visible{outline-color:#fff}
+.quran{position:relative;z-index:1;display:grid;gap:16px;margin-top:-64px;padding-bottom:40px}
+.go-on{gap:14px;text-align:left;justify-items:start}
+/* арабское название встаёт рядом, а если не помещается, уходит на свою строку */
+.names{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 18px}.names .title{margin-left:auto}
+.go-on h2{font:400 min(1.9rem,8.2vw)/1.2 var(--display);white-space:nowrap}[data-look=calm] .go-on h2{font-weight:600}
+.saved{align-content:start}.saved .often a{min-height:46px;display:flex;align-items:center;padding:0 16px;border-radius:99px;background:color-mix(in srgb,var(--brand) 13%,transparent);font-weight:700;text-decoration:none}
+.find{display:grid;gap:6px;margin-top:8px}.find label{font-weight:var(--w);font-size:1.1rem}.find p:empty{display:none}
+:is(.find,.city) input{width:100%;min-height:56px;padding:0 16px;border-radius:var(--r-s);border:2px solid var(--brand);font-size:1.1rem}.find input{background:var(--card)}.find input::placeholder{color:var(--soft);opacity:1}
+.suras{list-style:none;margin:0;padding:0;display:grid;column-gap:56px}
+.suras li{border-bottom:1px solid var(--line)}
+.suras a{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;min-height:76px;padding:8px 0;text-decoration:none;transition:background .2s}
+.suras a>span:not(.rosette){display:grid}.suras b{font-size:1.1rem;font-weight:var(--w)}
+.suras .end{justify-items:end;text-align:right}.suras .arabic{font-size:1.55rem;line-height:1.5}
+.rosette{width:46px;height:46px;display:grid;place-items:center;background:var(--rosette) center/contain no-repeat;font-weight:var(--w);font-size:.9rem;font-variant-numeric:tabular-nums}
+@media(hover:hover){.suras a:hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--brand) 9%,transparent) 12% 88%,transparent)}}
+.about{display:grid;gap:18px;margin-top:20px}.about h3{margin-bottom:4px}.about p:not(.draft){max-width:62ch}
+@media(max-width:719px){.go-on .btn{justify-self:stretch}}
+@media(min-width:720px){.suras{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:repeat(2,1fr);gap:22px 40px}.about>:is(.draft,.small){grid-column:1/-1}}
+@media(min-width:900px){
+  .quran{grid-template-columns:7fr 5fr;gap:24px;margin-top:-150px;padding-bottom:72px}.quran>:is(.find,.suras,.about){grid-column:1/-1}
+  .go-on{padding:58px 48px}.go-on h2{font-size:2.6rem}.go-on .title{font-size:4.6rem}.saved{padding:28px}.find{max-width:640px}
+}
+
+/* чтение: размер букв человек выбирает сам, и только здесь */
+.solo[data-stage=quran]{--world:#e4f2f5}
+.sizes{display:flex;gap:4px;margin-right:-6px}.sizes button{width:44px;height:44px;border-radius:12px;font-weight:var(--w);font-size:1.05rem}.sizes button+button{font-size:1.3rem}.sizes button:disabled{opacity:.4;cursor:default}
+.reader{--ar:2.05rem;--ru:1.06rem;display:grid;gap:14px}
+.reader[data-size="0"]{--ar:1.7rem;--ru:.96rem}.reader[data-size="2"]{--ar:2.5rem;--ru:1.2rem}.reader[data-size="3"]{--ar:3.1rem;--ru:1.36rem}.reader[data-size="4"]{--ar:3.8rem;--ru:1.56rem}
+.notes{align-items:flex-start}.notes details{width:100%}.notes details p{max-width:70ch;margin-top:8px}.reader summary{font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:44px;width:max-content}
+.basmala{font-size:calc(var(--ar)*1.12)!important;text-align:center!important}
+/* Длинную суру браузер рисует по частям: только аяты рядом с экраном, у остальных высота примерная (--n: число букв).
+   Там, где браузер не умеет удерживать место при прокрутке (Safari), рисуется вся сура сразу */
+@supports(overflow-anchor:auto){.leaf{content-visibility:auto;contain-intrinsic-height:auto calc(var(--low,54px) + var(--n)*var(--tall,1.12px))}}
+.leaves{background:var(--card);border-radius:var(--r);overflow:clip}
+.leaf{display:grid;grid-template-columns:1fr 44px;gap:8px 6px;padding:18px 10px 18px 20px;scroll-margin-top:72px;border-top:1px solid var(--line)}.leaf:first-child{border-top:0}.leaf:focus{outline:none}
+.leaf .arabic{grid-column:1/-1;font-size:var(--ar);padding-right:10px}.end-sign{color:var(--brand);white-space:nowrap}
+.sense{font-size:var(--ru);line-height:1.6;max-width:70ch}.sense .lines.small{font-size:.92em;color:var(--soft);margin-top:4px}
+.leaf.here{background:color-mix(in srgb,var(--star) 16%,var(--card))}
+.mark{width:44px;height:44px;display:grid;place-items:center;align-self:start;border-radius:12px;color:var(--soft)}.mark svg{width:24px;height:24px;fill:none;stroke:currentColor;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}.mark:active svg{scale:.8}
+.mark[aria-pressed=true]{color:var(--brand)}.mark[aria-pressed=true] svg{fill:currentColor}
+.turn{display:grid;gap:12px}.turn .btn{flex-direction:column;gap:0;min-height:68px;justify-self:stretch}.turn .btn .small{font-weight:600}
+@media(min-width:900px){
+  .notes details:not([open]){width:auto}.reader{gap:20px}.unwan{padding:56px 40px 54px}
+  .leaf{grid-template-columns:44px minmax(0,1fr) minmax(0,1.1fr);gap:14px 28px;padding:26px 34px 26px 18px}.leaf .arabic{grid-area:1/3;padding:0}.leaf .sense{grid-area:1/2;padding-top:10px}.leaf .mark{grid-area:1/1}
+  .leaf{--low:38px;--tall:.36px}.turn{grid-template-columns:1fr 1fr}.turn .btn:not(.quiet){order:2}
+}
 
 /* не найдено */
 .lost{flex:1}.lost .land{height:min(66%,560px)}.lost .wrap{display:grid;gap:14px;justify-items:start}

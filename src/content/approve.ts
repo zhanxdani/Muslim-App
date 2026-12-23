@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {loadContent, type Marked} from './load'
+import {loadQuran} from './quran'
 import {contentHash} from './review'
 import {Review, type Lesson, type PrayerGuide, type Source, type StageTest} from './schema'
 
@@ -11,6 +12,12 @@ export function approve(root: string, id: string, by: string, date: string): str
   const save = (file: string, data: unknown) => writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
   const mark = (hash: string) => Review.parse({by, date, hash})
 
+  // Коран принимается целиком: перевод, сноски и названия сур
+  if (id === 'koran') {
+    const file = 'quran/suras.json'
+    save(file, {...JSON.parse(readFileSync(join(root, file), 'utf8')) as object, review: mark(loadQuran('preview', root)!.hash)})
+    return file
+  }
   const asset = assets.find(a => a.id === id)
   if (asset) {
     const review = mark(createHash('sha256').update(readFileSync(join(root, asset.file))).digest('hex'))

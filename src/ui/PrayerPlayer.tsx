@@ -4,6 +4,7 @@ import type {Marked} from '@/content/load'
 import type {Book, PrayerGuide} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {useProgress} from '@/progress/store'
+import {mushaf} from '@/quran/mushaf'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import {Pose, type Art} from './Pose'
@@ -15,7 +16,7 @@ import {Solo} from './Solo'
 import {Sources} from './Sources'
 import {useWakeLock} from './useWakeLock'
 
-export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]}) {
+export function PrayerPlayer({guide, art, books, quran = false}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean}) {
   const [{sex}] = useProgress()
   const [at, setAt] = useState(0)
   const top = useRef<HTMLHeadingElement>(null)
@@ -57,7 +58,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
         <ViewTransition name={`prayer-${guide.id}`} share="morph" default="none"><div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div></ViewTransition>
         <div className="say">
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
-        <p className="arabic" lang="ar" dir="rtl">{step.arabic}</p>
+        <p className="arabic" lang="ar" dir="rtl">{mushaf(step.arabic)}</p>
         <p className="lines"><b>{step.translit}</b></p>
         {step.repeat > 1 && <p className="times">{t.prayer.repeat(step.repeat)}</p>}
         <p className={step.translation.includes('\n') ? 'lines many' : 'lines'}>{step.translation}</p>
@@ -69,7 +70,7 @@ export function PrayerPlayer({guide, art, books}: {guide: Marked<PrayerGuide>; a
         <button type="button" className="btn" onClick={() => go(last ? 0 : at + 1)}>{last ? t.prayer.restart : t.next}</button>
       </div>
       <SexSwitch />
-      <Sources items={step.sources} books={books} />
+      <Sources items={step.sources} books={books} from={quran ? `namaz/${guide.id}/${step.id}` : undefined} />
       {step.sources.some(s => s.kind === 'quran') && <QuranCredit />}
       <Report place={`${guide.id}, ${step.id}`} />
     </Solo>

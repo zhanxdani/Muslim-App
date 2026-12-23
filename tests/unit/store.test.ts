@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {act, renderHook} from '@testing-library/react'
 import {afterEach, beforeEach, expect, test, vi} from 'vitest'
-import {completeLesson, emptyProgress as p0, exportProgress, importProgress, level, passTest, saveSpot, togglePrayer} from '@/progress/store'
+import {completeLesson, emptyProgress as p0, exportProgress, importProgress, level, passTest, saveSpot, toggleMark, togglePrayer} from '@/progress/store'
 
 const d = '2026-12-22'
 test('урок даёт 10 опыта один раз', () => {
@@ -35,8 +35,14 @@ test('перенос через файл возвращает то же само
   const p = togglePrayer(passTest(saveSpot(completeLesson({...p0, look: 'calm', sex: 'female', fix: {fajr: -2}}, 'purity-02', d), 'purity-03', 2), 'purity', 9, d), d, 'isha', false)
   expect(importProgress(exportProgress(p))).toEqual(p)
 })
+test('закладка в Коране ставится, снимается и лежит по порядку сур', () => {
+  const p = toggleMark(toggleMark(toggleMark(p0, '10:2'), '2:255'), '2:3')
+  expect(p.marks).toEqual(['2:3', '2:255', '10:2'])
+  expect(toggleMark(p, '2:255').marks).toEqual(['2:3', '10:2'])
+  expect(importProgress(exportProgress({...p, reading: '18:10', ayahSize: 3}))).toMatchObject({marks: p.marks, reading: '18:10', ayahSize: 3})
+})
 test('чужой, битый и подправленный файл не принимается', () => {
-  const bad = ['{сломано', '{"v":1}', 'null', '[]', '', JSON.stringify({...p0, v: 2}), JSON.stringify({...p0, xp: 'много'}), JSON.stringify({...p0, xp: -5}), JSON.stringify({...p0, look: 'dark'}), JSON.stringify({...p0, days: ['вчера']}), JSON.stringify({...p0, fix: {fajr: 900}})]
+  const bad = ['{сломано', '{"v":1}', 'null', '[]', '', JSON.stringify({...p0, v: 2}), JSON.stringify({...p0, xp: 'много'}), JSON.stringify({...p0, xp: -5}), JSON.stringify({...p0, look: 'dark'}), JSON.stringify({...p0, days: ['вчера']}), JSON.stringify({...p0, fix: {fajr: 900}}), JSON.stringify({...p0, marks: ['115:1']}), JSON.stringify({...p0, reading: 'начало'}), JSON.stringify({...p0, ayahSize: 9})]
   expect(bad.map(importProgress)).toEqual(bad.map(() => null))
 })
 

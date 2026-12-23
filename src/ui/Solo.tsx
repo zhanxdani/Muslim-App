@@ -3,7 +3,7 @@ import Link from 'next/link'
 import {useRef, ViewTransition, type MouseEvent, type ReactNode} from 'react'
 
 /** Экран без меню: урок, проверка ступени, намаз по шагам. */
-export function Solo({stage, closeHref = '/', closeLabel, step, total, label, children}: {stage?: string; closeHref?: string; closeLabel: string; step?: number; total?: number; label?: string; children: ReactNode}) {
+export function Solo({stage, closeHref = '/', closeLabel, step, total, label, tools, children}: {stage?: string; closeHref?: string; closeLabel: string; step?: number; total?: number; label?: string; tools?: ReactNode; children: ReactNode}) {
   // второе нажатие двойного касания не должно попасть в кнопку, которая только что появилась под пальцем
   const last = useRef<EventTarget>(null)
   const guard = (e: MouseEvent) => {
@@ -19,6 +19,7 @@ export function Solo({stage, closeHref = '/', closeLabel, step, total, label, ch
         {total !== undefined && step !== undefined && (
           <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={step}><i style={{width: `${(step / total) * 100}%`}} /></div>
         )}
+        {tools}
       </header>
       <main id="main" className="page">{children}</main>
     </div></ViewTransition>

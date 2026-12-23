@@ -6,6 +6,7 @@ import type {Book, Lesson} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {completeLesson, saveSpot, useProgress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
+import {mushaf} from '@/quran/mushaf'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import {Picture, Pose, type Art} from './Pose'
@@ -16,18 +17,18 @@ import {SkyBand} from './scene/Land'
 import {Sparks} from './scene/Sparks'
 import {slide} from './slide'
 import {Solo} from './Solo'
-import {Sources, sourceText} from './Sources'
+import {QuranLink, Sources} from './Sources'
 
 /** Пока человек идёт по уроку, над пейзажем проходит день. */
 const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
 
-export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; books: Book[]; art: Art}) {
+export function LessonPlayer({lesson, books, art, quran = false}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean}) {
   const [p, update] = useProgress()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
   const [end, setEnd] = useState<{fresh: boolean} | null>(null)
   const head = useRef<HTMLHeadingElement>(null), sheet = useRef<HTMLElement>(null), way = useRef(1)
-  const count = lesson.cards.length
+  const count = lesson.cards.length, from = quran ? `urok/${lesson.id}` : undefined
   const at = Math.min(step ?? p.at[lesson.id] ?? 0, count)
   const card = lesson.cards[at], cub = art['hero-cub']
 
@@ -63,7 +64,7 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
           <h2 ref={el => el?.focus()} tabIndex={-1}>{t.lesson.done}</h2>
           {end.fresh && <p className="xp playful-only">{t.lesson.xp(10)}</p>}
           <Link href="/" className="btn wide">{t.lesson.finish}</Link>
-          <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} />
+          <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} from={from} />
           <Report place={lesson.id} />
         </section>
       ) : card ? (
@@ -79,9 +80,9 @@ export function LessonPlayer({lesson, books, art}: {lesson: Marked<Lesson>; book
             <p>{card.body}</p>
             {card.ayah && (
               <blockquote className="ayah">
-                <p className="arabic" lang="ar" dir="rtl">{card.ayah.arabic}</p>
+                <p className="arabic" lang="ar" dir="rtl">{mushaf(card.ayah.arabic)}</p>
                 <p className="lines">{card.ayah.translation}</p>
-                <footer className="small">{sourceText({kind: 'quran', ...card.ayah}, books)}</footer>
+                <footer className="small"><QuranLink {...card.ayah} from={from} /></footer>
               </blockquote>
             )}
             {card.bySex && <BySexText text={card.bySex} />}

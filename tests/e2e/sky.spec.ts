@@ -4,7 +4,7 @@ import {LOOKS, seed} from './helpers'
 /* Небо меняется пять раз в день, и надписи должны читаться на любом. axe не видит цвет картинки под буквами,
    поэтому прячем буквы, снимаем экран и сравниваем цвет надписи с настоящими точками под ней. */
 const HOURS = {fajr: '06:30', day: '12:30', asr: '15:30', maghrib: '17:00', isha: '21:00'}
-const PAGES = ['/', '/vremya/', '/namaz/', '/profil/']
+const PAGES = ['/', '/vremya/', '/namaz/', '/koran/', '/profil/']
 
 for (const look of LOOKS)
   for (const [sky, hour] of Object.entries(HOURS))

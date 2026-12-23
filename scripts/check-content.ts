@@ -1,8 +1,9 @@
 import {loadContent} from '../src/content/load'
+import {loadQuran} from '../src/content/quran'
 
 try {
   const {entries, assets} = loadContent('preview')
-  const rows = [...entries, ...assets]
+  const rows = [...entries, ...assets, {id: 'koran', file: 'quran/suras.json и quran/text', approved: loadQuran('preview')!.approved}]
   for (const r of rows) console.log(`${r.approved ? 'проверен   ' : 'НЕ ПРОВЕРЕН'}  ${r.id.padEnd(24)} ${r.file}`)
   console.log(`\nПроверено имамом: ${rows.filter(r => r.approved).length} из ${rows.length}`)
 } catch (e) {

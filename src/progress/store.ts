@@ -2,6 +2,7 @@
 import {useSyncExternalStore} from 'react'
 import * as z from 'zod/mini'
 import type {PrayerId, Stage} from '@/content/schema'
+import {sortPlaces} from '@/quran/place'
 import {KEY} from './boot'
 
 export type Look = 'playful' | 'calm'
@@ -10,6 +11,8 @@ export const TIMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as c
 export type TimeId = (typeof TIMES)[number]
 
 const day = z.iso.date(), whole = z.int().check(z.nonnegative())
+/** Сура и аят: «2:255». */
+const place = z.string().check(z.regex(/^([1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d{0,2}$/))
 const Progress = z.object({
   v: z.literal(1),
   done: z.record(z.string(), day),
@@ -27,9 +30,13 @@ const Progress = z.object({
   cityId: z.nullable(z.int()),
   fix: z.partialRecord(z.enum(TIMES), z.int().check(z.minimum(-60), z.maximum(60))),
   scale: z.union([z.literal(1), z.literal(1.15), z.literal(1.3)]),
+  /** Коран: где остановились, закладки и размер букв от 0 до 4. */
+  reading: z.nullable(place),
+  marks: z.array(place),
+  ayahSize: z.int().check(z.minimum(0), z.maximum(4)),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1}
 
 const studied = (p: Progress, today: string) => (p.days.includes(today) ? p.days : [...p.days, today])
 const without = <T>(r: Record<string, T>, key: string) => { const {[key]: _, ...rest} = r; return rest }
@@ -48,6 +55,7 @@ export function togglePrayer(p: Progress, date: string, id: PrayerId, prayerXp: 
   const now = on ? [...was, id] : was.filter(x => x !== id)
   return {...p, prayers: now.length ? {...p.prayers, [date]: now} : without(p.prayers, date), xp: prayerXp ? Math.max(0, p.xp + (on ? 2 : -2)) : p.xp}
 }
+export const toggleMark = (p: Progress, at: string): Progress => ({...p, marks: p.marks.includes(at) ? p.marks.filter(x => x !== at) : sortPlaces([...p.marks, at])})
 export const level = (done: number) => (done >= 30 ? 'knows' : done >= 7 ? 'student' : 'curious')
 
 export const exportProgress = (p: Progress) => JSON.stringify(p)

@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {loadQuran} from '@/content/quran'
 import {PrayerPlayer} from '@/ui/PrayerPlayer'
 
 type Props = {params: Promise<{id: string}>}
@@ -14,5 +15,5 @@ export default async function PrayerPage(props: Props) {
   const guide = await find(props)
   if (!guide) notFound()
   const {art, books} = loadContent(config.mode), poses = new Set(guide.steps.map(s => s.pose))
-  return <PrayerPlayer guide={guide} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
+  return <PrayerPlayer quran={!!loadQuran(config.mode)} guide={guide} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
 }

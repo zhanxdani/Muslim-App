@@ -1,11 +1,11 @@
 import {expect, test} from '@playwright/test'
 import {seed} from './helpers'
 
-test('меню из четырёх пунктов, текущий отмечен', async ({page}) => {
+test('меню из пяти пунктов, текущий отмечен', async ({page}) => {
   await seed(page, {})
   await page.goto('/')
   const nav = page.getByRole('navigation', {name: 'Главное меню'})
-  await expect(nav.getByRole('link')).toHaveText(['Путь', 'Намаз', 'Время', 'Профиль'])
+  await expect(nav.getByRole('link')).toHaveText(['Путь', 'Намаз', 'Коран', 'Время', 'Профиль'])
   await expect(nav.getByRole('link', {name: 'Путь'})).toHaveAttribute('aria-current', 'page')
   await nav.getByRole('link', {name: 'Профиль'}).click()
   await expect(page).toHaveURL(/\/profil\/$/)
@@ -33,7 +33,7 @@ for (const look of ['playful', 'calm'])
   test(`на ширине 360 нет горизонтальной прокрутки: ${look}`, async ({page}) => {
     await page.setViewportSize({width: 360, height: 740})
     await page.addInitScript(l => localStorage.setItem('put.v1', JSON.stringify({met: true, look: l})), look)
-    for (const url of ['/', '/profil/']) {
+    for (const url of ['/', '/profil/', '/koran/', '/koran/sura/?s=2']) {
       await page.goto(url)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
     }

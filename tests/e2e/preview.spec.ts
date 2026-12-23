@@ -1,6 +1,7 @@
 import {globSync, readFileSync} from 'node:fs'
 import {expect, test} from '@playwright/test'
 import {config} from '../../src/config'
+import {loadQuran} from '../../src/content/quran'
 import {isApproved} from '../../src/content/review'
 import {seed} from './helpers'
 
@@ -32,6 +33,19 @@ test('в открытой сборке нет ни строки без отме�
     expect(closedBare!.some(text => text.includes(line)), a.file).toBe(true)
     expect(openBare!.some(text => text.includes(line)), a.file).toBe(false)
   }
+})
+test('в открытой сборке нет Корана, пока перевод не проверен', async ({page}) => {
+  test.skip(!!loadQuran('public'), 'перевод проверен')
+  const [open, closed] = ['out-public', 'out'].map(dir => files(dir).map(([, text]) => text).join('\n'))
+  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [arabic, sense].flatMap(pieces))) {
+    expect(closed!.includes(line), line).toBe(true)
+    // бисмилля и отдельные слова есть и в других местах сайта, поэтому ищем только длинное
+    if (line.length > 40) expect(open!.includes(line), line).toBe(false)
+  }
+  await page.goto('http://localhost:4174/koran/')
+  await expect(page.getByText('Раздел откроется, когда имам проверит перевод.')).toBeVisible()
+  await page.goto('http://localhost:4174/koran/sura/?s=2')
+  await expect(page.getByRole('heading', {name: 'Такой страницы нет'})).toBeVisible()
 })
 test('закрытый показ спрятан от поисковиков, открытый нет', async ({request}) => {
   expect(await (await request.get('/robots.txt')).text()).toMatch(/Disallow: \/\s*$/m)

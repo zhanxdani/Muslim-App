@@ -40,6 +40,18 @@ test('после первого открытия без сети работаю�
   await expect(page.getByText('Расчёт, сверьтесь с мечетью')).toBeVisible()
 })
 
+test('без сети Коран открывается целиком, и та сура, которую ещё не открывали', async ({page, context}) => {
+  await seed(page, {})
+  await page.goto('/')
+  await stored(page)
+  await context.setOffline(true)
+  await page.goto('/koran/')
+  await page.getByRole('link', {name: /Аль-Кахф/}).click()
+  await expect(page.getByRole('article', {name: 'Аят 1', exact: true})).toBeVisible()
+  await page.goto('/koran/sura/?s=2&a=255')
+  await expect(page.getByRole('article', {name: 'Аят 255'})).toBeInViewport()
+})
+
 test('новая версия: «Обновить» на экранах с меню, урок не прерывается', async ({page}) => {
   const dir = mkdtempSync(join(tmpdir(), 'put-')), index = join(dir, 'index.html'), sw = join(dir, 'sw.js')
   cpSync('out', dir, {recursive: true})

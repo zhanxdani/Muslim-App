@@ -1,6 +1,9 @@
 /** Собирает лист проверки для имама из папки content/: docs/imam-sheet/index.html. Запуск: npm run imam-sheet */
 import {readFileSync, writeFileSync} from 'node:fs'
+import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
+import {loadQuran} from '../src/content/quran'
+import {mushaf} from '../src/quran/mushaf'
 import type {Card, PrayerStep, Question, Source} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
 import {t} from '../src/i18n/ru'
@@ -39,6 +42,12 @@ const ASK: [string, string][] = [
   ['Рисунки к урокам', 'Нарисованы Кааба, гора Хира, Коран на подставке и образы: светильники, росток, лодка. К урокам о жизни добавлены карта хаджа, стол с едой, соседи без черт лица и дорога к городу. Аллаха, пророков, ангелов, рая и ада на рисунках нет. Всё ли здесь уместно?'],
   ['Перевод Корана', 'Сейчас стоит перевод Абу Аделя с сайта QuranEnc. Оставить его или взять другой, например «Калям Шариф» от ДУМ Республики Татарстан?'],
   ['Сноска к суре «аль-Каусар»', 'Переводчик пишет, что сура ниспослана после смерти Ибрахима, сына Пророка (мир ему). Но суру обычно считают мекканской, а в хадисе Муслима № 400 назван другой случай. Показывать ли эту сноску?'],
+  ['Раздел «Коран»', 'В приложении теперь все 114 сур: арабский текст и перевод Абу Аделя с его пояснениями в скобках и сносками, без единой правки. Отметка на весь раздел одна. Можно ли показывать этот перевод целиком новичку и подростку?'],
+  ['Названия сур', 'Русские написания названий сведены из нескольких списков, смысл названий взят из оглавления Абу Аделя. Список ниже, в разделе «Коран». Верно ли всё записано?'],
+  ['Пояснения к Корану', 'Рядом с Кораном стоят четыре коротких пояснения: о переводе, о скобках, о знаке поклона и о мекканских и мединских сурах. Они ниже, в разделе «Коран». Подходят ли эти слова?'],
+  ['Места земного поклона', 'Написано: по ханафитскому мазхабу таких мест 14, знак у аята 22:77 к ним не относится. Верно ли это? Рассказать ли там же, как совершают этот поклон и когда он нужен, если читаешь с телефона?'],
+  ['Начертание аятов', 'Арабский текст взят у QuranEnc, шрифт Scheherazade New. Сравните, пожалуйста, с вашим мусхафом аяты 2:5, 2:245, 11:41, 12:11, 41:44 и 88:22: в них редкие знаки. Всё ли нарисовано верно?'],
+  ['Чтение и очки', 'За чтение Корана нет ни очков, ни серии дней, чтобы не читали ради счёта. Согласны ли вы с этим?'],
   ['Перевод «ас-Самад»', 'В переводе Абу Аделя стоит «Аллах — Един (Своей сущностью)». Подходит ли это, или нужно пояснение?'],
   ['Текст кунута', 'Взят полный текст из «Нур аль-идах», с. 77. На azan.kz он короче. Какой учить новичку?'],
   ['Женщина и чтение вслух', 'Написано: если женщина молится одна, она читает тихо и там, где мужчина может читать вслух. Верно ли это?'],
@@ -65,7 +74,7 @@ const p = (label: string, s?: string) => (s ? `<p>${label && `<b>${label}</b> `}
 const sex = (x?: {male: string; female: string}) => (x ? p('Мужчинам:', x.male) + p('Женщинам:', x.female) : '')
 const proof = (list: Source[]) => `<ul>${list.map(s => `<li>${esc(sourceText(s, books))}${'quote' in s && s.quote ? ar(s.quote) : ''}</li>`).join('')}</ul>`
 const row = (n: string, title: string, body: string, sources: Source[]) => `<article><div><h3>${n}. ${esc(title)}</h3>${body}</div>${proof(sources)}</article>`
-const card = (c: Card, i: number) => row(`Карточка ${i + 1}`, c.title, p('', c.body) + (c.ayah ? ar(c.ayah.arabic) + p('', c.ayah.translation) : '') + sex(c.bySex) + p('Почему так?', c.why), c.sources)
+const card = (c: Card, i: number) => row(`Карточка ${i + 1}`, c.title, p('', c.body) + (c.ayah ? ar(mushaf(c.ayah.arabic)) + p('', c.ayah.translation) : '') + sex(c.bySex) + p('Почему так?', c.why), c.sources)
 const question = (q: Question, i: number) => row(`Вопрос ${i + 1}`, q.prompt, `<ol>${q.options.map((o, k) => `<li${k === q.answer ? ' class="ok"' : ''}>${esc(o)}${k === q.answer ? ' (верный ответ)' : ''}</li>`).join('')}</ol>${p('Пояснение:', q.explain)}`, q.sources)
 
 // одинаковые шаги разных намазов показаны полностью один раз
@@ -74,7 +83,7 @@ const step = (name: string) => (s: PrayerStep, i: number) => {
   const {id, rakat, ...same} = s, key = JSON.stringify(same), first = shown.get(key), n = `Шаг ${i + 1}`
   if (first) return `<p class="same">${n}. ${esc(s.title)}, ракаат ${rakat}: то же, что «${esc(first)}».</p>`
   shown.set(key, `${name}, шаг ${i + 1}`)
-  return row(n, `${s.title}, ракаат ${rakat}${s.repeat > 1 ? `, ${s.repeat} раза` : ''}`, ar(s.arabic) + p('Произношение:', s.translit) + p('Перевод:', s.translation) + p('Что делать:', s.note) + sex(s.bySex), s.sources)
+  return row(n, `${s.title}, ракаат ${rakat}${s.repeat > 1 ? `, ${s.repeat} раза` : ''}`, ar(mushaf(s.arabic)) + p('Произношение:', s.translit) + p('Перевод:', s.translation) + p('Что делать:', s.note) + sex(s.bySex), s.sources)
 }
 const parts: {id: string; title: string; html: string}[] = [
   ...STAGES.flatMap(stage => [
@@ -83,6 +92,7 @@ const parts: {id: string; title: string; html: string}[] = [
   ]),
   ...prayers.map(g => ({id: `namaz-${g.id}`, title: `${g.title} по шагам`, html: g.steps.map(step(g.title)).join('')})),
 ]
+const quran = loadQuran('preview')!
 const pictures = assets.filter(a => a.kind === 'art')
 const shows = (id: string) => {
   const pose = id.match(/^pose-(.+)-(male|female)$/)
@@ -94,7 +104,7 @@ const row1 = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'qada'].map(x => art[
 writeFileSync('docs/imam-sheet/index.html', `<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лист проверки для имама</title>
-<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: уроки об исламе, вере, чистоте и намазе, шесть намазов по шагам, вопросы и рисунки. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
+<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: уроки об исламе, вере, чистоте и намазе, шесть намазов по шагам, вопросы, рисунки, названия 114 сур и пояснения к Корану. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Onest:wght@400;700&family=Scheherazade+New:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1b21);--ink:light-dark(#0d2a33,#e4f1f1);--tile:light-dark(#0b7a84,#0a4f58);--pale:light-dark(#dff3f2,#102d35);--line:light-dark(#bfdcdc,#24474f);--ok:light-dark(#0b6b3a,#7fdca6)}
@@ -114,22 +124,27 @@ a{color:inherit;overflow-wrap:anywhere}
 .pale{background:var(--pale)}
 article{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px 40px;padding:20px 0;border-top:1px solid var(--line)}
 article ul{margin:0;padding:0;list-style:none;font-size:14px}article ul li{margin-bottom:10px}article ol{margin:0 0 8px;padding-left:22px}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;max-width:900px}th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}td.ar{font-size:22px;line-height:1.5;margin:0;text-align:right}
 .ok{color:var(--ok);font-weight:700}.same{border-top:1px solid var(--line);padding:10px 0;margin:0}
 .ar{font:500 24px/1.9 "Scheherazade New",serif;white-space:pre-line;margin:0 0 6px}ul .ar{font-size:20px;line-height:1.8;margin:2px 0 0}article p{white-space:pre-line}
 @media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}}
 @media print{article{break-inside:avoid}header{color:#000}}
 </style></head><body>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: ${lessons.length} уроков, ${stageTests.length} проверки, ${prayers.length} намазов по шагам и ${pictures.length} рисунков. Мазхаб ханафитский. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: ${lessons.length} уроков, ${stageTests.length} проверки, ${prayers.length} намазов по шагам и ${pictures.length} рисунков. Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
 <p>Просьба к имаму: ответить на ${ASK.length} вопросов и отметить ошибки. Удобно называть место, например «Намаз 5, карточка 3». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>
 <section class="pale"><h2>Откуда взяты тексты</h2>
 ${books.map(b => `<p>${esc(b.title)}: ${b.url ? `<a href="${esc(b.url)}">${esc(b.url)}</a>` : ''}</p>`).join('')}
-<p>Аяты и перевод: <a href="https://quranenc.com/ru/browse/russian_aboadel">QuranEnc, перевод Абу Аделя</a>. Хадисы указаны по номерам сборников. Страницы даны по электронным изданиям, с бумажными книгами они не сверялись.</p>
+<p>Аяты и перевод: <a href="${config.quran.url}">QuranEnc, перевод Абу Аделя</a>. Хадисы указаны по номерам сборников. Страницы даны по электронным изданиям, с бумажными книгами они не сверялись.</p>
 <p>Хадис ат-Тирмизи № 3334 (урок «${esc(lessons.find(l => l.id === 'purity-01')!.title)}») Ахмад Шакир и аль-Албани назвали хорошим, Зубайр Али Заи слабым.</p></section>
-<section><h2>Содержание</h2><nav class="toc">${parts.map(x => `<a href="#${x.id}">${esc(x.title)}</a>`).join('')}<a href="#pictures">Рисунки</a></nav></section>
+<section><h2>Содержание</h2><nav class="toc">${parts.map(x => `<a href="#${x.id}">${esc(x.title)}</a>`).join('')}<a href="#koran">Коран: пояснения и названия сур</a><a href="#pictures">Рисунки</a></nav></section>
 ${parts.map((x, i) => `<section id="${x.id}"${i % 2 ? '' : ' class="pale"'}><h2>${esc(x.title)}</h2>${x.html}</section>`).join('\n')}
+<section id="koran"${parts.length % 2 ? '' : ' class="pale"'}><h2>Коран: пояснения и названия сур</h2>
+<p>Сами аяты и перевод здесь не напечатаны, их ${quran.suras.reduce((n, s) => n + s.ayahs, 0)}. Они открываются в приложении, в разделе «Коран», и на <a href="${config.quran.url}">сайте QuranEnc</a>. Программа сверила их с этим сайтом буква в букву.</p>
+${quran.about.map(a => p(`${a.title}.`, a.text)).join('')}
+<div class="wide"><table><thead><tr><th>№</th><th>Название</th><th>Смысл</th><th>По-арабски</th><th>Аятов</th><th>Где ниспослана</th></tr></thead><tbody>${quran.suras.map(s => `<tr><td>${s.n}</td><td>${esc(s.name)}</td><td>${esc(s.means ?? '')}</td><td class="ar" lang="ar" dir="rtl">${esc(s.arabic)}</td><td>${s.ayahs}</td><td>${s.place === 'mecca' ? 'Мекканская' : 'Мединская'}</td></tr>`).join('')}</tbody></table></div></section>
 <section id="pictures"><h2>Рисунки</h2><img class="vid" alt="Главная страница: горы, мечеть и пять дорог с уроками: степная, горная, речная, ковровая и городская улица" src="data:image/jpeg;base64,${readFileSync('docs/imam-sheet/glavnaya.jpg', 'base64')}"><div class="pics">${pictures.map(a => `<figure>${art[a.id]}<figcaption>${esc(shows(a.id))}</figcaption></figure>`).join('')}</div></section>
 </body></html>
 `)

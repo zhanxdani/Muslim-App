@@ -13,7 +13,7 @@ import {Sparks} from './scene/Sparks'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
 
-export function StageTestPlayer({test, books}: {test: Marked<StageTest>; books: Book[]}) {
+export function StageTestPlayer({test, books, quran = false}: {test: Marked<StageTest>; books: Book[]; quran?: boolean}) {
   const [run, setRun] = useState(0), [n, setN] = useState(0), [right, setRight] = useState<number | null>(null)
   const total = test.questions.length, now = right === null ? n : total
   return (
@@ -28,7 +28,7 @@ export function StageTestPlayer({test, books}: {test: Marked<StageTest>; books: 
           <p>{t.test.score(right)} {right < 8 && t.test.need}</p>
           {right < 8 && <button type="button" className="btn wide" onClick={() => { setRight(null); setN(0); setRun(run + 1) }}>{t.test.again}</button>}
           <Link href="/" className={right < 8 ? 'btn quiet wide' : 'btn wide'}>{t.test.finish}</Link>
-          <Sources items={test.questions.flatMap(q => q.sources)} books={books} />
+          <Sources items={test.questions.flatMap(q => q.sources)} books={books} from={quran ? '' : undefined} />
         </section>
       )}
     </Solo>

@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {loadQuran} from '@/content/quran'
 import {t} from '@/i18n/ru'
 import {StageTestPlayer} from '@/ui/StageTestPlayer'
 
@@ -14,5 +15,5 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => { con
 export default async function TestPage(props: Props) {
   const test = await find(props)
   if (!test) notFound()
-  return <StageTestPlayer test={test} books={loadContent(config.mode).books} />
+  return <StageTestPlayer quran={!!loadQuran(config.mode)} test={test} books={loadContent(config.mode).books} />
 }

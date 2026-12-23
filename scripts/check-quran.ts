@@ -1,32 +1,45 @@
-// Сверяет каждый аят и его перевод в шагах намаза и в уроках с QuranEnc буква в букву. Нужен интернет.
+// Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках и шагах намаза. Нужен интернет.
 import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
+import {loadQuran} from '../src/content/quran'
 
-type Aya = {arabic_text: string; translation: string; footnotes: string}
-const cache = new Map<string, Promise<Aya>>()
-const aya = (sura: number, n: number) => {
-  const url = `https://quranenc.com/api/v1/translation/aya/${config.quran.key}/${sura}/${n}`
-  if (!cache.has(url)) cache.set(url, fetch(url).then(async r => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return ((await r.json()) as {result: Aya}).result }))
-  return cache.get(url)!
+type Aya = {aya: string; arabic_text: string; translation: string; footnotes: string}
+const get = async (n: number): Promise<Aya[]> => {
+  const url = `https://quranenc.com/api/v1/translation/sura/${config.quran.key}/${n}`, r = await fetch(url)
+  if (!r.ok) throw new Error(`${url}: ${r.status}`)
+  return ((await r.json()) as {result: Aya[]}).result
 }
-const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Promise.all(Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i))) }
+// четыре суры за раз: быстро и не тяжело для их сайта
+const real: Aya[][] = [], left = Array.from({length: 114}, (_, i) => i + 1)
+await Promise.all(Array.from({length: 4}, async () => { for (let n = left.shift(); n; n = left.shift()) real[n] = await get(n) }))
+const quran = loadQuran('preview')!
+let ayahs = 0, wrong = 0
+for (const s of quran.suras) {
+  const own = quran.packs.get(s.pack)![s.n]!, src = real[s.n]!
+  if (own.length !== src.length) { wrong++; console.error(`НЕ СОВПАДАЕТ число аятов: сура ${s.n}`) }
+  src.forEach((a, i) => { if (JSON.stringify(own[i]) === JSON.stringify([a.arabic_text, a.translation, a.footnotes ?? ''])) ayahs++; else { wrong++; console.error(`НЕ СОВПАДАЕТ: ${s.n}:${i + 1}`) } })
+}
+console.log(`Раздел «Коран»: совпало ${ayahs} аятов, не совпало ${wrong}`)
+
+const aya = (sura: number, n: number) => real[sura]![n - 1]!
+const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i)) }
 let bad = 0, good = 0
 const {guides, lessons} = loadContent('preview')
 for (const lesson of lessons)
   for (const {id, ayah} of lesson.cards) {
     if (!ayah) continue
-    const real = await span(ayah.sura, ayah.aya)
+    const own = span(ayah.sura, ayah.aya)
     // сноски переводчика идут следом: слова перевода и его пояснения показываем без изменений
-    const notes = real.map(a => a.footnotes.trim()).filter(Boolean)
-    const text = [real.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
-    if (ayah.arabic === real.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
+    const notes = own.map(a => a.footnotes.trim()).filter(Boolean)
+    const text = [own.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
+    if (ayah.arabic === own.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
     else { bad++; console.error(`НЕ СОВПАДАЕТ: ${lesson.id}, ${id}`) }
   }
 for (const guide of guides)
   for (const step of guide.steps) {
     const refs = step.sources.flatMap(s => (s.kind === 'quran' ? [s] : []))
     if (!refs.length) continue
-    const ayat = (await Promise.all(refs.map(r => span(r.sura, r.aya)))).flat()
+    const ayat = refs.flatMap(r => span(r.sura, r.aya))
     // знак ٱ и надстрочные значки есть только в тексте мусхафа, обычные слова намаза их не содержат;
     // короткий аят может быть и без них, тогда строка должна совпасть с аятом целиком
     const quranLines = (step.arabic.split('\n')).filter(l => /[\u0671\u06e1\u0670\u08f0-\u08f2\u0657\u065e]/.test(l) || ayat.some(a => a.arabic_text === l))
@@ -36,4 +49,4 @@ for (const guide of guides)
     if (ok) good++; else { bad++; console.error(`НЕ СОВПАДАЕТ: ${guide.id}, ${step.id}`) }
   }
 console.log(`Аятов в уроках и шагов с аятами: совпало ${good}, не совпало ${bad}`)
-process.exit(bad ? 1 : 0)
+process.exit(bad + wrong ? 1 : 0)
