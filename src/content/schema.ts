@@ -3,6 +3,8 @@ import {STAGES} from './stages'
 
 export const POSES = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'jalsa', 'qada', 'salam'] as const
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as const
+export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'] as const
+export const SCHOOLS = ['hanafi', 'maliki', 'shafii', 'hanbali'] as const
 
 const text = z.string().trim().min(1)
 const id = z.string().regex(/^[a-zа-яё0-9-]+$/)
@@ -34,6 +36,26 @@ export const PrayerStep = z.strictObject({
   note: text, bySex: BySex.optional(), audioId: id.optional(), sources,
 })
 export const PrayerGuide = z.strictObject({id: z.enum(PRAYERS), title: text, rakats: z.number().int().min(1).max(4), steps: z.array(PrayerStep).min(1), review: Review})
+/** Часть статьи. steps: действия по порядку, points: перечень, где порядок не важен. */
+const Part = z.strictObject({
+  title: text, body: text, steps: z.array(text).min(2).optional(), points: z.array(text).min(2).optional(), after: text.optional(),
+  assetId: id.optional(), pose: z.enum(POSES).optional(), sources,
+})
+/** Главное доказательство, показанное целиком: аят, хадис или оба. text хадиса: наш перевод слов из quote. note: пояснение нашими словами. */
+const Proof = z
+  .strictObject({ayah: Ayah.optional(), hadith: z.strictObject({text, collection: text, number: text, quote: text}).optional(), note: text.optional()})
+  .refine(p => p.ayah || p.hadith, {message: 'нужен аят или хадис'})
+/** В чём мазхабы расходятся. Первым стоит ханафитский: по нему написана вся статья. */
+const View = z
+  .strictObject({topic: text, says: z.array(z.strictObject({schools: z.array(z.enum(SCHOOLS)).min(1), text})).min(2), sources})
+  .refine(v => v.says[0]!.schools.includes('hanafi'), {message: 'первым должен стоять ханафитский мазхаб', path: ['says']})
+  .refine(v => { const all = v.says.flatMap(s => s.schools); return new Set(all).size === all.length }, {message: 'мазхаб назван дважды', path: ['says']})
+/** id: адрес страницы. also: слова, по которым статью ищут. lead: короткий ответ, его же покажет поисковик. */
+export const Article = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(GROUPS), order: z.number().int().positive(), title: text, also: z.array(text), lead: text.max(260),
+  what: Part, how: Part, why: Part, proof: Proof, others: z.array(View).min(1).optional(),
+  lessons: z.array(id).min(1), see: z.array(id), madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+})
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
 export const Book = z.strictObject({id, title: text, status: z.enum(['approved', 'awaiting']), url: z.url().optional()})
@@ -55,4 +77,15 @@ export type StageTest = z.infer<typeof StageTest>
 export type PrayerStep = z.infer<typeof PrayerStep>
 export type PrayerGuide = z.infer<typeof PrayerGuide>
 export type Asset = z.infer<typeof Asset>
+export type Article = z.infer<typeof Article>
+export type ArticlePart = z.infer<typeof Part>
+export type ArticleView = z.infer<typeof View>
+export type Group = (typeof GROUPS)[number]
+export type School = (typeof SCHOOLS)[number]
+/** Все источники статьи: сначала доказательство, потом остальные по порядку частей. */
+export const articleSources = (a: Pick<Article, 'proof' | 'what' | 'how' | 'why' | 'others'>): Source[] => [
+  ...(a.proof.ayah ? [{kind: 'quran' as const, sura: a.proof.ayah.sura, aya: a.proof.ayah.aya}] : []),
+  ...(a.proof.hadith ? [{kind: 'hadith' as const, collection: a.proof.hadith.collection, number: a.proof.hadith.number, quote: a.proof.hadith.quote}] : []),
+  ...[a.what, a.how, a.why, ...(a.others ?? [])].flatMap(p => p.sources),
+]
 export type Book = z.infer<typeof Book>

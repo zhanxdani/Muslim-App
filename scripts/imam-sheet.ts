@@ -1,12 +1,15 @@
 /** Собирает лист проверки для имама из папки content/: docs/imam-sheet/index.html. Запуск: npm run imam-sheet */
 import {readFileSync, writeFileSync} from 'node:fs'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
 import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
 import {mushaf} from '../src/quran/mushaf'
-import type {Card, PrayerStep, Question, Source} from '../src/content/schema'
+import {articleSources, GROUPS, type Article, type Card, type PrayerStep, type Question, type Source} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
 import {t} from '../src/i18n/ru'
+import {Still} from '../src/ui/scene/Shelves'
 import {sourceText} from '../src/ui/Sources'
 
 const ASK: [string, string][] = [
@@ -29,9 +32,9 @@ const ASK: [string, string][] = [
   ['Садака аль-фитр', 'Написано: она обязательна для того, у кого в день праздника есть нисаб. Или сказать, как принято, что платят за каждого в семье?'],
   ['Женщина в хадже', 'Написано, что в книгах есть условие: муж или махрам, а если ехать не с кем, спросить имама. Что говорит ДУМК о поездке с группой?'],
   ['Курбан айт', 'Написано «должен», по Абу Ханифе. Причиной названа история Ибрахима и его сына (мир им), имя сына не названо. Подходит ли это?'],
-  ['Еда', 'Написано: из морских животных едят рыбу; конину можно, рядом совет Абу Ханифы воздерживаться; мясо дозволено, если зарезал мусульманин, христианин или иудей с именем Аллаха. Что сказать о креветках, о мясе и курице из обычного магазина?'],
+  ['Еда', 'Написано: из морских животных едят рыбу; конину можно, рядом мнение Абу Ханифы, что она нежелательна; мясо дозволено, если зарезал мусульманин, христианин или иудей с именем Аллаха. О креветках в статье «Еда» сказано: у ханафитов нельзя. Верно ли это? Что сказать о мясе и курице из обычного магазина?'],
   ['Опьяняющее', 'Взято мнение Мухаммада: запретно всё, что опьяняет, даже немного. У аль-Кудури о напитках из мёда и зерна сказано мягче. Верно ли выбрано? Как быть с лекарством, в котором есть спирт? О наркотиках и ставках на спорт отдельной цитаты нет: какую вы посоветуете?'],
-  ['Деньги', 'О рибе сказано: нельзя ни давать, ни брать. Тому, у кого кредит уже есть: платить по договору и спросить имама. Что сказать о рассрочке, ипотеке и процентах по вкладу?'],
+  ['Деньги', 'О рибе сказано: нельзя ни давать, ни брать. Тому, у кого кредит уже есть, сказано: спросите имама, как быть дальше. Что сказать о рассрочке, ипотеке и процентах по вкладу?'],
   ['Одежда', 'Написано: взрослая женщина при посторонних мужчинах закрывает всё, кроме лица и кистей рук. А в уроке о намазе открыты ещё и стопы. Так ли это вне намаза? Подходят ли слова для девочки-подростка?'],
   ['Сплетня и просьба о помощи', 'Написано: рассказать взрослому о том, что тебя обижают, не сплетня. Источники: Коран 4:148 и Бухари 2444. Достаточно ли этого?'],
   ['Родители другой веры', 'Написано: заботиться о них и помогать, не уговаривать каждый день; если просят оставить веру, не соглашаться, но обращаться по-доброму. Верен ли тон?'],
@@ -58,16 +61,29 @@ const ASK: [string, string][] = [
   ['Конец магриба', 'Написано по Абу Юсуфу и Мухаммаду: пока не погаснет красная заря. Мнение Абу Ханифы о белом свете указано рядом. Верно ли выбрано?'],
   ['Сунна омовения', 'Намерение, порядок и протирание всей головы в «Нур аль-идах» названы сунной, у аль-Кудури желательным. В уроке: «сунна», а про порядок названы оба мнения. Подходит?'],
   ['Сон сидя с опорой', '«Нур аль-идах» пишет, что такой сон омовения не нарушает, аль-Кудури пишет, что нарушает. В уроке названы оба мнения и совет сделать омовение заново.'],
-  ['Другие мазхабы', 'В трёх местах сказано, что в других мазхабах иначе: кровь из ранки, чтение за имамом, витр. Оставить эти пояснения или убрать, чтобы не путать новичка?'],
+  ['Другие мазхабы в уроках', 'В трёх местах сказано, что в других мазхабах иначе: кровь из ранки, чтение за имамом, витр. Оставить эти пояснения или убрать, чтобы не путать новичка?'],
   ['Купание в пятницу', 'Хадис говорит о нём строго, учёные мазхаба считают его сунной. Так и написано. Верно?'],
   ['Рисунки людей', 'Лица нарисованы без черт. Подходят ли такие рисунки? Все они ниже на этой странице.'],
   ['Помощник приложения', 'Можно ли показывать детёныша снежного барса? Он не совершает намаз и не говорит о религии. На открытом сайте его пока нет.'],
   ['Пейзаж и дорожка уроков', 'Сайт украшен горами, мечетью и небом, которое меняется к каждому намазу. Уроки стоят вдоль пяти дорог: степной, горной, речной, ковровой с узором и городской улицы. Внизу экрана есть полоса с узором молитвенных арок. Уместно ли это? Снимок ниже, в разделе «Рисунки».'],
   ['Названия уровней', '«Интересующийся», «Ученик», «Знающий основы». Подходят?'],
+  ['Энциклопедия', 'К урокам добавлены 40 коротких статей: что это, как это делают, почему и откуда это известно. Они ниже, после намазов. Их может прочитать и немусульманин. Всё ли сказано верно, хватает ли сказанного?'],
+  ['Книги других мазхабов', 'В статьях есть раздел «В чём мазхабы расходятся». Мнения взяты из «Бидаят аль-муджтахид», «ар-Рисаля», «Минхадж ат-талибин», «Умдат аль-фикх» и «аль-Мугни». О хадисах сказано по «Мукаддиме» Ибн ас-Салаха, годы жизни имамов по «Сияр алям ан-нубаля». Подходят ли эти книги? Полезно ли такое сравнение новичку?'],
+  ['Аср в расписании', 'В статье «Время пяти намазов» аср начинается по Абу Ханифе, когда тень вдвое длиннее предмета. По какому мнению считает аср расписание muftyat.kz, и что сказать человеку, если они разойдутся?'],
+  ['Аль-Фатиха', 'Написано: читать её в первых двух ракаатах обязательного намаза, в витре и сунне — ваджиб, а хадис «Нет намаза у того, кто не читал аль-Фатиху» ханафиты понимают как «намаз неполный» («Мараки», с. 94). Верно ли это сказано? И как молиться новичку, пока он её не выучил?'],
+  ['Просьба в конце намаза', 'Написано: в конце намаза просят словами из Корана или хадисов. Что сказать новичку, который хочет попросить по-русски?'],
+  ['Забыл часть намаза', 'Написано: если пропущенный фард до конца намаза так и не сделан, намаз читают заново. Кто редко сомневается в числе ракаатов, начинает заново, а кто часто, решает, сколько вероятнее. Верно ли это?'],
+  ['Джума в селе', 'Написано: в маленьком селе джуму читают не всегда, спросите в ближайшей мечети. Оставить так?'],
+  ['Намаз в пути', 'Расстояние в километрах не названо, сказано спросить в мечети. Какое число принято в Казахстане?'],
+  ['Пост: паста, укол, капли', 'Про зубную пасту, уколы и капли сказано: спросите у имама. Какой ответ написать?'],
+  ['Лицо и кисти рук', 'В статье «Одежда и скромность» сказано, что у ханбалитов есть мнение, по которому женщина закрывает и лицо, и кисти рук. Оставить эту строку?'],
+  ['Кто останется в Аду', 'В статье «Судный день, Рай и Ад» написано: мусульмане верят, что в Аду навсегда останется тот, кто отверг веру. Не слишком ли это прямо для читателя другой веры?'],
+  ['Жертва без праздничного намаза', 'Написано: где праздничный намаз не читают, жертву можно приносить с рассвета. Источник: «Бидаят аль-муджтахид», 2/199. Верно ли это?'],
+  ['Рисунки энциклопедии', 'На полках нарисованы вещи: Коран на подставке, светильники, кувшин, коврики, чётки, финики, чайник. Ещё есть дерево четырёх мазхабов и цепочка рассказчиков хадиса без черт лица. Всё это ниже. Уместны ли они?'],
   ['Очки за намаз', 'За уроки человек получает очки. За отметку «я прочитал намаз» очков сейчас нет. Можно ли их давать, или это вредит искренности?'],
 ]
 
-const {lessons, guides: prayers, tests: stageTests, books, assets, art} = loadContent('preview')
+const {lessons, articles, guides: prayers, tests: stageTests, books, assets, art} = loadContent('preview')
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const ar = (s: string) => `<p class="ar" lang="ar" dir="rtl">${esc(s)}</p>`
 const p = (label: string, s?: string) => (s ? `<p>${label && `<b>${label}</b> `}${esc(s)}</p>` : '')
@@ -76,6 +92,12 @@ const proof = (list: Source[]) => `<ul>${list.map(s => `<li>${esc(sourceText(s, 
 const row = (n: string, title: string, body: string, sources: Source[]) => `<article><div><h3>${n}. ${esc(title)}</h3>${body}</div>${proof(sources)}</article>`
 const card = (c: Card, i: number) => row(`Карточка ${i + 1}`, c.title, p('', c.body) + (c.ayah ? ar(mushaf(c.ayah.arabic)) + p('', c.ayah.translation) : '') + sex(c.bySex) + p('Почему так?', c.why), c.sources)
 const question = (q: Question, i: number) => row(`Вопрос ${i + 1}`, q.prompt, `<ol>${q.options.map((o, k) => `<li${k === q.answer ? ' class="ok"' : ''}>${esc(o)}${k === q.answer ? ' (верный ответ)' : ''}</li>`).join('')}</ol>${p('Пояснение:', q.explain)}`, q.sources)
+
+const list = (tag: 'ol' | 'ul', items?: string[]) => (items ? `<${tag} class="in">${items.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '')
+const article = (a: Article) => p('Коротко:', a.lead)
+  + [a.what, a.how, a.why].map((x, i) => row(`Часть ${i + 1}`, x.title, p('', x.body) + list('ol', x.steps) + list('ul', x.points) + p('', x.after), x.sources)).join('')
+  + row('Часть 4', t.wiki.proof, (a.proof.ayah ? ar(mushaf(a.proof.ayah.arabic)) + p('', a.proof.ayah.translation) : '') + p('Хадис:', a.proof.hadith?.text) + p('Пояснение:', a.proof.note), articleSources(a).slice(0, Number(!!a.proof.ayah) + Number(!!a.proof.hadith)))
+  + (a.others ?? []).map((o, i) => row(`Мазхабы ${i + 1}`, o.topic, o.says.map(s => p(`${s.schools.map(k => t.wiki.schools[k]).join(', ')}:`, s.text)).join(''), o.sources)).join('')
 
 // одинаковые шаги разных намазов показаны полностью один раз
 const shown = new Map<string, string>()
@@ -91,20 +113,22 @@ const parts: {id: string; title: string; html: string}[] = [
     ...stageTests.filter(x => x.stage === stage).map(x => ({id: x.id, title: `Проверка ступени «${t.stages[stage]}»`, html: x.questions.map(question).join('')})),
   ]),
   ...prayers.map(g => ({id: `namaz-${g.id}`, title: `${g.title} по шагам`, html: g.steps.map(step(g.title)).join('')})),
+  ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: article(a)})),
 ]
 const quran = loadQuran('preview')!
+const stills = GROUPS.map(g => `<figure>${renderToStaticMarkup(createElement(Still, {group: g}))}<figcaption>Полка «${esc(t.wiki.groups[g])}»</figcaption></figure>`).join('')
 const pictures = assets.filter(a => a.kind === 'art')
 const shows = (id: string) => {
   const pose = id.match(/^pose-(.+)-(male|female)$/)
   if (pose) return `${prayers.flatMap(g => g.steps).find(s => s.pose === pose[1])?.title ?? pose[1]}, ${pose[2] === 'male' ? 'мужчина' : 'женщина'}`
-  return lessons.flatMap(l => l.cards).find(c => c.assetId === id)?.title ?? 'Помощник приложения'
+  return lessons.flatMap(l => l.cards).find(c => c.assetId === id)?.title ?? articles.flatMap(a => [a.what, a.how, a.why]).find(x => x.assetId === id)?.title ?? 'Помощник приложения'
 }
 const row1 = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'qada'].map(x => art[`pose-${x}-male`]).filter(Boolean)
 
 writeFileSync('docs/imam-sheet/index.html', `<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лист проверки для имама</title>
-<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: уроки об исламе, вере, чистоте и намазе, шесть намазов по шагам, вопросы, рисунки, названия 114 сур и пояснения к Корану. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
+<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: 38 уроков, 40 статей энциклопедии, шесть намазов по шагам, вопросы, рисунки, названия 114 сур и пояснения к Корану. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Onest:wght@400;700&family=Scheherazade+New:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1b21);--ink:light-dark(#0d2a33,#e4f1f1);--tile:light-dark(#0b7a84,#0a4f58);--pale:light-dark(#dff3f2,#102d35);--line:light-dark(#bfdcdc,#24474f);--ok:light-dark(#0b6b3a,#7fdca6)}
@@ -129,10 +153,12 @@ article ul{margin:0;padding:0;list-style:none;font-size:14px}article ul li{margi
 .ar{font:500 24px/1.9 "Scheherazade New",serif;white-space:pre-line;margin:0 0 6px}ul .ar{font-size:20px;line-height:1.8;margin:2px 0 0}article p{white-space:pre-line}
 @media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}}
 @media print{article{break-inside:avoid}header{color:#000}}
+article ul.in{padding-left:22px;list-style:disc;font-size:inherit;margin:0 0 8px}article ul.in li{margin:0}.niche{fill:#d5efe9}.niche-in{fill:#e3f6f1}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="p-round"><stop offset="0" stop-color="#fff" stop-opacity=".06" /><stop offset=".3" stop-color="#fff" stop-opacity=".34" /><stop offset=".56" stop-color="#fff" stop-opacity="0" /><stop offset=".6" stop-color="#0b2340" stop-opacity="0" /><stop offset="1" stop-color="#0b2340" stop-opacity=".26" /></linearGradient><radialGradient id="p-glow"><stop offset="0" stop-color="#ffd673" stop-opacity=".6" /><stop offset="1" stop-color="#ffd673" stop-opacity="0" /></radialGradient></defs></svg>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: ${lessons.length} уроков, ${stageTests.length} проверки, ${prayers.length} намазов по шагам и ${pictures.length} рисунков. Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
-<p>Просьба к имаму: ответить на ${ASK.length} вопросов и отметить ошибки. Удобно называть место, например «Намаз 5, карточка 3». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: ${lessons.length} уроков, ${stageTests.length} проверки, ${prayers.length} намазов по шагам, ${articles.length} статей энциклопедии и ${pictures.length} рисунков. Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Просьба к имаму: ответить на ${ASK.length} вопросов и отметить ошибки. Удобно называть место, например «Намаз 5, карточка 3» или «статья Закят, часть 2». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>
 <section class="pale"><h2>Откуда взяты тексты</h2>
@@ -145,7 +171,7 @@ ${parts.map((x, i) => `<section id="${x.id}"${i % 2 ? '' : ' class="pale"'}><h2>
 <p>Сами аяты и перевод здесь не напечатаны, их ${quran.suras.reduce((n, s) => n + s.ayahs, 0)}. Они открываются в приложении, в разделе «Коран», и на <a href="${config.quran.url}">сайте QuranEnc</a>. Программа сверила их с этим сайтом буква в букву.</p>
 ${quran.about.map(a => p(`${a.title}.`, a.text)).join('')}
 <div class="wide"><table><thead><tr><th>№</th><th>Название</th><th>Смысл</th><th>По-арабски</th><th>Аятов</th><th>Где ниспослана</th></tr></thead><tbody>${quran.suras.map(s => `<tr><td>${s.n}</td><td>${esc(s.name)}</td><td>${esc(s.means ?? '')}</td><td class="ar" lang="ar" dir="rtl">${esc(s.arabic)}</td><td>${s.ayahs}</td><td>${s.place === 'mecca' ? 'Мекканская' : 'Мединская'}</td></tr>`).join('')}</tbody></table></div></section>
-<section id="pictures"><h2>Рисунки</h2><img class="vid" alt="Главная страница: горы, мечеть и пять дорог с уроками: степная, горная, речная, ковровая и городская улица" src="data:image/jpeg;base64,${readFileSync('docs/imam-sheet/glavnaya.jpg', 'base64')}"><div class="pics">${pictures.map(a => `<figure>${art[a.id]}<figcaption>${esc(shows(a.id))}</figcaption></figure>`).join('')}</div></section>
+<section id="pictures"><h2>Рисунки</h2><h3>Полки энциклопедии</h3><div class="pics" style="margin-bottom:24px">${stills}</div><h3>Главная страница и рисунки к текстам</h3><img class="vid" alt="Главная страница: горы, мечеть и пять дорог с уроками: степная, горная, речная, ковровая и городская улица" src="data:image/jpeg;base64,${readFileSync('docs/imam-sheet/glavnaya.jpg', 'base64')}"><div class="pics">${pictures.map(a => `<figure>${art[a.id]}<figcaption>${esc(shows(a.id))}</figcaption></figure>`).join('')}</div></section>
 </body></html>
 `)
 console.log(`Лист собран: ${parts.length} разделов, вопросов ${ASK.length}, рисунков ${pictures.length}`)

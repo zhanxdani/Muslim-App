@@ -4,11 +4,11 @@ import {join} from 'node:path'
 import {loadContent, type Marked} from './load'
 import {loadQuran} from './quran'
 import {contentHash} from './review'
-import {Review, type Lesson, type PrayerGuide, type Source, type StageTest} from './schema'
+import {articleSources, Review, type Article, type Lesson, type PrayerGuide, type Source, type StageTest} from './schema'
 
 /** Ставит отметку имама. Запускает только человек, после ответа имама. Возвращает изменённый файл. */
 export function approve(root: string, id: string, by: string, date: string): string {
-  const {entries, assets, lessons, tests, guides, books} = loadContent('preview', root)
+  const {entries, assets, lessons, tests, guides, articles, hashes, books} = loadContent('preview', root)
   const save = (file: string, data: unknown) => writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
   const mark = (hash: string) => Review.parse({by, date, hash})
 
@@ -28,13 +28,13 @@ export function approve(root: string, id: string, by: string, date: string): str
   const entry = entries.find(e => e.id === id)
   if (!entry) throw new Error(`Нет текста или рисунка с номером «${id}»`)
   const waiting = new Set(books.filter(b => b.status === 'awaiting').map(b => b.id))
-  const items: Marked<Lesson | StageTest | PrayerGuide>[] = [...lessons, ...tests, ...guides]
+  const items: Marked<Lesson | StageTest | PrayerGuide | Article>[] = [...lessons, ...tests, ...guides, ...articles]
   const item = items.find(x => x.id === id)!
-  const parts: {sources: Source[]}[] = 'steps' in item ? item.steps : 'cards' in item ? [...item.cards, ...item.questions] : item.questions
+  const parts: {sources: Source[]}[] = 'proof' in item ? [{sources: articleSources(item)}] : 'steps' in item ? item.steps : 'cards' in item ? [...item.cards, ...item.questions] : item.questions
   if (parts.some(p => p.sources.some(s => s.kind === 'book' && waiting.has(s.bookId)))) throw new Error(`«${id}»: сначала укажите книгу, которую назвал имам`)
   const data = JSON.parse(readFileSync(join(root, entry.file), 'utf8')) as object
   // отпечаток берём с того, что прочитала программа: в файле могут быть лишние пробелы
   const {approved: _, ...read} = item
-  save(entry.file, {...data, review: mark(contentHash(read, books))})
+  save(entry.file, {...data, review: mark(contentHash(read, books, 'proof' in item ? item.lessons.map(l => hashes.get(l)!) : []))})
   return entry.file
 }

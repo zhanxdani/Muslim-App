@@ -3,25 +3,31 @@ import {expect, test} from '@playwright/test'
 import {config} from '../../src/config'
 import {loadQuran} from '../../src/content/quran'
 import {isApproved} from '../../src/content/review'
+import {t} from '../../src/i18n/ru'
+import {mushaf} from '../../src/quran/mushaf'
 import {seed} from './helpers'
 
 const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).map(f => [f, readFileSync(f, 'utf8')] as const)
 /** Куски текста без кавычек и переносов: в разных файлах сборки они записаны по-разному. */
-const pieces = (x: unknown): string[] =>
+const pieces = (x: unknown, skip = ['review']): string[] =>
   typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
-  : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (k === 'review' ? [] : pieces(v))) : []
-const secret = globSync('content/{lessons,tests,prayers}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
+  : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
+/** Статья уходит на сайт готовой страницей: арабских цитат из книг в ней нет, а знаки аята уже заменены нынешними. */
+const shown = (name: string, item: unknown) => (name.startsWith('content/articles') ? pieces(JSON.parse(mushaf(JSON.stringify(item))), ['review', 'quote']) : pieces(item))
+const secret = globSync('content/{lessons,tests,prayers,articles}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')
   const open = files('out-public'), closed = files('out')
   expect(open.length).toBeGreaterThan(20)
+  // названия мазхабов и другие слова самого сайта есть и в текстах, и в открытой сборке
+  const own = pieces(t)
   for (const [name, item] of secret) {
-    const all = [...new Set(pieces(item))]
-    expect(all.length, name).toBeGreaterThan(5)
+    const seen = [...new Set(shown(name, item))], all = [...new Set([...pieces(item), ...seen])]
+    expect(seen.length, name).toBeGreaterThan(5)
     // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает
-    expect(all.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
-    expect(all.filter(p => open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
+    expect(seen.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
+    expect(all.filter(p => !own.includes(p) && open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
   }
   const art = (JSON.parse(readFileSync('content/assets.json', 'utf8')) as {file: string; kind: string; review: unknown}[]).filter(a => a.kind === 'art' && !a.review)
   // в сборке рисунок записан то как есть, то внутри строки с косыми чертами: сравниваем без кавычек, черт и пробелов
@@ -37,7 +43,7 @@ test('в открытой сборке нет ни строки без отме�
 test('в открытой сборке нет Корана, пока перевод не проверен', async ({page}) => {
   test.skip(!!loadQuran('public'), 'перевод проверен')
   const [open, closed] = ['out-public', 'out'].map(dir => files(dir).map(([, text]) => text).join('\n'))
-  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [arabic, sense].flatMap(pieces))) {
+  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [arabic, sense].flatMap(x => pieces(x)))) {
     expect(closed!.includes(line), line).toBe(true)
     // бисмилля и отдельные слова есть и в других местах сайта, поэтому ищем только длинное
     if (line.length > 40) expect(open!.includes(line), line).toBe(false)
@@ -62,6 +68,10 @@ test('открытый сайт без проверенных текстов ч�
   await expect(page.getByRole('img', {name: /барса/})).toHaveCount(0)
   await page.goto(`${base}/namaz/`)
   await expect(page.getByText('Скоро')).toHaveCount(6)
+  await page.goto(`${base}/enciklopediya/`)
+  await expect(page.getByText('Статьи появятся здесь, когда их проверит имам.')).toBeVisible()
+  await page.goto(`${base}/enciklopediya/omovenie/`)
+  await expect(page.getByRole('heading', {name: 'Такой страницы нет'})).toBeVisible()
   await page.goto(`${base}/urok/purity-02/`)
   await expect(page.getByRole('heading', {name: 'Такой страницы нет'})).toBeVisible()
   await page.getByRole('link', {name: 'На главную'}).click()

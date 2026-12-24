@@ -3,7 +3,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join, relative} from 'node:path'
 import {z} from 'zod'
 import {contentHash, isApproved} from './review'
-import {Asset, Book, cardArt, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
+import {Article, articleSources, Asset, Book, cardArt, GROUPS, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
 
 export type Mode = 'preview' | 'public'
 export type Marked<T> = T & {approved: boolean}
@@ -36,19 +36,24 @@ export function loadContent(mode: Mode, root = ROOT) {
     return {...a, approved: a.review?.hash === createHash('sha256').update(data).digest('hex')}
   })
   const assetById = new Map(assets.map(a => [a.id, a]))
+  /** Имам ставит отметку по номеру, поэтому номера не повторяются нигде. «koran»: весь раздел «Коран». */
+  const taken = new Set(['koran', ...assetById.keys()])
+  /** Отпечатки текстов, и непроверенных тоже: по урокам считается отметка статьи. */
+  const hashes = new Map<string, string>()
 
   /** Текст годен для открытого сайта, когда проверены он сам, его рисунки и звук, а книги названы имамом. */
-  function take<T extends {id: string; review: unknown}>(schema: z.ZodType<T>, folder: string, parts: (x: T) => {sources: Source[]}[], assetIds: (x: T) => string[]) {
-    const seen = new Set<string>()
+  function take<T extends {id: string; review: unknown}>(schema: z.ZodType<T>, folder: string, parts: (x: T) => {sources: Source[]}[], assetIds: (x: T) => string[], basis: (x: T) => string[] = () => []) {
     return jsonFiles(join(root, folder)).flatMap(file => {
       const x = read(schema, root, file), where = relative(root, file)
-      if (seen.has(x.id)) throw new Error(`${where}: номер ${x.id} уже занят`)
-      seen.add(x.id)
+      if (taken.has(x.id)) throw new Error(`${where}: номер ${x.id} уже занят`)
+      taken.add(x.id)
       const usedBooks = parts(x).flatMap(p => p.sources).flatMap(s => (s.kind === 'book' ? [s.bookId] : []))
       for (const b of usedBooks) if (!books.has(b)) throw new Error(`${where}: нет книги «${b}» в books.json`)
       const used = assetIds(x)
       for (const a of used) if (!assetById.has(a)) throw new Error(`${where}: нет рисунка или звука «${a}» в assets.json`)
-      const text = isApproved(x, [...books.values()]) && usedBooks.every(b => books.get(b)!.status === 'approved')
+      for (const l of basis(x)) if (!hashes.has(l)) throw new Error(`${where}: нет урока «${l}»`)
+      hashes.set(x.id, contentHash(x, [...books.values()]))
+      const text = isApproved(x, [...books.values()], basis(x).map(l => hashes.get(l)!)) && usedBooks.every(b => books.get(b)!.status === 'approved')
       // отметка на экране относится и к рисункам: имя имама стоит только над тем, что он видел целиком
       const approved = text && used.every(a => assetById.get(a)!.approved)
       entries.push({id: x.id, file: where, approved: text})
@@ -62,8 +67,12 @@ export function loadContent(mode: Mode, root = ROOT) {
   const tests = take(StageTest, 'tests', t => t.questions, () => []).sort(byStage)
   const guides = take(PrayerGuide, 'prayers', g => g.steps, g => [...new Set(g.steps.flatMap(s => [...poseArt(s.pose), ...(s.audioId ? [s.audioId] : [])]))])
     .sort((a, b) => PRAYERS.indexOf(a.id) - PRAYERS.indexOf(b.id))
+  const articles = take(Article, 'articles', a => [{sources: articleSources(a)}], a => [a.what, a.how, a.why].flatMap(cardArt), a => a.lessons)
+    .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order)
+  const known = new Set(entries.filter(e => e.file.startsWith('articles')).map(e => e.id))
+  for (const a of articles) for (const s of a.see) if (s === a.id || !known.has(s)) throw new Error(`${a.id}: нет другой статьи «${s}»`)
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
-  return {lessons, tests, guides, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
+  return {lessons, tests, guides, articles, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}

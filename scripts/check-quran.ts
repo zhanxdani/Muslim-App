@@ -1,4 +1,4 @@
-// Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках и шагах намаза. Нужен интернет.
+// Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках, статьях и шагах намаза. Нужен интернет.
 import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
@@ -24,17 +24,17 @@ console.log(`Раздел «Коран»: совпало ${ayahs} аятов, н
 const aya = (sura: number, n: number) => real[sura]![n - 1]!
 const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i)) }
 let bad = 0, good = 0
-const {guides, lessons} = loadContent('preview')
-for (const lesson of lessons)
-  for (const {id, ayah} of lesson.cards) {
-    if (!ayah) continue
-    const own = span(ayah.sura, ayah.aya)
-    // сноски переводчика идут следом: слова перевода и его пояснения показываем без изменений
-    const notes = own.map(a => a.footnotes.trim()).filter(Boolean)
-    const text = [own.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
-    if (ayah.arabic === own.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
-    else { bad++; console.error(`НЕ СОВПАДАЕТ: ${lesson.id}, ${id}`) }
-  }
+const {articles, guides, lessons} = loadContent('preview')
+const quoted = [...lessons.flatMap(l => l.cards.map(({id, ayah}) => ({place: `${l.id}, ${id}`, ayah}))), ...articles.map(a => ({place: `статья ${a.id}`, ayah: a.proof.ayah}))]
+for (const {place, ayah} of quoted) {
+  if (!ayah) continue
+  const own = span(ayah.sura, ayah.aya)
+  // сноски переводчика идут следом: слова перевода и его пояснения показываем без изменений
+  const notes = own.map(a => a.footnotes.trim()).filter(Boolean)
+  const text = [own.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
+  if (ayah.arabic === own.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
+  else { bad++; console.error(`НЕ СОВПАДАЕТ: ${place}`) }
+}
 for (const guide of guides)
   for (const step of guide.steps) {
     const refs = step.sources.flatMap(s => (s.kind === 'quran' ? [s] : []))
@@ -48,5 +48,5 @@ for (const guide of guides)
       && ayat.every(a => step.translation.includes(a.translation) || step.translation.split('\n').some(l => l.length > 20 && a.translation.includes(l)))
     if (ok) good++; else { bad++; console.error(`НЕ СОВПАДАЕТ: ${guide.id}, ${step.id}`) }
   }
-console.log(`Аятов в уроках и шагов с аятами: совпало ${good}, не совпало ${bad}`)
+console.log(`Аятов в уроках и статьях и шагов с аятами: совпало ${good}, не совпало ${bad}`)
 process.exit(bad + wrong ? 1 : 0)

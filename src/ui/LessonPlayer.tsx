@@ -7,6 +7,7 @@ import {t} from '@/i18n/ru'
 import {completeLesson, saveSpot, useProgress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 import {mushaf} from '@/quran/mushaf'
+import {articleUrl, type Ref} from '@/wiki/links'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import {Picture, Pose, type Art} from './Pose'
@@ -22,7 +23,7 @@ import {QuranLink, Sources} from './Sources'
 /** Пока человек идёт по уроку, над пейзажем проходит день. */
 const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
 
-export function LessonPlayer({lesson, books, art, quran = false}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean}) {
+export function LessonPlayer({lesson, books, art, quran = false, articles = []}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean; articles?: Ref[]}) {
   const [p, update] = useProgress()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
@@ -64,6 +65,7 @@ export function LessonPlayer({lesson, books, art, quran = false}: {lesson: Marke
           <h2 ref={el => el?.focus()} tabIndex={-1}>{t.lesson.done}</h2>
           {end.fresh && <p className="xp playful-only">{t.lesson.xp(10)}</p>}
           <Link href="/" className="btn wide">{t.lesson.finish}</Link>
+          {articles.length > 0 && <section><h3>{t.wiki.more}</h3><ul className="often">{articles.map(a => <li key={a.id}><Link href={articleUrl(a.id)}>{a.title}</Link></li>)}</ul></section>}
           <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} from={from} />
           <Report place={lesson.id} />
         </section>

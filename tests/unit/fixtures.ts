@@ -23,3 +23,9 @@ export function contentDir(files: Record<string, unknown>) {
   }
   return root
 }
+const part = (title: string) => ({title, body: 'Текст', sources: src})
+export const article = () => ({
+  id: 'omovenie', group: 'purity', order: 1, title: 'Омовение', also: ['дәрет', 'тахарат'], lead: 'Короткий ответ', madhhab: 'hanafi', lang: 'ru',
+  what: part('Что это'), how: part('Как'), why: part('Почему'), proof: {ayah: {sura: 5, aya: '6', arabic: 'يَا أَيُّهَا', translation: 'О вы, которые уверовали!'}},
+  others: undefined as unknown, lessons: ['purity-02'], see: [] as string[], review: null as unknown,
+})

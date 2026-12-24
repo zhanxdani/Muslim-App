@@ -292,5 +292,17 @@
     "kind": "art",
     "file": "art/life-road.svg",
     "review": null
+  },
+  {
+    "id": "sunna-chain",
+    "kind": "art",
+    "file": "art/sunna-chain.svg",
+    "review": null
+  },
+  {
+    "id": "mazhab-tree",
+    "kind": "art",
+    "file": "art/mazhab-tree.svg",
+    "review": null
   }
 ]

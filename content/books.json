@@ -28,5 +28,47 @@
     "title": "«Аль-Акида ат-Тахавия», ат-Тахави (Дар Ибн Хазм, 1995)",
     "status": "awaiting",
     "url": "https://thahabi.org/book/24551"
+  },
+  {
+    "id": "risala",
+    "title": "«ар-Рисаля», Ибн Аби Зайд аль-Кайравани (Дар аль-Фикр)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/11373"
+  },
+  {
+    "id": "minhaj",
+    "title": "«Минхадж ат-талибин», ан-Навави (Дар аль-Фикр, 2005)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/12096"
+  },
+  {
+    "id": "umda",
+    "title": "«Умдат аль-фикх», Ибн Кудама (аль-Мактаба аль-асрия, 2004)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/11315"
+  },
+  {
+    "id": "bidaya",
+    "title": "«Бидаят аль-муджтахид», Ибн Рушд (Дар аль-Хадис, 2004)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/21739"
+  },
+  {
+    "id": "mughni",
+    "title": "«аль-Мугни», Ибн Кудама (Мактабат аль-Кахира, 1968)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/8463"
+  },
+  {
+    "id": "siyar",
+    "title": "«Сияр алям ан-нубаля», аз-Захаби (Муассасат ар-Рисаля, 1985)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/10906"
+  },
+  {
+    "id": "salah",
+    "title": "«Мукаддима», Ибн ас-Салах (Дар аль-Маариф)",
+    "status": "awaiting",
+    "url": "https://shamela.ws/book/29878"
   }
 ]

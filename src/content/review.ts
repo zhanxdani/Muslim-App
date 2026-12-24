@@ -15,13 +15,14 @@ const cited = (x: unknown): string[] => {
 /**
  * Отпечаток содержания вместе с названиями книг, на которые оно ссылается: читатель видит их под текстом.
  * Поле review не входит: отметка не должна менять то, что она подтверждает.
+ * basis: отпечатки уроков, на основе которых написана статья. Правка урока отправляет статью на перепроверку.
  */
-export function contentHash(item: object, books: Pick<Book, 'id' | 'title'>[] = []): string {
+export function contentHash(item: object, books: Pick<Book, 'id' | 'title'>[] = [], basis: string[] = []): string {
   const {review: _, ...rest} = item as {review?: unknown}
   const used = new Set(cited(rest)), titles = books.filter(b => used.has(b.id)).map(({id, title}) => ({id, title})).sort((a, b) => (a.id < b.id ? -1 : 1))
-  return createHash('sha256').update(JSON.stringify(sorted(titles.length ? {rest, titles} : rest))).digest('hex')
+  return createHash('sha256').update(JSON.stringify(sorted(basis.length ? {rest, titles, basis} : titles.length ? {rest, titles} : rest))).digest('hex')
 }
 
 /** Отметка действует, пока содержание то же самое. */
-export const isApproved = (item: object, books?: Pick<Book, 'id' | 'title'>[]) =>
-  (item as {review?: Review}).review?.hash === contentHash(item, books)
+export const isApproved = (item: object, books?: Pick<Book, 'id' | 'title'>[], basis?: string[]) =>
+  (item as {review?: Review}).review?.hash === contentHash(item, books, basis)

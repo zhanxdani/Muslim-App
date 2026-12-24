@@ -5,6 +5,7 @@ import {loadContent} from '@/content/load'
 import {loadQuran} from '@/content/quran'
 import {cardArt} from '@/content/schema'
 import {LessonPlayer} from '@/ui/LessonPlayer'
+import {articlesOf} from '@/wiki/links'
 
 type Props = {params: Promise<{id: string}>}
 export const dynamicParams = false
@@ -16,6 +17,6 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({tit
 export default async function LessonPage(props: Props) {
   const lesson = await find(props)
   if (!lesson) notFound()
-  const {art, books} = loadContent(config.mode), used = [...lesson.cards.flatMap(cardArt), 'hero-cub']
-  return <LessonPlayer quran={!!loadQuran(config.mode)} lesson={lesson} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
+  const {art, books, articles} = loadContent(config.mode), used = [...lesson.cards.flatMap(cardArt), 'hero-cub']
+  return <LessonPlayer quran={!!loadQuran(config.mode)} lesson={lesson} articles={articlesOf(lesson.id, articles)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
 }
