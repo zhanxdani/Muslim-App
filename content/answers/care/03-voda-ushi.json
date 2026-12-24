@@ -1,0 +1,32 @@
+{
+  "id": "post-voda-ushi",
+  "group": "care",
+  "order": 3,
+  "q": "Вода попала в уши",
+  "verdict": "ok",
+  "short": "При купании или омовении это не страшно.",
+  "body": "В старой книге нашего мазхаба, «Нур аль-идах», так сказано о человеке, который переходил реку. О лекарстве для ушей есть отдельный ответ: «Капли в уши».",
+  "also": [
+    "ухо",
+    "купание",
+    "умывание",
+    "құлақ"
+  ],
+  "sources": [
+    {
+      "kind": "book",
+      "bookId": "nur",
+      "page": "131",
+      "quote": "أو خاض نهرا فدخل الماء أذنه"
+    },
+    {
+      "kind": "fatwa",
+      "title": "Случаи, не нарушающие пост",
+      "url": "https://ramazan.muftyat.kz/ru/sauapty-hm-zhauapty-ramazan/sluchai-ne-narushaiushchie-post/",
+      "quote": "Попадание воды в уши"
+    }
+  ],
+  "madhhab": "hanafi",
+  "lang": "ru",
+  "review": null
+}

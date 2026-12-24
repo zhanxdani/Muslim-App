@@ -1,0 +1,53 @@
+{
+  "id": "post-duhi",
+  "group": "care",
+  "order": 5,
+  "q": "Духи, крем, масло",
+  "verdict": "ok",
+  "short": "Запах и крем на коже пост не нарушают.",
+  "body": "Нюхать цветы, духи и ароматное масло можно. А дым благовоний, если вдохнуть его нарочно, пост нарушает: это уже не запах, а дым.",
+  "also": [
+    "парфюм",
+    "косметика",
+    "мазь",
+    "дезодорант",
+    "крем жағу",
+    "иіссу",
+    "благовония"
+  ],
+  "sources": [
+    {
+      "kind": "book",
+      "bookId": "quduri",
+      "page": "62",
+      "quote": "أو ادهن"
+    },
+    {
+      "kind": "fatwa",
+      "title": "Крем жағу оразаны бұза ма?",
+      "url": "https://www.muftyat.kz/kk/articles/ramazan-dristeri/2020-05-01/31186-krem-zhagu-orazany-buza-ma/",
+      "quote": "Терідегі ұсақ тесіктер арқылы ет пен терінің арасына сіңетін заттар оразаны бұзбайды."
+    },
+    {
+      "kind": "fatwa",
+      "title": "10 распространенных вопросов о посте в месяц Рамадан",
+      "url": "https://www.muftyat.kz/ru/articles/ramazan-dristeri/2022-04-04/39141-10-rasprostranennykh-voprosov-o-poste-v-mesiats-ramadan/",
+      "quote": "использование благовоний не нарушает пост"
+    },
+    {
+      "kind": "fatwa",
+      "title": "Оразада темекі тарту",
+      "url": "https://www.fatua.kz/kk/qa/read/2024-05-19/152-%D0%BE%D1%80%D0%B0%D0%B7%D0%B0%D0%B4%D0%B0-%D1%82%D0%B5%D0%BC%D0%B5%D0%BA%D1%96-%D1%82%D0%B0%D1%80%D1%82%D1%83/",
+      "quote": "хош иіс түтінін жұтатын болса оразасы бұзылады"
+    },
+    {
+      "kind": "book",
+      "bookId": "maraqi",
+      "page": "245",
+      "quote": "حتى من تبخر ببخور فآواه إلى نفسه واشتم دخانه ذاكرا لصومه أفطر"
+    }
+  ],
+  "madhhab": "hanafi",
+  "lang": "ru",
+  "review": null
+}

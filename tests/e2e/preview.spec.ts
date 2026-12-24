@@ -13,8 +13,8 @@ const pieces = (x: unknown, skip = ['review']): string[] =>
   typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
   : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
 /** Статья уходит на сайт готовой страницей: арабских цитат из книг в ней нет, а знаки аята уже заменены нынешними. */
-const shown = (name: string, item: unknown) => (name.startsWith('content/articles') ? pieces(JSON.parse(mushaf(JSON.stringify(item))), ['review', 'quote']) : pieces(item))
-const secret = globSync('content/{lessons,tests,prayers,articles}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
+const shown = (name: string, item: unknown) => (/^content\/(articles|answers|duas)/.test(name) ? pieces(JSON.parse(name.startsWith('content/articles') ? mushaf(JSON.stringify(item)) : JSON.stringify(item)), ['review', 'quote']) : pieces(item))
+const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')
@@ -24,7 +24,8 @@ test('в открытой сборке нет ни строки без отме�
   const own = pieces(t)
   for (const [name, item] of secret) {
     const seen = [...new Set(shown(name, item))], all = [...new Set([...pieces(item), ...seen])]
-    expect(seen.length, name).toBeGreaterThan(5)
+    // короткий ответ о посте: хотя бы итог, пояснение и название источника
+    expect(seen.length, name).toBeGreaterThan(name.startsWith('content/answers') ? 2 : 5)
     // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает
     expect(seen.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
     expect(all.filter(p => !own.includes(p) && open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])

@@ -31,6 +31,11 @@ test('инструменты указаны у существующих стат
     if (hash) expect(guide!.steps.map(s => s.id), href).toContain(hash)
   }
 })
+test('после статей о посте предложен раздел «Рамадан»', () => {
+  for (const id of ['post', 'vospolnenie-posta', 'noch-kadyr', 'taravih', 'oraza-ayt']) expect(around({...article(), id}, {lessons, articles: [], guides: []}).tools).toEqual([{href: '/ramadan/', label: 'Открыть раздел «Рамадан»'}])
+})
 test('из суры можно вернуться в статью', () => {
   expect(backTo('enciklopediya/omovenie')).toBe('/enciklopediya/omovenie/')
+  expect(backTo('ramadan')).toBe('/ramadan/')
+  expect(['ramadan/x', '/ramadan', 'ramadan//example.com', 'profil'].map(backTo)).toEqual([null, null, null, null])
 })

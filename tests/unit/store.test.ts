@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {act, renderHook} from '@testing-library/react'
 import {afterEach, beforeEach, expect, test, vi} from 'vitest'
-import {completeLesson, emptyProgress as p0, exportProgress, importProgress, level, passTest, saveSpot, toggleMark, togglePrayer} from '@/progress/store'
+import {addDebt, completeLesson, emptyProgress as p0, exportProgress, importProgress, level, markFast, owed, passTest, saveSpot, toggleMark, togglePrayer} from '@/progress/store'
 
 const d = '2026-12-22'
 test('урок даёт 10 опыта один раз', () => {
@@ -41,8 +41,27 @@ test('закладка в Коране ставится, снимается и �
   expect(toggleMark(p, '2:255').marks).toEqual(['2:3', '10:2'])
   expect(importProgress(exportProgress({...p, reading: '18:10', ayahSize: 3}))).toMatchObject({marks: p.marks, reading: '18:10', ayahSize: 3})
 })
+test('пропущенный день поста прибавляется к счёту сам, снятая отметка убирает его', () => {
+  const p = markFast(markFast(p0, '2027-02-08', 'kept'), '2027-02-09', 'missed')
+  expect([owed(p0), owed(p)]).toEqual([0, 1])
+  expect(p.xp).toBe(0)
+  expect(p.days).toEqual([])
+  expect(owed(markFast(p, '2027-02-09', 'kept'))).toBe(0)
+  expect(markFast(markFast(p, '2027-02-09', null), '2027-02-08', null)).toEqual(p0)
+})
+test('восполненный день убавляет счёт, но не ниже нуля', () => {
+  const p = markFast(addDebt(p0, 2), '2027-02-09', 'missed')
+  expect(owed(p)).toBe(3)
+  expect(owed(addDebt(p, -1))).toBe(2)
+  expect(owed(addDebt(addDebt(p, -5), 1))).toBe(1)
+  // день восполнили, а потом поняли, что он не был пропущен: счёт не уходит в минус и не съедает следующий пропуск
+  const back = markFast(addDebt(markFast(p0, '2027-02-09', 'missed'), -1), '2027-02-09', null)
+  expect(owed(back)).toBe(0)
+  expect(owed(markFast(back, '2027-02-10', 'missed'))).toBe(1)
+  expect(importProgress(exportProgress(p))).toEqual(p)
+})
 test('чужой, битый и подправленный файл не принимается', () => {
-  const bad = ['{сломано', '{"v":1}', 'null', '[]', '', JSON.stringify({...p0, v: 2}), JSON.stringify({...p0, xp: 'много'}), JSON.stringify({...p0, xp: -5}), JSON.stringify({...p0, look: 'dark'}), JSON.stringify({...p0, days: ['вчера']}), JSON.stringify({...p0, fix: {fajr: 900}}), JSON.stringify({...p0, marks: ['115:1']}), JSON.stringify({...p0, reading: 'начало'}), JSON.stringify({...p0, ayahSize: 9})]
+  const bad = ['{сломано', '{"v":1}', 'null', '[]', '', JSON.stringify({...p0, v: 2}), JSON.stringify({...p0, xp: 'много'}), JSON.stringify({...p0, xp: -5}), JSON.stringify({...p0, look: 'dark'}), JSON.stringify({...p0, days: ['вчера']}), JSON.stringify({...p0, fix: {fajr: 900}}), JSON.stringify({...p0, marks: ['115:1']}), JSON.stringify({...p0, reading: 'начало'}), JSON.stringify({...p0, ayahSize: 9}), JSON.stringify({...p0, fasts: {'2027-02-08': 'да'}}), JSON.stringify({...p0, debt: 1.5})]
   expect(bad.map(importProgress)).toEqual(bad.map(() => null))
 })
 

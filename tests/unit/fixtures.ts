@@ -29,3 +29,9 @@ export const article = () => ({
   what: part('Что это'), how: part('Как'), why: part('Почему'), proof: {ayah: {sura: 5, aya: '6', arabic: 'يَا أَيُّهَا', translation: 'О вы, которые уверовали!'}},
   others: undefined as unknown, lessons: ['purity-02'], see: [] as string[], review: null as unknown,
 })
+export const fatwa = {kind: 'fatwa', title: 'Вопросы о посте', url: 'https://www.muftyat.kz/ru/articles/1/', quote: 'не нарушает пост'}
+export const answer = () => ({
+  id: 'post-zabyl', group: 'food', order: 1, q: 'Забыл и поел', verdict: 'ok', short: 'Пост продолжается', body: 'Перестаньте есть, как только вспомнили.', also: ['по забывчивости'],
+  sources: [...src, fatwa], madhhab: 'hanafi', lang: 'ru', review: null as unknown,
+})
+export const dua = () => ({id: 'dua-iftar', order: 1, title: 'Перед ифтаром', when: 'Когда сел', arabic: 'ذَهَبَ الظَّمَأُ', translit: 'Захаба з-замау', translation: 'Прошла жажда', sources: src, lang: 'ru', review: null as unknown})

@@ -1,7 +1,8 @@
 'use client'
+import Link from 'next/link'
 import {useId} from 'react'
 import {t} from '@/i18n/ru'
-import {level, useProgress, type Progress} from '@/progress/store'
+import {level, owed, useProgress, type Progress} from '@/progress/store'
 import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {SexSwitch} from './BySexText'
@@ -51,7 +52,7 @@ export function Profile() {
   return (
     <>
       <SkyBand className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} today={today} /></div></SkyBand>
-      <div className="wrap columns"><div><PrayerMarks /><Transfer /></div><div className="card"><LookSwitch /><SizeSwitch /><SexSwitch /></div></div>
+      <div className="wrap columns"><div>{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<PrayerMarks /><Transfer /></div><div className="card"><LookSwitch /><SizeSwitch /><SexSwitch /></div></div>
     </>
   )
 }

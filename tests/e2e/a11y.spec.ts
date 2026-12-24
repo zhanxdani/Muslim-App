@@ -12,6 +12,8 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['чтение суры', '/koran/sura/?s=80&a=29', async p => { await p.getByRole('article', {name: 'Аяты 28–30'}).waitFor(); await p.getByText('Как читать перевод').click() }],
   ['энциклопедия', '/enciklopediya/'], ['поиск статьи', '/enciklopediya/', async p => { await p.getByRole('searchbox').fill('намаз'); await p.getByText(/^Нашлось/).waitFor() }],
   ['статья с мнениями', '/enciklopediya/omovenie/'], ['статья с позами', '/enciklopediya/rakaat/'],
+  ['рамадан', '/ramadan/', async p => { await p.getByText('Забыл о посте и поел').click(); await p.getByRole('button', {name: '5 марта', exact: true}).click() }],
+  ['рамадан, поиск', '/ramadan/', async p => { await p.getByRole('searchbox').fill('капли'); await p.getByText('Капли в глаза').click() }],
   ['не найдено', '/net-takoy/'],
 ]
 for (const look of LOOKS) for (const [name, url, act] of SCREENS)

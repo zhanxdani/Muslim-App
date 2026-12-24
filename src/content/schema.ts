@@ -4,6 +4,9 @@ import {STAGES} from './stages'
 export const POSES = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'jalsa', 'qada', 'salam'] as const
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as const
 export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'] as const
+/** Полки ответов о посте и их итоги: пост в силе, пост нарушен, пост прерывают, спросить имама. */
+export const ANSWER_GROUPS = ['food', 'health', 'care', 'day'] as const
+export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
 export const SCHOOLS = ['hanafi', 'maliki', 'shafii', 'hanbali'] as const
 
 const text = z.string().trim().min(1)
@@ -14,6 +17,8 @@ export const Source = z.discriminatedUnion('kind', [
   z.strictObject({kind: z.literal('quran'), sura: z.number().int().min(1).max(114), aya: z.string().regex(/^\d+(-\d+)?$/)}),
   z.strictObject({kind: z.literal('hadith'), collection: text, number: text, quote: text.optional()}),
   z.strictObject({kind: z.literal('book'), bookId: id, page: text, quote: text.optional()}),
+  /** Ответ ДУМК: только с его сайтов. */
+  z.strictObject({kind: z.literal('fatwa'), title: text, url: z.url().regex(/^https:\/\/([a-z]+\.)?(muftyat|fatua)\.kz\//), quote: text.optional()}),
 ])
 const sources = z.array(Source).min(1)
 const BySex = z.strictObject({male: text, female: text})
@@ -56,6 +61,13 @@ export const Article = z.strictObject({
   what: Part, how: Part, why: Part, proof: Proof, others: z.array(View).min(1).optional(),
   lessons: z.array(id).min(1), see: z.array(id), madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
 })
+/** «Можно ли во время поста…»: один вопрос, один итог. short: ответ одной строкой, also: слова для поиска. */
+export const Answer = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS), short: text.max(140), body: text, also: z.array(text),
+  sources, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+})
+/** Дуа: слова на арабском, как их читать, что они значат и когда их говорят. */
+export const Dua = z.strictObject({id, order: z.number().int().positive(), title: text, when: text, arabic: text, translit: text, translation: text, note: text.optional(), sources, lang: z.literal('ru'), review: Review})
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
 export const Book = z.strictObject({id, title: text, status: z.enum(['approved', 'awaiting']), url: z.url().optional()})
@@ -80,6 +92,9 @@ export type Asset = z.infer<typeof Asset>
 export type Article = z.infer<typeof Article>
 export type ArticlePart = z.infer<typeof Part>
 export type ArticleView = z.infer<typeof View>
+export type Answer = z.infer<typeof Answer>
+export type Dua = z.infer<typeof Dua>
+export type Verdict = (typeof VERDICTS)[number]
 export type Group = (typeof GROUPS)[number]
 export type School = (typeof SCHOOLS)[number]
 /** Все источники статьи: сначала доказательство, потом остальные по порядку частей. */

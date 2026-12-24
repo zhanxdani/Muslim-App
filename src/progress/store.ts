@@ -34,9 +34,13 @@ const Progress = z.object({
   reading: z.nullable(place),
   marks: z.array(place),
   ayahSize: z.int().check(z.minimum(0), z.maximum(4)),
+  /** Рамадан: каким был день поста. */
+  fasts: z.record(day, z.enum(['kept', 'missed'])),
+  /** Поправка к числу пропущенных дней: прошлые годы прибавляют, восполненные дни убавляют. */
+  debt: z.int(),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0}
 
 const studied = (p: Progress, today: string) => (p.days.includes(today) ? p.days : [...p.days, today])
 const without = <T>(r: Record<string, T>, key: string) => { const {[key]: _, ...rest} = r; return rest }
@@ -56,6 +60,16 @@ export function togglePrayer(p: Progress, date: string, id: PrayerId, prayerXp: 
   return {...p, prayers: now.length ? {...p.prayers, [date]: now} : without(p.prayers, date), xp: prayerXp ? Math.max(0, p.xp + (on ? 2 : -2)) : p.xp}
 }
 export const toggleMark = (p: Progress, at: string): Progress => ({...p, marks: p.marks.includes(at) ? p.marks.filter(x => x !== at) : sortPlaces([...p.marks, at])})
+const missed = (p: Progress) => Object.values(p.fasts).filter(x => x === 'missed').length
+/** Сколько дней поста осталось восполнить. */
+export const owed = (p: Progress) => Math.max(0, missed(p) + p.debt)
+export const setOwed = (p: Progress, n: number): Progress => ({...p, debt: Math.max(0, Math.min(9999, Math.round(n) || 0)) - missed(p)})
+export const addDebt = (p: Progress, n: number) => setOwed(p, owed(p) + n)
+/** За пост нет ни очков, ни серии дней. Повторная отметка пропуска не прибавляет день дважды. */
+export function markFast(p: Progress, date: string, was: 'kept' | 'missed' | null): Progress {
+  const next = {...p, fasts: was ? {...p.fasts, [date]: was} : without(p.fasts, date)}
+  return {...next, debt: Math.max(next.debt, -missed(next)) || 0}
+}
 export const level = (done: number) => (done >= 30 ? 'knows' : done >= 7 ? 'student' : 'curious')
 
 export const exportProgress = (p: Progress) => JSON.stringify(p)

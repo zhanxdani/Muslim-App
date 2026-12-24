@@ -9,6 +9,7 @@ import {useProgress, useReady} from '@/progress/store'
 import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {Picture} from './Pose'
+import {RamadanStrip} from './RamadanStrip'
 import {Hills, Land, SkyBand} from './scene/Land'
 import {TrailMap, type Bed} from './scene/Trail'
 import {useSky} from './scene/useSky'
@@ -52,6 +53,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
           ) : lessons.length ? <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></> : <><h2>{t.home.none}</h2><p>{t.home.noneText}</p></>}
         </section>
       </div>
+      <RamadanStrip times={times} />
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage), done = own.filter(l => p.done[l.id]).length
         return (

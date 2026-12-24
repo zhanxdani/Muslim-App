@@ -1,0 +1,40 @@
+{
+  "id": "post-slyuna",
+  "group": "food",
+  "order": 7,
+  "q": "Проглотил слюну или мокроту",
+  "verdict": "ok",
+  "short": "Сплёвывать весь день не нужно.",
+  "body": "Нежелательно только нарочно собирать слюну во рту и глотать.",
+  "also": [
+    "слюни",
+    "сопли",
+    "насморк",
+    "кашель",
+    "түкірік",
+    "қақырық"
+  ],
+  "sources": [
+    {
+      "kind": "fatwa",
+      "title": "Случаи, не нарушающие пост",
+      "url": "https://ramazan.muftyat.kz/ru/sauapty-hm-zhauapty-ramazan/sluchai-ne-narushaiushchie-post/",
+      "quote": "Глотать мокроту. … Проглатывание собственной слюны или слизистых выделений носоглотки."
+    },
+    {
+      "kind": "book",
+      "bookId": "nur",
+      "page": "132",
+      "quote": "أو دخل أنفه مخاط فاستنشقه عمدا وابتلعه"
+    },
+    {
+      "kind": "book",
+      "bookId": "nur",
+      "page": "139",
+      "quote": "وجمع الريق في الفم ثم ابتلاعه"
+    }
+  ],
+  "madhhab": "hanafi",
+  "lang": "ru",
+  "review": null
+}

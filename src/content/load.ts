@@ -3,7 +3,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join, relative} from 'node:path'
 import {z} from 'zod'
 import {contentHash, isApproved} from './review'
-import {Article, articleSources, Asset, Book, cardArt, GROUPS, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
+import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, type Source} from './schema'
 
 export type Mode = 'preview' | 'public'
 export type Marked<T> = T & {approved: boolean}
@@ -71,8 +71,10 @@ export function loadContent(mode: Mode, root = ROOT) {
     .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order)
   const known = new Set(entries.filter(e => e.file.startsWith('articles')).map(e => e.id))
   for (const a of articles) for (const s of a.see) if (s === a.id || !known.has(s)) throw new Error(`${a.id}: нет другой статьи «${s}»`)
+  const answers = take(Answer, 'answers', a => [a], () => []).sort((a, b) => ANSWER_GROUPS.indexOf(a.group) - ANSWER_GROUPS.indexOf(b.group) || a.order - b.order)
+  const duas = take(Dua, 'duas', d => [d], () => []).sort((a, b) => a.order - b.order)
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
-  return {lessons, tests, guides, articles, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
+  return {lessons, tests, guides, articles, answers, duas, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}
