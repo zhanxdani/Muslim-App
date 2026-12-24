@@ -1,11 +1,12 @@
 'use client'
 import Link from './Go'
-import {useDeferredValue, useId, useLayoutEffect, useState} from 'react'
+import {useDeferredValue, useId} from 'react'
 import type {Group} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {articleUrl} from '@/wiki/links'
 import {findArticles, type Row} from '@/wiki/search'
 import {Still} from './scene/Shelves'
+import {useAsked} from './useAsked'
 
 type Item = Row & {group: Group}
 const GROUPS = Object.keys(t.wiki.groups) as Group[]
@@ -22,15 +23,12 @@ function Shelf({group, list}: {group: Group; list: Item[]}) {
 }
 /** Полки со статьями. Пока человек ищет, вместо полок стоят ответы. */
 export function Wiki({rows}: {rows: Item[]}) {
-  const [q, setQ] = useState(''), id = useId(), asked = useDeferredValue(q).trim(), list = findArticles(asked, rows)
-  // запрос живёт в адресе: кнопка «назад» возвращает из статьи к тем же ответам
-  useLayoutEffect(() => { const was = new URLSearchParams(location.search).get('q'); if (was) setQ(was) }, [])
-  const ask = (text: string) => { setQ(text); history.replaceState(history.state, '', text.trim() ? `?q=${encodeURIComponent(text)}` : location.pathname) }
+  const {q, ask, box} = useAsked(), id = useId(), asked = useDeferredValue(q).trim(), list = findArticles(asked, rows)
   return (
     <div className="wrap wiki">
       <div className="card find">
         <label htmlFor={id}>{t.wiki.find}</label>
-        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.wiki.example} value={q} onChange={e => ask(e.target.value)} />
+        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.wiki.example} value={q} onChange={e => ask(e.target.value)} ref={box} />
         <p className="small soft" role="status">{!asked ? '' : list.length ? t.wiki.found(list.length) : t.wiki.none}</p>
       </div>
       {asked ? (

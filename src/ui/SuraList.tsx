@@ -1,5 +1,5 @@
 'use client'
-import {useDeferredValue, useId, useState} from 'react'
+import {useDeferredValue, useId} from 'react'
 import type {About, SuraInfo} from '@/content/quran'
 import type {Review} from '@/content/schema'
 import {t} from '@/i18n/ru'
@@ -9,6 +9,7 @@ import {findSura} from '@/quran/search'
 import {DraftBadge} from './DraftBadge'
 import {QuranCredit} from './QuranCredit'
 import {SuraLink} from './SuraLink'
+import {useAsked} from './useAsked'
 
 /** Место, которое есть в Коране: в сохранённом файле мог оказаться аят, которого в суре нет. */
 const known = (text: string | null, suras: SuraInfo[]) => { const p = parsePlace(text), sura = p && suras[p.s - 1]; return p && sura && p.a <= sura.ayahs ? {...p, sura} : null }
@@ -38,14 +39,14 @@ function Marks({suras}: {suras: SuraInfo[]}) {
   )
 }
 export function SuraList({suras, about, approved, review}: {suras: SuraInfo[]; about: About[]; approved: boolean; review: Review}) {
-  const [q, setQ] = useState(''), id = useId(), {list, ayah} = findSura(useDeferredValue(q), suras)
+  const {q, ask, box} = useAsked(false), id = useId(), {list, ayah} = findSura(useDeferredValue(q), suras)
   return (
     <div className="wrap quran">
       <Continue suras={suras} />
       <Marks suras={suras} />
       <div className="find">
         <label htmlFor={id}>{t.quran.find}</label>
-        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.quran.example} value={q} onChange={e => setQ(e.target.value)} />
+        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.quran.example} value={q} onChange={e => ask(e.target.value)} ref={box} />
         <p className="small soft" role="status">{!q.trim() ? '' : list.length ? t.quran.found(list.length) : t.quran.none}</p>
       </div>
       <ol className="suras" aria-label={t.quran.all}>

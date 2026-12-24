@@ -1,5 +1,5 @@
 'use client'
-import {useDeferredValue, useId, useLayoutEffect, useState, type CSSProperties} from 'react'
+import {useDeferredValue, useId, useState, type CSSProperties} from 'react'
 import type {DuaGroup} from '@/content/schema'
 import {ROUND} from '@/dua/beads'
 import {HOURS, SKY} from '@/dua/look'
@@ -9,6 +9,7 @@ import {findArticles} from '@/wiki/search'
 import {Beads, Stone} from './Beads'
 import Link from './Go'
 import {SkyBand} from './scene/Land'
+import {useAsked} from './useAsked'
 
 export type DuaRow = {id: string; title: string; also: string[]; lead: string; group: DuaGroup}
 export type DuaShelf = {group: DuaGroup; titles: string[]}
@@ -26,16 +27,14 @@ function Cord({of}: {of: number}) {
 }
 /** Полки: часы дня в окнах, случаи камнями на нитке. Пока человек ищет, вместо полок стоят ответы. */
 export function DuaShelves({shelves, rows}: {shelves: DuaShelf[]; rows: DuaRow[]}) {
-  const [q, setQ] = useState(''), id = useId(), asked = useDeferredValue(q).trim(), moment = useMoment()
+  const {q, ask, box} = useAsked(), id = useId(), asked = useDeferredValue(q).trim(), moment = useMoment()
   const found = asked ? findArticles(asked, rows) : []
-  useLayoutEffect(() => { const was = new URLSearchParams(location.search).get('q'); if (was) setQ(was) }, [])
-  const ask = (text: string) => { setQ(text); history.replaceState(history.state, '', text.trim() ? `?q=${encodeURIComponent(text)}` : location.pathname) }
   const hours = HOURS.filter(g => shelves.some(s => s.group === g)), cases = shelves.filter(s => !(HOURS as readonly string[]).includes(s.group))
   return (
     <div className="wrap wiki duas-all">
       <div className="card find">
         <label htmlFor={id}>{t.dua.find}</label>
-        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.dua.example} value={q} onChange={e => ask(e.target.value)} />
+        <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.dua.example} value={q} onChange={e => ask(e.target.value)} ref={box} />
         <p className="small soft" role="status">{!asked ? '' : found.length ? t.dua.found(found.length) : t.dua.none}</p>
       </div>
       {asked ? <ul className="answers">{found.map(d => <li key={d.id}><Link href={`${url(d.group)}#${d.id}`} prefetch={false}><b>{d.title}</b><span>{d.lead}</span></Link></li>)}</ul> : <>
