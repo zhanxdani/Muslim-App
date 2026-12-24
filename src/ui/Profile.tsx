@@ -2,16 +2,19 @@
 import Link from './Go'
 import {useId} from 'react'
 import {t} from '@/i18n/ru'
+import {AWARDS, awardsOf} from '@/progress/awards'
 import {level, owed, useProgress, type Progress} from '@/progress/store'
 import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {SexSwitch} from './BySexText'
 import {Choice} from './Choice'
 import {LookSwitch} from './LookSwitch'
+import {Medals} from './Medal'
 import {PrayerMarks} from './PrayerMarks'
 import {Fade, mix} from './scene/Fade'
 import {SkyBand} from './scene/Land'
 import {peak} from './scene/shape'
+import {LevelBar, WeekRow} from './Tally'
 import {Transfer} from './Transfer'
 
 const NEXT = {curious: ['student', 7], student: ['knows', 30], knows: null} as const
@@ -30,16 +33,39 @@ function Climb({part}: {part: number}) {
 }
 const PEAKS = [peak({x: 56, top: 56, left: 62, right: 76, base: 130, snow: .74, seed: 4}), peak({x: 132, top: 12, left: 96, right: 72, base: 130, snow: .7, seed: 3})]
 const CLIMB = 'M12 126C50 122 90 124 96 112S58 98 74 88s52 6 54-8-22-14-14-26 14-20 18-34'
-function Level({p, today}: {p: Progress; today: string | null}) {
-  const done = Object.keys(p.done).length, now = level(done), next = NEXT[now], days = today ? streak(p.days, today) : 0
+function Level({p}: {p: Progress}) {
+  const done = Object.keys(p.done).length, now = level(done), next = NEXT[now]
   return (
     <section className="level" aria-labelledby="level">
       <Climb part={next ? done / next[1] : 1} />
       <div>
       <h2 id="level">{t.levels[now]}</h2>
-      <p className="chips"><span>{t.home.xp(p.xp)}</span>{days > 0 && <span>{t.home.streak(days)}</span>}</p>
       {next && <p className="small">{t.profile.next(t.levels[next[0]], next[1] - done)}</p>}
       </div>
+    </section>
+  )
+}
+/** Серия, уровень и цель на день. */
+function Study({p, today}: {p: Progress; today: string | null}) {
+  const [, update] = useProgress(), days = today ? streak(p.days, today) : 0
+  return (
+    <section className="card study" aria-labelledby="study">
+      <h2 id="study">{days ? t.home.streak(days) : t.progress.thisWeek}</h2>
+      <WeekRow days={p.days} today={today} />
+      <p className="small soft">{days ? t.progress.streakText : t.progress.noStreak}</p>
+      <LevelBar xp={p.xp} />
+      <Choice name="goal" legend={t.progress.goalTitle} value={String(p.goal)} options={[10, 20, 30].map(n => [String(n), t.progress.goalXp(n)])} onChange={v => update(p => ({...p, goal: Number(v) as Progress['goal']}))} />
+      <p className="small soft">{t.progress.goalText}</p>
+    </section>
+  )
+}
+function Awards({p}: {p: Progress}) {
+  const has = awardsOf(p)
+  return (
+    <section className="card awards" aria-labelledby="awards">
+      <div className="row"><h2 id="awards">{t.awards.title}</h2><p className="soft">{t.awards.count(has.length, AWARDS.length)}</p></div>
+      <Medals ids={AWARDS} has={has} />
+      <p className="small soft">{t.awards.text}</p>
     </section>
   )
 }
@@ -51,8 +77,8 @@ export function Profile() {
   const [p] = useProgress(), today = useToday()
   return (
     <>
-      <SkyBand shared className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} today={today} /></div></SkyBand>
-      <div className="wrap columns"><div>{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<PrayerMarks /><Transfer /></div><div className="card"><LookSwitch /><SizeSwitch /><SexSwitch /></div></div>
+      <SkyBand shared className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} /></div></SkyBand>
+      <div className="wrap columns"><div>{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><div className="card looks"><LookSwitch /><SizeSwitch /><SexSwitch /></div><Transfer /></div></div>
     </>
   )
 }

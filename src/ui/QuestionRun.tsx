@@ -4,43 +4,61 @@ import type {Question} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {slide} from './slide'
 
-type Props = {questions: Question[]; repeatWrong: boolean; onStep?: (n: number, total: number) => void; onFinish: (right: number) => void}
+type Props = {questions: Question[]; repeatWrong: boolean; cub?: string; onStep?: (n: number, total: number) => void; onFinish: (firsts: boolean[]) => void}
 
-/** Вопросы по одному. repeatWrong: вопрос с ошибкой приходит ещё раз в конце. right считает только первые ответы. */
-export function QuestionRun({questions, repeatWrong, onStep, onFinish}: Props) {
+/** Вопросы по одному. repeatWrong: вопрос с ошибкой приходит ещё раз в конце. firsts: верен ли первый ответ на каждый вопрос. */
+export function QuestionRun({questions, repeatWrong, cub, onStep, onFinish}: Props) {
   const [queue, setQueue] = useState(() => questions.map((_, i) => i))
   const [at, setAt] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
-  const [right, setRight] = useState(0)
+  const [firsts, setFirsts] = useState<boolean[]>([])
+  const [run, setRun] = useState(0)
   const head = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => { head.current?.focus(); slide(head.current?.parentElement ?? null, 1) }, [at])
 
-  const q = questions[queue[at]!]!
+  const q = questions[queue[at]!]!, ok = picked === q.answer
   const answer = (i: number) => {
     if (picked !== null) return
+    const right = i === q.answer
     setPicked(i)
-    if (i === q.answer) { if (at < questions.length) setRight(right + 1) }
-    else if (repeatWrong) setQueue([...queue, queue[at]!])
+    setRun(right ? run + 1 : 0)
+    if (at < questions.length) setFirsts([...firsts, right])
+    if (!right && repeatWrong) setQueue([...queue, queue[at]!])
   }
   const go = () => {
     if (picked === null) return
-    if (at + 1 === queue.length) return onFinish(right)
+    if (at + 1 === queue.length) return onFinish(firsts)
     onStep?.(at + 1, queue.length)
     setAt(at + 1)
     setPicked(null)
   }
   return (
-    <div className="card ask">
-      <h2 ref={head} tabIndex={-1}>{q.prompt}</h2>
-      <div className="options">
-        {q.options.map((o, i) => (
-          <button type="button" key={i} className="opt" aria-disabled={picked !== null || undefined} data-mark={picked === null ? undefined : i === q.answer ? 'ok' : i === picked ? 'no' : undefined} onClick={() => answer(i)}>{o}</button>
-        ))}
+    <>
+      <div className="card ask">
+        <h2 ref={head} tabIndex={-1}>{q.prompt}</h2>
+        <div className="options">
+          {q.options.map((o, i) => (
+            <button type="button" key={i} className="opt" aria-disabled={picked !== null || undefined} data-mark={picked === null ? undefined : i === q.answer ? 'ok' : i === picked ? 'no' : undefined} onClick={() => answer(i)}>{o}</button>
+          ))}
+        </div>
       </div>
-      <div role="status">
-        {picked !== null && <p><b>{picked === q.answer ? t.question.right : t.question.wrong}</b> {q.explain}{picked !== q.answer && repeatWrong && ` ${t.question.again}`}</p>}
+      {/* Ответ приходит листом снизу: «Дальше» всегда на одном месте. */}
+      <div className="tell" data-mark={picked === null ? undefined : ok ? 'ok' : 'no'}>
+        <div role="status">
+          {picked !== null && (
+            <>
+              <p className="tell-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ok ? 'M6 12.500l4 4 8-9' : 'M12 6v7M12 17.500v.1'} /></svg>
+                <b>{ok ? t.question.right : t.question.wrong}</b>
+                {ok && (run === 3 || (run > 0 && run % 5 === 0)) && <span className="run">{t.question.run(run)}</span>}
+              </p>
+              <p>{q.explain}{!ok && repeatWrong && ` ${t.question.again}`}</p>
+            </>
+          )}
+        </div>
+        {picked !== null && <button type="button" className="btn" onClick={go}>{t.next}</button>}
+        {picked !== null && cub && <div className="peek playful-only" aria-hidden="true" dangerouslySetInnerHTML={{__html: cub}} />}
       </div>
-      {picked !== null && <button type="button" className="btn wide" onClick={go}>{t.next}</button>}
-    </div>
+    </>
   )
 }

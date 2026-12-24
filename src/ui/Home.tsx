@@ -1,28 +1,28 @@
 'use client'
 import Link from './Go'
 import {useRouter} from 'next/navigation'
-import {useEffect} from 'react'
+import {useEffect, type CSSProperties} from 'react'
 import {STAGES, type Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady} from '@/progress/store'
-import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {Picture} from './Pose'
 import {RamadanStrip} from './RamadanStrip'
 import {Hills, Land, SkyBand} from './scene/Land'
 import {TrailMap, type Bed} from './scene/Trail'
 import {useSky} from './scene/useSky'
+import {GoalBar, Stats} from './Tally'
 import {TimesBoard, TimesChip} from './Times'
 import {useTimes} from './useTimes'
 
-export type LessonLink = {id: string; stage: Stage; title: string; minutes: number}
+export type LessonLink = {id: string; stage: Stage; title: string; minutes: number; steps: number}
 
 export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage[]; cub?: string}) {
   const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes(), today = useToday()
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
-  const next = nextLesson(lessons, p), days = today ? streak(p.days, today) : 0
+  const next = nextLesson(lessons, p), learned = lessons.some(l => p.done[l.id])
   const open = STAGES.filter(s => lessons.some(l => l.stage === s)), later = STAGES.filter(s => !open.includes(s))
   const going = (id: string) => (p.done[id] ? 'done' : id === next?.id ? 'next' : undefined)
   return (
@@ -33,7 +33,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
           <header className="playful-only hello">
             <p className="greeting">{p.start === 'curious' ? t.home.helloCurious : t.home.hello}</p>
             <TimesChip times={times} />
-            <p className="chips">{days > 0 && <span>{t.home.streak(days)}</span>}{p.xp > 0 && <span>{t.home.xp(p.xp)}</span>}</p>
+            <Stats p={p} today={today} />
           </header>
           <div className="calm-only"><TimesBoard times={times} /></div>
         </div>
@@ -49,6 +49,8 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
               <Link href={`/urok/${next.id}/`} className="btn">{p.at[next.id] ? t.home.resume : t.home.begin}</Link>
             </>
           ) : lessons.length ? <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></> : <><h2>{t.home.none}</h2><p>{t.home.noneText}</p></>}
+          {learned && <Link href="/povtorenie/" className={next ? 'again' : 'btn'}>{next && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4" /></svg>}{t.home.review}</Link>}
+          <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
       <RamadanStrip times={times} />
@@ -62,7 +64,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
               <TrailMap bed={BEDS[stage]}
                 stops={own.map((l, i) => (
                   <Link key={l.id} href={`/urok/${l.id}/`} data-state={going(l.id)}>
-                    <span className="dot" aria-hidden="true">{p.done[l.id] ? '✓' : i + 1}</span>
+                    <span className="dot" aria-hidden="true" style={{'--part': `${((p.at[l.id] ?? 0) / l.steps) * 100}%`} as CSSProperties}>{p.done[l.id] ? '✓' : i + 1}{l.id === next?.id && <i className="tag">{p.at[l.id] ? t.home.goOn : t.home.go}</i>}</span>
                     <span>{l.title}{p.done[l.id] && <span className="sr">, {t.home.passed}</span>}</span>
                   </Link>
                 ))}

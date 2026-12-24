@@ -38,21 +38,50 @@ const Progress = z.object({
   fasts: z.record(day, z.enum(['kept', 'missed'])),
   /** Поправка к числу пропущенных дней: прошлые годы прибавляют, восполненные дни убавляют. */
   debt: z.int(),
+  /** Цель на день в опыте. */
+  goal: z.union([z.literal(10), z.literal(20), z.literal(30)]),
+  /** Вопросы уроков, где была ошибка: «урок/вопрос». Они первыми приходят в повторении. */
+  weak: z.array(z.string()),
+  /** Сколько раз в этот день повторяли пройденное. */
+  reviews: z.record(day, whole),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, goal: 10, weak: [], reviews: {}}
+
+/** Опыт даётся только за знания. */
+export const XP = {lesson: 10, test: 30, review: 10, reviewsADay: 3} as const
 
 const studied = (p: Progress, today: string) => (p.days.includes(today) ? p.days : [...p.days, today])
 const without = <T>(r: Record<string, T>, key: string) => { const {[key]: _, ...rest} = r; return rest }
 
 export const saveSpot = (p: Progress, id: string, card: number): Progress => ({...p, at: {...p.at, [id]: card}})
-export function completeLesson(p: Progress, id: string, today: string): Progress {
-  const next = {...p, at: without(p.at, id), days: studied(p, today)}
-  return p.done[id] ? next : {...next, done: {...p.done, [id]: today}, xp: p.xp + 10}
+/** missed: вопросы, где первый ответ был неверным. За ошибку ничего не отнимается. */
+export function completeLesson(p: Progress, id: string, today: string, missed: string[] = []): Progress {
+  const next = {...p, at: without(p.at, id), days: studied(p, today), weak: [...new Set([...p.weak, ...missed])]}
+  return p.done[id] ? next : {...next, done: {...p.done, [id]: today}, xp: p.xp + XP.lesson}
 }
 export function passTest(p: Progress, stage: Stage, right: number, today: string): Progress {
   const next = {...p, days: studied(p, today)}
-  return right < 8 || p.tests[stage] ? next : {...next, tests: {...p.tests, [stage]: today}, xp: p.xp + 30}
+  return right < 8 || p.tests[stage] ? next : {...next, tests: {...p.tests, [stage]: today}, xp: p.xp + XP.test}
+}
+/** Повторение пройденного. Опыт только за первые три раза в день: очки не копят перебором одних и тех же вопросов. */
+export function completeReview(p: Progress, right: string[], wrong: string[], today: string): Progress {
+  const n = p.reviews[today] ?? 0
+  return {...p, days: studied(p, today), weak: [...new Set([...p.weak.filter(q => !right.includes(q)), ...wrong])], reviews: {...p.reviews, [today]: n + 1}, xp: p.xp + (n < XP.reviewsADay ? XP.review : 0)}
+}
+/** Опыт, который складывается из самих занятий. */
+const earned = (p: Progress, on: (day: string) => boolean) =>
+  XP.lesson * Object.values(p.done).filter(on).length + XP.test * Object.values(p.tests).filter(on).length + XP.review * Object.entries(p.reviews).reduce((sum, [d, n]) => sum + (on(d) ? Math.min(n, XP.reviewsADay) : 0), 0)
+export const xpToday = (p: Progress, today: string) => earned(p, d => d === today)
+export const xpEarned = (p: Progress) => earned(p, () => true)
+
+const startOf = (n: number) => 5 * (n - 1) * (n + 4)
+/** Уровень по опыту: 0, 30, 70, 120, 180… Каждый следующий на десять опыта дальше предыдущего. */
+export function levelOf(xp: number): {n: number; from: number; to: number; part: number} {
+  let n = 1
+  while (startOf(n + 1) <= xp) n++
+  const from = startOf(n), to = startOf(n + 1)
+  return {n, from, to, part: (xp - from) / (to - from)}
 }
 export function togglePrayer(p: Progress, date: string, id: PrayerId, prayerXp: boolean): Progress {
   const was = p.prayers[date] ?? [], on = !was.includes(id)

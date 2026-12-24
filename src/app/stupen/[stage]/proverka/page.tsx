@@ -15,5 +15,6 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => { con
 export default async function TestPage(props: Props) {
   const test = await find(props)
   if (!test) notFound()
-  return <StageTestPlayer quran={!!loadQuran(config.mode)} test={test} books={loadContent(config.mode).books} />
+  const {books, art} = loadContent(config.mode)
+  return <StageTestPlayer quran={!!loadQuran(config.mode)} test={test} books={books} cub={art['hero-cub']} />
 }

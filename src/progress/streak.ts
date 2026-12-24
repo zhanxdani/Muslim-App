@@ -14,3 +14,14 @@ export function streak(days: string[], today: string): number {
     else sinceMiss = 0
   }
 }
+
+/** Самая длинная серия за всё время. */
+export function bestStreak(days: string[]): number {
+  return days.reduce((best, day) => Math.max(best, streak(days.filter(d => d <= day), day)), 0)
+}
+
+/** Неделя с понедельника, в которую входит сегодня. */
+export function week(days: string[], today: string): {day: string; on: boolean; today: boolean}[] {
+  const monday = addDays(today, -((new Date(today).getUTCDay() + 6) % 7))
+  return Array.from({length: 7}, (_, i) => addDays(monday, i)).map(day => ({day, on: days.includes(day), today: day === today}))
+}

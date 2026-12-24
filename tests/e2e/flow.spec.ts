@@ -1,13 +1,14 @@
 import {expect, test, type Page} from '@playwright/test'
 import {LOOKS, seed} from './helpers'
 
-/** Запоминает, что двигалось во время перехода: имя части и движение. */
+/** Запоминает, что двигалось во время перехода: имя части и движение. Нулевые по времени правки, которыми React прячет лишние слои, движением не считаются. */
 const watch = (page: Page) => page.addInitScript(() => {
-  const w = window as unknown as {moves: string[]}, start = document.startViewTransition.bind(document)
+  const w = window as unknown as {moves: string[]; seen: number}, start = document.startViewTransition.bind(document)
   w.moves = []
+  w.seen = 0
   document.startViewTransition = ((x: never) => {
     const move = start(x)
-    void move.ready.then(() => { w.moves = document.getAnimations().flatMap(a => { const e = a.effect as KeyframeEffect; return e.pseudoElement?.startsWith('::view-transition') ? [`${e.pseudoElement.replace(/\(.*/, '')} ${(a as CSSAnimation).animationName}`] : [] }) }, () => {})
+    void move.ready.then(() => { w.seen++; w.moves = document.getAnimations().flatMap(a => { const e = a.effect as KeyframeEffect; return e.pseudoElement?.startsWith('::view-transition') && e.getTiming().duration ? [`${e.pseudoElement.replace(/\(.*/, '')} ${(a as CSSAnimation).animationName}`] : [] }) }, () => {})
     return move
   }) as never
 })
@@ -60,5 +61,6 @@ test('кто просил без движения, видит новый экр�
   await page.goto('/')
   await page.getByRole('navigation').getByRole('link', {name: 'Коран', exact: true}).click()
   await expect(page.getByRole('heading', {level: 1, name: 'Коран'})).toBeVisible()
+  await expect.poll(() => page.evaluate(() => (window as unknown as {seen: number}).seen)).toBeGreaterThan(0) // переход был, но без движения
   expect(await page.evaluate(() => (window as unknown as {moves: string[]}).moves)).toEqual([])
 })

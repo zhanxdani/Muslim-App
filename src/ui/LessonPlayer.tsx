@@ -4,18 +4,18 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, Lesson} from '@/content/schema'
 import {t} from '@/i18n/ru'
-import {completeLesson, saveSpot, useProgress} from '@/progress/store'
+import {completeLesson, saveSpot, useProgress, type Progress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 import {mushaf} from '@/quran/mushaf'
 import {articleUrl, type Ref} from '@/wiki/links'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
+import {Finish} from './Finish'
 import {Picture, Pose, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
 import {SkyBand} from './scene/Land'
-import {Sparks} from './scene/Sparks'
 import {slide} from './slide'
 import {Solo} from './Solo'
 import {QuranLink, Sources} from './Sources'
@@ -27,7 +27,7 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
   const [p, update] = useProgress()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
-  const [end, setEnd] = useState<{fresh: boolean} | null>(null)
+  const [end, setEnd] = useState<{was: Progress} | null>(null)
   const head = useRef<HTMLHeadingElement>(null), sheet = useRef<HTMLElement>(null), way = useRef(1)
   const count = lesson.cards.length, from = quran ? `urok/${lesson.id}` : undefined
   const at = Math.min(step ?? p.at[lesson.id] ?? 0, count)
@@ -50,9 +50,9 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   })
-  const finish = () => {
-    setEnd({fresh: !p.done[lesson.id]})
-    update(p => completeLesson(p, lesson.id, localDay()))
+  const finish = (firsts: boolean[]) => {
+    setEnd({was: p})
+    update(p => completeLesson(p, lesson.id, localDay(), lesson.questions.filter((_, i) => !firsts[i]).map(q => `${lesson.id}/${q.id}`)))
   }
 
   const total = count + asked.of, now = end ? total : at + (card ? 0 : asked.n)
@@ -60,15 +60,11 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
     <Solo stage={lesson.stage} closeLabel={t.lesson.close} step={now} total={total} label={t.lesson.progress(now, total)}>
       <div className="row head"><h1 className="kicker">{lesson.title}</h1><DraftBadge approved={lesson.approved} review={lesson.review} /></div>
       {end ? (
-        <section className="card finish">
-          <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}<Sparks /></SkyBand>
-          <h2 ref={el => el?.focus()} tabIndex={-1}>{t.lesson.done}</h2>
-          {end.fresh && <p className="xp playful-only">{t.lesson.xp(10)}</p>}
-          <Link href="/" className="btn wide">{t.lesson.finish}</Link>
+        <Finish title={t.lesson.done} was={end.was} cub={cub}>
           {articles.length > 0 && <section><h3>{t.wiki.more}</h3><ul className="often">{articles.map(a => <li key={a.id}><Link href={articleUrl(a.id)}>{a.title}</Link></li>)}</ul></section>}
           <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} from={from} />
           <Report place={lesson.id} />
-        </section>
+        </Finish>
       ) : card ? (
         <>
           <article className="card two" key={card.id} ref={sheet}>
@@ -100,7 +96,7 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
           <Report place={`${lesson.id}, ${card.id}`} />
         </>
       ) : (
-        <QuestionRun questions={lesson.questions} repeatWrong onStep={(n, of) => setAsked({n, of})} onFinish={finish} />
+        <QuestionRun questions={lesson.questions} repeatWrong cub={cub} onStep={(n, of) => setAsked({n, of})} onFinish={finish} />
       )}
     </Solo>
   )

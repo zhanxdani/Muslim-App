@@ -12,6 +12,7 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['чтение суры', '/koran/sura/?s=80&a=29', async p => { await p.getByRole('article', {name: 'Аяты 28–30'}).waitFor(); await p.getByText('Как читать перевод').click() }],
   ['энциклопедия', '/enciklopediya/'], ['поиск статьи', '/enciklopediya/', async p => { await p.getByRole('searchbox').fill('намаз'); await p.getByText(/^Нашлось/).waitFor() }],
   ['статья с мнениями', '/enciklopediya/omovenie/'], ['статья с позами', '/enciklopediya/rakaat/'],
+  ['ответ листом внизу', '/povtorenie/', async p => { await p.locator('.opt').first().click(); await p.locator('.tell[data-mark]').waitFor() }],
   ['рамадан', '/ramadan/', async p => { await p.getByText('Забыл о посте и поел').click(); await p.getByRole('button', {name: '5 марта', exact: true}).click() }],
   ['рамадан, поиск', '/ramadan/', async p => { await p.getByRole('searchbox').fill('капли'); await p.getByText('Капли в глаза').click() }],
   ['не найдено', '/net-takoy/'],
@@ -21,7 +22,7 @@ for (const look of LOOKS) for (const [name, url, act] of SCREENS)
     await page.setViewportSize({width: 360, height: 780})
     await page.clock.setFixedTime(new Date('2026-12-21T08:29:00Z'))
     await page.route('https://api.muftyat.kz/**', r => r.abort())
-    await seed(page, {look, cityId: 72, xp: 20, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}, reading: '2:255', marks: ['2:255', '80:28']})
+    await seed(page, {look, cityId: 72, xp: 20, done: {'intro-01': '2026-12-20'}, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}, reading: '2:255', marks: ['2:255', '80:28']})
     await page.goto(url)
     await act?.(page)
     const {violations} = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()

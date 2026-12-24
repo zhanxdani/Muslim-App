@@ -1,0 +1,34 @@
+'use client'
+import type {ReactNode} from 'react'
+import {t} from '@/i18n/ru'
+import {freshAwards} from '@/progress/awards'
+import {levelOf, useProgress, type Progress} from '@/progress/store'
+import {useToday} from '@/progress/useToday'
+import Link from './Go'
+import {Medals} from './Medal'
+import {Picture} from './Pose'
+import {SkyBand} from './scene/Land'
+import {Sparks} from './scene/Sparks'
+import {GoalBar, LevelBar, WeekRow} from './Tally'
+
+/** Итоги урока, проверки или повторения. was: прогресс до них. */
+export function Finish({title, text, was, cub, action = t.lesson.finish, more, children}: {title: string; text?: ReactNode; was: Progress; cub?: string; action?: string; more?: ReactNode; children?: ReactNode}) {
+  const [p] = useProgress(), today = useToday()
+  const gain = p.xp - was.xp, level = levelOf(p.xp).n, fresh = freshAwards(was, p)
+  return (
+    <section className="card finish">
+      <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}<Sparks /></SkyBand>
+      <h2 ref={el => { if (el && !el.dataset.met) { el.dataset.met = ''; el.focus() } }} tabIndex={-1}>{title}</h2>
+      {text}
+      <div className="gain playful-only">
+        {gain > 0 && <p className="won"><b className="xp">{t.lesson.xp(gain)}</b>{level > levelOf(was.xp).n && <b className="up">{t.progress.levelUp(level)}</b>}</p>}
+        <LevelBar xp={p.xp} was={gain > 0 ? was.xp : undefined} />
+        <GoalBar p={p} today={today} was={was} />
+        <WeekRow days={p.days} today={today} fresh={!!today && !was.days.includes(today)} />
+        {fresh.length > 0 && <section className="fresh"><h3>{fresh.length > 1 ? t.awards.many : t.awards.one}</h3><Medals ids={fresh} has={fresh} /></section>}
+      </div>
+      <div className="pager sticky">{more}<Link href="/" className="btn">{action}</Link></div>
+      {children}
+    </section>
+  )
+}
