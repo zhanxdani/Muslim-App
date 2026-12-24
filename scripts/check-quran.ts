@@ -1,7 +1,8 @@
-// Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках, статьях и шагах намаза. Нужен интернет.
+// Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках, статьях, дуа и шагах намаза. Нужен интернет.
 import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
+import {quranErrors} from '../src/dua/ayat'
 
 type Aya = {aya: string; arabic_text: string; translation: string; footnotes: string}
 const get = async (n: number): Promise<Aya[]> => {
@@ -24,7 +25,7 @@ console.log(`Раздел «Коран»: совпало ${ayahs} аятов, н
 const aya = (sura: number, n: number) => real[sura]![n - 1]!
 const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i)) }
 let bad = 0, good = 0
-const {articles, guides, lessons} = loadContent('preview')
+const {articles, duas, guides, lessons} = loadContent('preview')
 const quoted = [...lessons.flatMap(l => l.cards.map(({id, ayah}) => ({place: `${l.id}, ${id}`, ayah}))), ...articles.map(a => ({place: `статья ${a.id}`, ayah: a.proof.ayah}))]
 for (const {place, ayah} of quoted) {
   if (!ayah) continue
@@ -48,5 +49,11 @@ for (const guide of guides)
       && ayat.every(a => step.translation.includes(a.translation) || step.translation.split('\n').some(l => l.length > 20 && a.translation.includes(l)))
     if (ok) good++; else { bad++; console.error(`НЕ СОВПАДАЕТ: ${guide.id}, ${step.id}`) }
   }
-console.log(`Аятов в уроках и статьях и шагов с аятами: совпало ${good}, не совпало ${bad}`)
+// раздел «Коран» выше уже сверен с сайтом, строки дуа сверяем с ним
+for (const d of duas) {
+  if (!d.sources.some(s => s.kind === 'quran')) continue
+  const errors = quranErrors(d, quran)
+  if (errors.length) { bad++; for (const e of errors) console.error(`НЕ СОВПАДАЕТ: ${e}`) } else good++
+}
+console.log(`Аятов в уроках, статьях и дуа и шагов с аятами: совпало ${good}, не совпало ${bad}`)
 process.exit(bad + wrong ? 1 : 0)

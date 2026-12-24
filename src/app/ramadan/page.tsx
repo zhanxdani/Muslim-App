@@ -2,9 +2,11 @@ import type {Metadata} from 'next'
 import Link from '@/ui/Go'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
-import type {Source} from '@/content/schema'
+import {shelf} from '@/dua/shelves'
 import {t} from '@/i18n/ru'
+import {mushaf} from '@/quran/mushaf'
 import {DraftBadge} from '@/ui/DraftBadge'
 import {FastAnswers} from '@/ui/FastAnswers'
 import {RamadanTop} from '@/ui/Ramadan'
@@ -16,10 +18,9 @@ import {articleUrl} from '@/wiki/links'
 const r = t.ramadan, LESSON = 'life-01', MORE = ['post', 'vospolnenie-posta', 'taravih', 'noch-kadyr', 'sadaka', 'oraza-ayt']
 export const metadata: Metadata = {title: r.title, description: r.text}
 
-/** Цитаты из книг нужны имаму, на страницу они не уходят. */
-const plain = (sources: Source[]) => sources.map(s => ('quote' in s ? {...s, quote: undefined} : s)) as Source[]
 export default function RamadanPage() {
   const all = loadContent(config.mode), from = loadQuran(config.mode) ? 'ramadan' : undefined
+  const duas = shelf(all.duas, 'ramadan')
   const answers = all.answers.map(a => ({...a, sources: plain(a.sources)})), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id).map(({id, title}) => ({id, title})))
   const lesson = all.lessons.find(l => l.id === LESSON), books = all.books.filter(b => answers.some(a => a.sources.some(s => s.kind === 'book' && s.bookId === b.id)))
   return (
@@ -28,19 +29,19 @@ export default function RamadanPage() {
       <div className="wrap ram-body">
         {answers.length ? <FastAnswers rows={answers} books={books} from={from} /> : <p className="card">{r.soon}</p>}
         <div className="ram-side">
-          {all.duas.length > 0 && (
+          {duas.length > 0 && (
             <section aria-labelledby="dua" className="duas">
               <h2 id="dua">{r.duas}</h2>
-              {all.duas.map(d => (
+              {duas.map(d => (
                 <article key={d.id} aria-labelledby={d.id}>
                   <h3 id={d.id}>{d.title}</h3>
                   <p>{d.when}</p>
-                  <p className="arabic" lang="ar" dir="rtl">{d.arabic}</p>
+                  <p className="arabic" lang="ar" dir="rtl">{mushaf(d.arabic)}</p>
                   <p className="translit">{d.translit}</p>
                   <p>{d.translation}</p>
                   {d.note && <p className="small soft">{d.note}</p>}
                   <DraftBadge approved={d.approved} review={d.review} />
-                  <Sources items={d.sources} books={all.books} from={from} />
+                  <Sources items={plain(d.sources)} books={all.books} from={from} />
                   <Report place={d.id} />
                 </article>
               ))}

@@ -7,6 +7,8 @@ export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'
 /** Полки ответов о посте и их итоги: пост в силе, пост нарушен, пост прерывают, спросить имама. */
 export const ANSWER_GROUPS = ['food', 'health', 'care', 'day'] as const
 export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
+/** Полки дуа в том порядке, в котором они стоят в разделе. */
+export const DUA_GROUPS = ['morning', 'evening', 'sleep', 'after', 'mosque', 'home', 'food', 'hard', 'people', 'ask', 'forgive', 'zikr', 'ramadan'] as const
 export const SCHOOLS = ['hanafi', 'maliki', 'shafii', 'hanbali'] as const
 
 const text = z.string().trim().min(1)
@@ -66,8 +68,16 @@ export const Answer = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS), short: text.max(140), body: text, also: z.array(text),
   sources, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
 })
-/** Дуа: слова на арабском, как их читать, что они значат и когда их говорят. */
-export const Dua = z.strictObject({id, order: z.number().int().positive(), title: text, when: text, arabic: text, translit: text, translation: text, note: text.optional(), sources, lang: z.literal('ru'), review: Review})
+/** Место дуа на полке. repeat: сколько раз говорят здесь, when: повод, если на этой полке он свой. */
+const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().int().positive(), repeat: z.number().int().min(2).max(100).optional(), when: text.optional()})
+/**
+ * Дуа: слова на арабском, как их читать, что они значат и когда их говорят. Одно дуа может стоять на нескольких полках. also: слова для поиска.
+ * Если первым источником назван Коран, все строки взяты из него и сверяются с аятами.
+ */
+export const Dua = z.strictObject({
+  id, title: text, when: text, also: z.array(text).optional(), arabic: text, translit: text, translation: text, note: text.optional(), sources, lang: z.literal('ru'), review: Review,
+  places: z.array(DuaPlace).min(1).refine(p => new Set(p.map(x => x.group)).size === p.length, {message: 'полка названа дважды'}),
+})
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
 export const Book = z.strictObject({id, title: text, status: z.enum(['approved', 'awaiting']), url: z.url().optional()})
@@ -94,6 +104,7 @@ export type ArticlePart = z.infer<typeof Part>
 export type ArticleView = z.infer<typeof View>
 export type Answer = z.infer<typeof Answer>
 export type Dua = z.infer<typeof Dua>
+export type DuaGroup = (typeof DUA_GROUPS)[number]
 export type Verdict = (typeof VERDICTS)[number]
 export type Group = (typeof GROUPS)[number]
 export type School = (typeof SCHOOLS)[number]

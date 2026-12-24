@@ -3,7 +3,7 @@ import {LOOKS, seed} from './helpers'
 
 /* Страницы собраны заранее и о человеке не знают. Пока прогресс не прочитан, на экране не должно быть того,
    что через миг заменится: чужого урока, «Уровень 1», нуля дней. Такое место лучше ненадолго оставить пустым. */
-const PAGES = ['/', '/profil/', '/urok/intro-06/', '/stupen/intro/proverka/', '/povtorenie/', '/koran/', '/koran/sura/?s=36', '/vremya/', '/namaz/', '/namaz/fajr/', '/ramadan/', '/enciklopediya/', '/enciklopediya/post/', '/akkaunt/', '/start/']
+const PAGES = ['/', '/profil/', '/urok/intro-06/', '/stupen/intro/proverka/', '/povtorenie/', '/koran/', '/koran/sura/?s=36', '/vremya/', '/namaz/', '/namaz/fajr/', '/ramadan/', '/dua/', '/dua/after/', '/dua/chetki/', '/enciklopediya/', '/enciklopediya/post/', '/akkaunt/', '/start/']
 const days = ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23']
 const person = {
   start: 'curious', sex: 'f', goal: 20, days, xp: 60, scale: 1.15, ayahSize: 1.2, reading: '36:12', marks: ['2:255'], weak: ['intro-02/q2'], reviews: {'2026-12-23': 1}, cityId: 72,

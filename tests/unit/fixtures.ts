@@ -34,4 +34,4 @@ export const answer = () => ({
   id: 'post-zabyl', group: 'food', order: 1, q: 'Забыл и поел', verdict: 'ok', short: 'Пост продолжается', body: 'Перестаньте есть, как только вспомнили.', also: ['по забывчивости'],
   sources: [...src, fatwa], madhhab: 'hanafi', lang: 'ru', review: null as unknown,
 })
-export const dua = () => ({id: 'dua-iftar', order: 1, title: 'Перед ифтаром', when: 'Когда сел', arabic: 'ذَهَبَ الظَّمَأُ', translit: 'Захаба з-замау', translation: 'Прошла жажда', sources: src, lang: 'ru', review: null as unknown})
+export const dua = () => ({id: 'dua-iftar', places: [{group: 'ramadan', order: 1}] as object[], title: 'Перед ифтаром', when: 'Когда сел', arabic: 'ذَهَبَ الظَّمَأُ', translit: 'Захаба з-замау', translation: 'Прошла жажда', sources: src, lang: 'ru', review: null as unknown})

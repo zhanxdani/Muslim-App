@@ -72,7 +72,7 @@ export function loadContent(mode: Mode, root = ROOT) {
   const known = new Set(entries.filter(e => e.file.startsWith('articles')).map(e => e.id))
   for (const a of articles) for (const s of a.see) if (s === a.id || !known.has(s)) throw new Error(`${a.id}: нет другой статьи «${s}»`)
   const answers = take(Answer, 'answers', a => [a], () => []).sort((a, b) => ANSWER_GROUPS.indexOf(a.group) - ANSWER_GROUPS.indexOf(b.group) || a.order - b.order)
-  const duas = take(Dua, 'duas', d => [d], () => []).sort((a, b) => a.order - b.order)
+  const duas = take(Dua, 'duas', d => [d], () => [])
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
   return {lessons, tests, guides, articles, answers, duas, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }

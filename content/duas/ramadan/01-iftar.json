@@ -1,6 +1,11 @@
 {
   "id": "dua-iftar",
-  "order": 1,
+  "places": [
+    {
+      "group": "ramadan",
+      "order": 1
+    }
+  ],
   "title": "Когда сделали первый глоток",
   "when": "Эти слова говорил Пророк (мир ему), когда заканчивал пост. Просить можно и своими словами, на любом языке.",
   "arabic": "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ",
@@ -18,6 +23,12 @@
       "title": "Какие молитвы следует читать во время священного месяца Рамазан?",
       "url": "https://www.muftyat.kz/ru/qa/qa-ramadan/2024-03-21/44504-kakie-molitvyi-sleduet-chitat-vo-vremya-svyaschennogo-mesyatsa-ramazan/",
       "quote": "Ушла жажда, наполнились жилы влагой, и утвердилось вознаграждение, если пожелаешь Ты"
+    },
+    {
+      "kind": "fatwa",
+      "title": "Ауыз бекіту дұғасы мен ауыз ашар дұғаларын қазақша айтуға бола ма?",
+      "url": "https://ramazan.muftyat.kz/kk/surak-zhauap/auyz-bekitu-dugasy-men-auyz-ashar-dugalaryn-kazaks/",
+      "quote": "әр ұлт өз тілінде айтса да болады"
     }
   ],
   "lang": "ru",

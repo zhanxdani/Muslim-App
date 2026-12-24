@@ -4,6 +4,7 @@ import {config} from '@/config'
 import {loadContent} from '@/content/load'
 import {PRAYERS} from '@/content/schema'
 import {t} from '@/i18n/ru'
+import {DuaStrip} from '@/ui/DuaStrip'
 import {SkyBand} from '@/ui/scene/Land'
 import {PRAYER_SKY} from '@/ui/scene/sky'
 import {Shell} from '@/ui/Shell'
@@ -11,7 +12,7 @@ import {Shell} from '@/ui/Shell'
 export const metadata: Metadata = {title: t.prayer.title}
 /** Шесть окон: в каждом небо того времени, когда читают этот намаз. */
 export default function PrayersPage() {
-  const {guides} = loadContent(config.mode)
+  const {guides, duas} = loadContent(config.mode)
   return (
     <Shell active="prayer">
       <SkyBand shared className="top"><div className="wrap"><h1>{t.prayer.title}</h1><p>{t.prayer.text}</p></div></SkyBand>
@@ -23,6 +24,7 @@ export default function PrayersPage() {
           })}
         </ul>
       </div>
+      {duas.length > 0 && <DuaStrip />}
       <div className="rug" aria-hidden="true" />
     </Shell>
   )

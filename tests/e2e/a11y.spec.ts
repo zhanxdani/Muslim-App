@@ -16,6 +16,8 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['новый аккаунт', '/akkaunt/', p => p.getByRole('button', {name: 'Создать аккаунт'}).click()], ['вход', '/akkaunt/#voyti'],
   ['рамадан', '/ramadan/', async p => { await p.getByText('Забыл о посте и поел').click(); await p.getByRole('button', {name: '5 марта', exact: true}).click() }],
   ['рамадан, поиск', '/ramadan/', async p => { await p.getByRole('searchbox').fill('капли'); await p.getByText('Капли в глаза').click() }],
+  ['дуа', '/dua/'], ['дуа, поиск', '/dua/', async p => { await p.getByRole('searchbox').fill('дом'); await p.getByText(/^Нашлось/).waitFor() }],
+  ['дуа по одному', '/dua/hard/'], ['дуа со счётом', '/dua/after/', async p => { await p.getByTestId('main').click(); await p.getByText('1 из 3').first().waitFor() }], ['чётки', '/dua/chetki/', p => p.getByTestId('main').click()],
   ['не найдено', '/net-takoy/'],
 ]
 for (const look of LOOKS) for (const [name, url, act] of SCREENS)
@@ -26,6 +28,8 @@ for (const look of LOOKS) for (const [name, url, act] of SCREENS)
     await seed(page, {look, cityId: 72, xp: 20, done: {'intro-01': '2026-12-20'}, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}, reading: '2:255', marks: ['2:255', '80:28']})
     await page.goto(url)
     await act?.(page)
+    // пока страница не вспомнила прогресс, место под него пустое: смотрим на готовую
+    await expect(page.locator('[data-wait=yes]')).toHaveCount(0)
     const {violations} = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
     expect(violations.map(v => `${v.impact} ${v.id}: ${v.nodes.map(n => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).slice(0, 3).join(' | ')}`)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)

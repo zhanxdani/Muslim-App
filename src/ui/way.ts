@@ -1,10 +1,11 @@
 export type Way = 'right' | 'left' | 'in' | 'out'
-/** Разделы в том же порядке, что и вкладки меню. Рамадан живёт внутри «Времени». */
+/** Разделы в том же порядке, что и вкладки меню. Рамадан живёт внутри «Времени», «Дуа и зикр» внутри «Намаза». */
 const ORDER = ['', 'namaz', 'koran', 'vremya', 'enciklopediya', 'profil']
 const parts = (url: string) => (url.split(/[?#]/)[0] ?? '').split('/').filter(Boolean)
-/** Экран без меню: урок, проверка, намаз по шагам, сура, аккаунт. */
-const solo = ([a = '', b]: string[]) => ['urok', 'stupen', 'start', 'povtorenie', 'akkaunt'].includes(a) || (a === 'namaz' && !!b) || (a === 'koran' && b === 'sura')
-const spot = ([a = '', b]: string[]) => (a === 'ramadan' ? [ORDER.indexOf('vremya'), 1] : [ORDER.indexOf(a), b ? 1 : 0]) as [number, number]
+/** Экран без меню: урок, проверка, намаз по шагам, слова дуа и чётки, сура, аккаунт. */
+const solo = ([a = '', b]: string[]) => ['urok', 'stupen', 'start', 'povtorenie', 'akkaunt'].includes(a) || ((a === 'namaz' || a === 'dua') && !!b) || (a === 'koran' && b === 'sura')
+const INSIDE: Record<string, string> = {ramadan: 'vremya', dua: 'namaz'}
+const spot = ([a = '', b]: string[]) => (INSIDE[a] ? [ORDER.indexOf(INSIDE[a]), 1] : [ORDER.indexOf(a), b ? 1 : 0]) as [number, number]
 
 /** Куда едет экран: вкладки в сторону нажатой, вглубь вправо, назад влево. Экран без меню раскрывается из точки нажатия (in) и сворачивается в неё (out). */
 export function wayOf(from: string, to: string): Way {

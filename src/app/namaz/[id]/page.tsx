@@ -14,6 +14,6 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({tit
 export default async function PrayerPage(props: Props) {
   const guide = await find(props)
   if (!guide) notFound()
-  const {art, books} = loadContent(config.mode), poses = new Set(guide.steps.map(s => s.pose))
-  return <PrayerPlayer quran={!!loadQuran(config.mode)} guide={guide} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
+  const {art, books, duas} = loadContent(config.mode), poses = new Set(guide.steps.map(s => s.pose))
+  return <PrayerPlayer after={duas.some(d => d.places.some(p => p.group === 'after'))} quran={!!loadQuran(config.mode)} guide={guide} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
 }

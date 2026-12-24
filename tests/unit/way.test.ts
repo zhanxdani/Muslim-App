@@ -22,6 +22,14 @@ describe('куда едет экран', () => {
     expect(wayOf('/', '/ramadan/')).toBe('right')
     expect(wayOf('/ramadan/', '/vremya/')).toBe('left')
   })
+  it('«Дуа и зикр» лежит внутри «Намаза», слова открываются без меню', () => {
+    expect(wayOf('/namaz/', '/dua/')).toBe('right')
+    expect(wayOf('/dua/', '/namaz/')).toBe('left')
+    expect(wayOf('/', '/dua/')).toBe('right')
+    expect(wayOf('/dua/', '/dua/morning/#dua-utro')).toBe('in')
+    expect(wayOf('/dua/chetki/', '/dua/')).toBe('out')
+    expect(wayOf('/namaz/fajr/', '/dua/after/')).toBe('right')
+  })
   it('из урока в аят едет вправо, обратно влево', () => {
     expect(wayOf('/urok/faith-01/', '/koran/sura/?s=2&iz=urok/faith-01')).toBe('right')
     expect(wayOf('/koran/sura/', '/urok/faith-01/')).toBe('left')

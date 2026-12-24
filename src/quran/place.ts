@@ -9,9 +9,9 @@ export const sortPlaces = (list: string[]) => list.flatMap(x => { const p = pars
 
 /** Адрес экрана чтения. from: откуда пришли, чтобы крестик вернул туда же. */
 export const readUrl = (s: number, a?: number, from?: string) => `/koran/sura/?s=${s}${a ? `&a=${a}` : ''}${from ? `&iz=${from}` : ''}`
-/** Обратный адрес бывает только уроком, статьёй, намазом или рамаданом на этом же сайте. */
+/** Обратный адрес бывает только уроком, статьёй, намазом, дуа или рамаданом на этом же сайте. */
 export function backTo(from: string | null): string | null {
   if (from === 'ramadan') return '/ramadan/'
-  const m = /^(urok|namaz|enciklopediya)\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(from ?? '')
+  const m = /^(urok|namaz|enciklopediya|dua)\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(from ?? '')
   return m ? `/${m[1]}/${m[2]}/${m[3] ? `#${m[3]}` : ''}` : null
 }

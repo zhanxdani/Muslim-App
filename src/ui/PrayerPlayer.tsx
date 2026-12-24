@@ -5,8 +5,10 @@ import type {Book, PrayerGuide} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {useProgress} from '@/progress/store'
 import {mushaf} from '@/quran/mushaf'
+import {Rosary} from './Beads'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
+import Link from './Go'
 import {Pose, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {Report} from './Report'
@@ -16,7 +18,7 @@ import {Solo} from './Solo'
 import {Sources} from './Sources'
 import {useWakeLock} from './useWakeLock'
 
-export function PrayerPlayer({guide, art, books, quran = false}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean}) {
+export function PrayerPlayer({guide, art, books, quran = false, after = false}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean; after?: boolean}) {
   const [{sex}] = useProgress()
   const [at, setAt] = useState(0)
   const top = useRef<HTMLHeadingElement>(null)
@@ -63,6 +65,7 @@ export function PrayerPlayer({guide, art, books, quran = false}: {guide: Marked<
         {step.repeat > 1 && <p className="times">{t.prayer.repeat(step.repeat)}</p>}
         <p className={step.translation.includes('\n') ? 'lines many' : 'lines'}>{step.translation}</p>
         <div className="note"><p>{step.note}</p>{step.bySex && <BySexText text={step.bySex} />}</div>
+        {last && after && <Link href="/dua/after/" className="after"><Rosary />{t.dua.after}</Link>}
         </div>
       </article>
       <div className="pager sticky">

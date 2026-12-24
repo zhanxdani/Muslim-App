@@ -96,6 +96,7 @@ test('место чтения и обратный адрес не пускают
   expect(sortPlaces(['10:2', '2:255', '2:3'])).toEqual(['2:3', '2:255', '10:2'])
   expect(backTo('urok/faith-01')).toBe('/urok/faith-01/')
   expect(backTo('namaz/fajr/r1-fatiha')).toBe('/namaz/fajr/#r1-fatiha')
+  expect(backTo('dua/after/dua-kursi')).toBe('/dua/after/#dua-kursi')
   for (const bad of [null, '', '//evil.example', 'javascript:alert(1)', 'urok/../../x', 'profil']) expect(backTo(bad), String(bad)).toBeNull()
 })
 test('в списке сур нет пустых и повторных названий', () => {

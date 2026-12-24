@@ -7,14 +7,15 @@ import {t} from '../../src/i18n/ru'
 import {mushaf} from '../../src/quran/mushaf'
 import {seed} from './helpers'
 
-const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).map(f => [f, readFileSync(f, 'utf8')] as const)
+/** Знаки аята в файлах бывают старыми и нынешними: сравниваем всё в нынешнем виде. */
+const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).map(f => [f, mushaf(readFileSync(f, 'utf8'))] as const)
 /** Куски текста без кавычек и переносов: в разных файлах сборки они записаны по-разному. */
 const pieces = (x: unknown, skip = ['review']): string[] =>
   typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
   : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
-/** Статья уходит на сайт готовой страницей: арабских цитат из книг в ней нет, а знаки аята уже заменены нынешними. */
-const shown = (name: string, item: unknown) => (/^content\/(articles|answers|duas)/.test(name) ? pieces(JSON.parse(name.startsWith('content/articles') ? mushaf(JSON.stringify(item)) : JSON.stringify(item)), ['review', 'quote']) : pieces(item))
-const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x))
+/** Арабские цитаты из книг в статьях, ответах и дуа нужны только имаму: на сайт они не уходят. */
+const shown = (name: string, item: unknown) => pieces(item, /^content\/(articles|answers|duas)/.test(name) ? ['review', 'quote'] : ['review'])
+const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')
@@ -24,8 +25,8 @@ test('в открытой сборке нет ни строки без отме�
   const own = pieces(t)
   for (const [name, item] of secret) {
     const seen = [...new Set(shown(name, item))], all = [...new Set([...pieces(item), ...seen])]
-    // короткий ответ о посте: хотя бы итог, пояснение и название источника
-    expect(seen.length, name).toBeGreaterThan(name.startsWith('content/answers') ? 2 : 5)
+    // короткий ответ о посте и дуа в одно слово: хотя бы повод, пояснение и название источника
+    expect(seen.length, name).toBeGreaterThan(/^content\/(answers|duas)/.test(name) ? 2 : 5)
     // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает
     expect(seen.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
     expect(all.filter(p => !own.includes(p) && open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
@@ -44,7 +45,7 @@ test('в открытой сборке нет ни строки без отме�
 test('в открытой сборке нет Корана, пока перевод не проверен', async ({page}) => {
   test.skip(!!loadQuran('public'), 'перевод проверен')
   const [open, closed] = ['out-public', 'out'].map(dir => files(dir).map(([, text]) => text).join('\n'))
-  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [arabic, sense].flatMap(x => pieces(x)))) {
+  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [mushaf(arabic), sense].flatMap(x => pieces(x)))) {
     expect(closed!.includes(line), line).toBe(true)
     // бисмилля и отдельные слова есть и в других местах сайта, поэтому ищем только длинное
     if (line.length > 40) expect(open!.includes(line), line).toBe(false)

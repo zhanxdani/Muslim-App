@@ -4,6 +4,7 @@ export type Ref = {id: string; title: string}
 type Here = {lessons: Ref[]; articles: Ref[]; guides: {id: string}[]; quran?: boolean}
 
 export const articleUrl = (id: string) => `/enciklopediya/${id}/`
+const DUA = {href: '/dua/', label: 'Открыть раздел «Дуа и зикр»'}
 const RAMADAN = {href: '/ramadan/', label: 'Открыть раздел «Рамадан»'}
 /** Статьи, после которых человеку пригодится готовый экран сайта. Сами слова намаза лежат там, в статье их нет. */
 export const TOOLS: Record<string, {href: string; label: string}> = {
@@ -14,6 +15,7 @@ export const TOOLS: Record<string, {href: string; label: string}> = {
   'vremya-namaza': {href: '/vremya/', label: 'Время намаза сегодня'},
   'chto-takoe-koran': {href: '/koran/', label: 'Открыть Коран'},
   post: RAMADAN, 'vospolnenie-posta': RAMADAN, 'noch-kadyr': RAMADAN, taravih: RAMADAN, 'oraza-ayt': RAMADAN,
+  dua: DUA, zikr: DUA,
 }
 const ref = ({id, title}: Ref): Ref => ({id, title})
 const pick = (ids: string[], all: Ref[]) => ids.flatMap(id => all.filter(x => x.id === id).map(ref))

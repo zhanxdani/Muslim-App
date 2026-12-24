@@ -2,11 +2,13 @@
 import Link from './Go'
 import {useRouter} from 'next/navigation'
 import {useEffect, type CSSProperties} from 'react'
+import type {DuaGroup} from '@/content/schema'
 import {STAGES, type Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady, useWait} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
+import {DuaStrip} from './DuaStrip'
 import {Picture} from './Pose'
 import {RamadanStrip} from './RamadanStrip'
 import {Hills, Land, SkyBand} from './scene/Land'
@@ -18,7 +20,7 @@ import {useTimes} from './useTimes'
 
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number; steps: number}
 
-export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage[]; cub?: string}) {
+export function Home({lessons, tests, cub, duas}: {lessons: LessonLink[]; tests: Stage[]; cub?: string; duas: DuaGroup[]}) {
   const [p] = useProgress(), ready = useReady(), wait = useWait(), router = useRouter(), times = useTimes(), today = useToday()
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
@@ -53,7 +55,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
-      <RamadanStrip times={times} />
+      <div className="strips">{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} /></div>
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage), done = own.filter(l => p.done[l.id]).length
         return (

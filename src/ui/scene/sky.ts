@@ -21,10 +21,12 @@ type Saved = {tz: number; marks: Marks}
 function saved(): Saved | null {
   try { const s = JSON.parse(localStorage.getItem(SKY_KEY) ?? 'null') as Saved | null; return s && s.marks.length === 5 && s.marks.every(Number.isFinite) && Number.isFinite(s.tz) ? s : null } catch { return null }
 }
-/** Небо на сейчас. Часы городские: телефон может быть в другом поясе. */
-export function skyNow(now = new Date(), s = saved()): Sky {
-  if (!s) return skyAt(now.getHours() * 60 + now.getMinutes(), USUAL)
-  return skyAt((((now.getUTCHours() * 60 + now.getUTCMinutes() + s.tz * 60) % 1440) + 1440) % 1440, s.marks)
+/** Который час в городе. Часы городские: телефон может быть в другом поясе. */
+export function clockNow(now = new Date(), s = saved()): {minute: number; marks: Marks} {
+  if (!s) return {minute: now.getHours() * 60 + now.getMinutes(), marks: USUAL}
+  return {minute: (((now.getUTCHours() * 60 + now.getUTCMinutes() + s.tz * 60) % 1440) + 1440) % 1440, marks: s.marks}
 }
+/** Небо на сейчас. */
+export function skyNow(now = new Date(), s = saved()): Sky { const {minute, marks} = clockNow(now, s); return skyAt(minute, marks) }
 export function rememberSky(day: DayTimes, tz: number) { try { localStorage.setItem(SKY_KEY, JSON.stringify({tz, marks: marksOf(day)} satisfies Saved)) } catch { /* небо пойдёт по обычным часам */ } }
 export function paintSky() { document.documentElement.dataset.sky = skyNow() }

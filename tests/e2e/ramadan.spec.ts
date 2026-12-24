@@ -2,10 +2,11 @@ import {readFileSync} from 'node:fs'
 import {expect, test, type Page} from '@playwright/test'
 import {loadContent} from '../../src/content/load'
 import {ANSWER_GROUPS} from '../../src/content/schema'
+import {shelf} from '../../src/dua/shelves'
 import {LOOKS, saved, seed} from './helpers'
 
 // телефон в Лондоне, город Алматы (UTC+5): и время, и день обязаны быть по Алматы
-const {answers, duas} = loadContent('preview')
+const all = loadContent('preview'), {answers} = all, duas = shelf(all.duas, 'ramadan')
 const almaty = (when: string) => new Date(`${when}:00+05:00`)
 async function open(page: Page, when: string, p: object = {}, works = true) {
   await page.clock.setFixedTime(almaty(when))
