@@ -1,5 +1,5 @@
 'use client'
-import {useLayoutEffect, useRef, useState, ViewTransition, type MouseEvent} from 'react'
+import {useLayoutEffect, useRef, useState, type MouseEvent} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, PrayerGuide} from '@/content/schema'
 import {t} from '@/i18n/ru'
@@ -55,7 +55,7 @@ export function PrayerPlayer({guide, art, books, quran = false}: {guide: Marked<
     <Solo stage="prayer" closeHref="/namaz/" closeLabel={t.prayer.close} step={at + 1} total={steps.length} label={t.prayer.step(at + 1, steps.length)}>
       <div className="row head"><h1 className="kicker">{guide.title}</h1><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
       <article className="card two step" data-testid="step" onClick={tap}>
-        <ViewTransition name={`prayer-${guide.id}`} share="morph" default="none"><div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div></ViewTransition>
+        <div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div>
         <div className="say">
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
         <p className="arabic" lang="ar" dir="rtl">{mushaf(step.arabic)}</p>

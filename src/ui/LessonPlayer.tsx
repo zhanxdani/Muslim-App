@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {useLayoutEffect, useRef, useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, Lesson} from '@/content/schema'

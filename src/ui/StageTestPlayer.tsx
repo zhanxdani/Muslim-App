@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, StageTest} from '@/content/schema'

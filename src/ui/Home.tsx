@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {useRouter} from 'next/navigation'
 import {useEffect} from 'react'
 import {STAGES, type Stage} from '@/content/stages'
@@ -28,9 +28,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
   return (
     <div className="home">
       <h1 className="sr">{t.home.title}</h1>
-      <SkyBand land="none" className="hero">
-        <div className="playful-only"><Land /></div>
-        <div className="calm-only"><Hills /></div>
+      <SkyBand shared className="hero" view={<><div className="playful-only"><Land /></div><div className="calm-only"><Hills /></div></>}>
         <div className="wrap">
           <header className="playful-only hello">
             <p className="greeting">{p.start === 'curious' ? t.home.helloCurious : t.home.hello}</p>

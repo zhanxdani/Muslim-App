@@ -22,9 +22,11 @@
 @property --s1{syntax:"<color>";inherits:true;initial-value:#888}@property --s2{syntax:"<color>";inherits:true;initial-value:#888}@property --s3{syntax:"<color>";inherits:true;initial-value:#888}@property --on{syntax:"<color>";inherits:true;initial-value:#888}@property --orb{syntax:"<color>";inherits:true;initial-value:#888}@property --halo{syntax:"<color>";inherits:true;initial-value:#888}@property --cloud{syntax:"<color>";inherits:true;initial-value:#888}@property --m1{syntax:"<color>";inherits:true;initial-value:#888}@property --m2{syntax:"<color>";inherits:true;initial-value:#888}@property --m2-d{syntax:"<color>";inherits:true;initial-value:#888}@property --snow{syntax:"<color>";inherits:true;initial-value:#888}@property --forest{syntax:"<color>";inherits:true;initial-value:#888}@property --h1{syntax:"<color>";inherits:true;initial-value:#888}@property --h2{syntax:"<color>";inherits:true;initial-value:#888}@property --h3{syntax:"<color>";inherits:true;initial-value:#888}@property --water{syntax:"<color>";inherits:true;initial-value:#888}@property --foam{syntax:"<color>";inherits:true;initial-value:#888}@property --road{syntax:"<color>";inherits:true;initial-value:#888}@property --wall{syntax:"<color>";inherits:true;initial-value:#888}@property --wall-d{syntax:"<color>";inherits:true;initial-value:#888}@property --wall-l{syntax:"<color>";inherits:true;initial-value:#888}@property --dome{syntax:"<color>";inherits:true;initial-value:#888}@property --dome-d{syntax:"<color>";inherits:true;initial-value:#888}@property --dome-l{syntax:"<color>";inherits:true;initial-value:#888}@property --tile{syntax:"<color>";inherits:true;initial-value:#888}@property --glow{syntax:"<color>";inherits:true;initial-value:#888}@property --spruce{syntax:"<color>";inherits:true;initial-value:#888}@property --spruce-d{syntax:"<color>";inherits:true;initial-value:#888}
 @media(prefers-reduced-motion:no-preference){:root{transition:--s1 1.6s ease,--s2 1.6s ease,--s3 1.6s ease,--on 1.6s ease,--orb 1.6s ease,--halo 1.6s ease,--cloud 1.6s ease,--m1 1.6s ease,--m2 1.6s ease,--m2-d 1.6s ease,--snow 1.6s ease,--forest 1.6s ease,--h1 1.6s ease,--h2 1.6s ease,--h3 1.6s ease,--water 1.6s ease,--foam 1.6s ease,--road 1.6s ease,--wall 1.6s ease,--wall-d 1.6s ease,--wall-l 1.6s ease,--dome 1.6s ease,--dome-d 1.6s ease,--dome-l 1.6s ease,--tile 1.6s ease,--glow 1.6s ease,--spruce 1.6s ease,--spruce-d 1.6s ease}}
 
-.sky{position:relative;isolation:isolate;overflow:hidden;color:var(--on);background:linear-gradient(var(--s1),var(--s2) 46%,var(--s3) 80%);background:linear-gradient(in oklab,var(--s1),var(--s2) 46%,var(--s3) 80%);--ink:var(--on);--soft:var(--on);--line:color-mix(in srgb,var(--on) 32%,transparent)}
+.sky{position:relative;isolation:isolate;overflow:hidden;color:var(--on);--ink:var(--on);--soft:var(--on);--line:color-mix(in srgb,var(--on) 32%,transparent)}
 .sky>*{position:relative;z-index:1}
-.sky>.stars,.sky .land,.sky>.orb,.sky>.clouds{position:absolute;z-index:-1}
+/* небо с пейзажем лежит отдельным слоем: при переходе между экранами он перетекает сам, без надписей */
+.sky>.back{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 46%,var(--s3) 80%);background:linear-gradient(in oklab,var(--s1),var(--s2) 46%,var(--s3) 80%)}
+.back :is(.stars,.land,.orb,.clouds){position:absolute}
 .stars{inset:0 0 auto;width:100%;height:60%;fill:#fff;opacity:var(--stars)}
 .land{inset:auto 0 0;width:100%;height:100%;overflow:visible}.land.hills{height:min(46%,260px)}
 .glint{opacity:.7}
@@ -48,8 +50,9 @@
   .orb::before{animation:breathe 8s ease-in-out infinite}
   .stars{animation:twinkle 5s ease-in-out infinite}.stars+.stars{animation-delay:-2.5s}
   .glint{animation:glint 5s ease-in-out infinite}
-  [data-look=playful] .hero>.orb{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
-  .hero .land{animation:settle 1.1s cubic-bezier(.2,.7,.2,1) backwards}.hero .l1{--from:46px}.hero .l2,.hero .glint{--from:30px}.hero .l3{--from:18px}.hero .l4{--from:8px}
+  /* солнце встаёт, когда сайт открыли. Между экранами оно уже на небе */
+  [data-look=playful]:not([data-moved]) .hero .orb{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+  :root:not([data-moved]) .hero .land{animation:settle 1.1s cubic-bezier(.2,.7,.2,1) backwards}.hero .l1{--from:46px}.hero .l2,.hero .glint{--from:30px}.hero .l3{--from:18px}.hero .l4{--from:8px}
 }
 @keyframes drift{from{translate:-34% 0}to{translate:104% 0}}
 @keyframes breathe{50%{scale:1.13;opacity:.82}}
@@ -59,8 +62,8 @@
 @keyframes settle{from{translate:0 var(--from,0px)}}
 /* глубина: пока страницу листают, дальние слои отстают от ближних. Где браузер так не умеет, пейзаж просто стоит */
 @supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
-  .hero>.orb,.hero .land{animation-name:settle,sink;animation-duration:1.1s,auto;animation-timing-function:cubic-bezier(.2,.7,.2,1),linear;animation-fill-mode:backwards,both;animation-timeline:auto,scroll(root);animation-range:normal,0 700px}
-  [data-look=playful] .hero>.orb{animation-name:rise,sink;animation-duration:1.4s,auto}.hero>.orb{--sink:150px}.hero .l1{--sink:92px}.hero .l2,.hero .glint{--sink:46px}.hero .l3{--sink:18px}.hero .l4{--sink:0px}
+  .hero .orb,.hero .land,:root:not([data-moved]) .hero .land{animation-name:settle,sink;animation-duration:1.1s,auto;animation-timing-function:cubic-bezier(.2,.7,.2,1),linear;animation-fill-mode:backwards,both;animation-timeline:auto,scroll(root);animation-range:normal,0 700px}
+  [data-look=playful]:not([data-moved]) .hero .orb{animation-name:rise,sink;animation-duration:1.4s,auto}[data-moved] .hero :is(.orb,.land){animation-name:none,sink}.hero .orb{--sink:150px}.hero .l1{--sink:92px}.hero .l2,.hero .glint{--sink:46px}.hero .l3{--sink:18px}.hero .l4{--sink:0px}
 }}
 @keyframes sink{to{transform:translateY(var(--sink,0px))}}
 .shapes{position:absolute}

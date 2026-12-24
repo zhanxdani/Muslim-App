@@ -1,5 +1,5 @@
 import type {Metadata} from 'next'
-import Link from 'next/link'
+import Link from '@/ui/Go'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
 import {loadQuran} from '@/content/quran'

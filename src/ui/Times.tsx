@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {useState} from 'react'
 import {t} from '@/i18n/ru'
 import {TIMES, useProgress, type TimeId} from '@/progress/store'
@@ -65,7 +65,7 @@ export function TimesPage() {
   const picking = choosing || times.state === 'no-city'
   return (
     <>
-      <SkyBand land={picking ? 'land' : 'hills'} className={picking ? 'top pick' : 'top clock'}>
+      <SkyBand shared land={picking ? 'land' : 'hills'} className={picking ? 'top pick' : 'top clock'}>
         <div className="wrap"><h1>{t.times.title}</h1>{picking ? <><p>{t.city.text}</p><CityPicker focus={choosing} onPick={() => setChoosing(false)} /></> : <TimesBoard times={times} />}</div>
       </SkyBand>
       {!picking && <div className="wrap tools"><RamadanStrip times={times} always /><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></div>}

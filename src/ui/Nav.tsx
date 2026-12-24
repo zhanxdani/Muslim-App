@@ -1,4 +1,6 @@
-import Link from 'next/link'
+'use client'
+import {useLayoutEffect, useRef, useState} from 'react'
+import Link from './Go'
 import {t} from '@/i18n/ru'
 
 export type Tab = 'path' | 'prayer' | 'quran' | 'times' | 'wiki' | 'profile'
@@ -10,12 +12,43 @@ const TABS: {id: Tab; href: string; icon: string}[] = [
   {id: 'wiki', href: '/enciklopediya/', icon: 'M4 4h4v16H4zM8 4h4v16H8zM13.6 5l3.8-1 4 15.300-3.800 1z'},
   {id: 'profile', href: '/profil/', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6'},
 ]
+/** Где была метка, когда прежнее меню исчезло. Новое меню продолжает её путь с этого места. */
+let was: DOMRect | null = null
+/** Едет ли метка до вкладки. Движение считает видеочип, поэтому оно не замирает, пока собирается новый экран. */
+function fly(mark: HTMLElement, from: DOMRect, to: DOMRect, back = false) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const far = to.left - from.left, a = {translate: `${back ? -far : 0}px 0`}, b = {translate: `${back ? 0 : far}px 0`}
+  // на телефоне все вкладки одной ширины, на компьютере метка ещё и растягивается
+  const wide = Math.abs(to.width - from.width) > 1
+  mark.animate?.([wide ? {...a, width: `${from.width}px`} : a, wide ? {...b, width: `${to.width}px`} : b], {duration: 360, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: back ? 'none' : 'forwards'})
+}
+const LIT = 46
+/** Место метки внутри вкладки: на телефоне вокруг значка, на компьютере вся вкладка. */
+function seat(link: Element, mark: HTMLElement) {
+  const box = link.getBoundingClientRect(), small = mark.offsetWidth === LIT
+  return small ? new DOMRect(box.left + box.width / 2 - LIT / 2, box.top, LIT, box.height) : box
+}
 export function Nav({active}: {active?: Tab}) {
+  const mark = useRef<HTMLElement>(null), [to, setTo] = useState<Tab | null>(null)
+  useLayoutEffect(() => {
+    const el = mark.current
+    if (!el) return
+    if (was) fly(el, was, el.getBoundingClientRect(), true)
+    was = null
+    return () => { was = el.getBoundingClientRect() }
+  }, [])
+  const press = (id: Tab, link: Element) => {
+    if (id === active) return
+    setTo(id)
+    if (mark.current) fly(mark.current, mark.current.getBoundingClientRect(), seat(link, mark.current))
+  }
   return (
     <nav className="nav" aria-label={t.nav.label}>
       <img src="/icon.svg" alt="" width="44" height="44" />
       {TABS.map(({id, href, icon}) => (
-        <Link key={id} href={href} aria-current={id === active ? 'page' : undefined}>
+        <Link key={id} href={href} aria-current={id === active ? 'page' : undefined} data-lit={id === to ? '' : undefined} data-dim={to && id === active ? '' : undefined}
+          onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) press(id, e.currentTarget) }}>
+          {id === active && <i className="here" ref={mark} />}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
           {t.nav[id]}
         </Link>

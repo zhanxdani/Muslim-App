@@ -11,7 +11,7 @@ export default function WikiPage() {
   const rows = loadContent(config.mode).articles.map(({id, group, title, also, lead}) => ({id, group, title, also, lead}))
   return (
     <Shell active="wiki">
-      <SkyBand className="top"><div className="wrap"><h1>{t.wiki.title}</h1><p>{t.wiki.text}</p></div></SkyBand>
+      <SkyBand shared className="top"><div className="wrap"><h1>{t.wiki.title}</h1><p>{t.wiki.text}</p></div></SkyBand>
       {rows.length ? <Wiki rows={rows} /> : <div className="wrap"><p className="card">{t.wiki.soon}</p></div>}
     </Shell>
   )

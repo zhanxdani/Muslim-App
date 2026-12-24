@@ -44,9 +44,9 @@ ul{margin:6px 0 0;padding-left:20px}
 .nav img{display:none}
 .nav a{min-height:56px;display:grid;place-content:center;justify-items:center;gap:2px;text-decoration:none;font-size:min(.8125rem,3.5vw);color:var(--soft);border-radius:16px}
 .nav svg{width:24px;height:24px}
-.nav [aria-current]{color:var(--brand);font-weight:var(--w)}
-.nav [aria-current] svg{background:color-mix(in srgb,var(--brand) 16%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 16%,transparent),-10px 0 0 5px color-mix(in srgb,var(--brand) 0%,transparent);border-radius:9px}
-.top{background-image:linear-gradient(var(--s1),var(--s2) 62%,var(--s3) 96%);padding:28px 0 118px;--orb-size:54px;--orb-x:88%;--orb-y:34%}.top .wrap{display:grid;gap:8px}.top>.clouds,.clock>.clouds{opacity:calc(var(--cloudy)*.6)}.top>.land.hills{height:min(36%,150px)}@media(max-width:899px){.top{--shine-size:.9}}.top p{max-width:46ch}
+.nav a{position:relative;isolation:isolate}.nav a:is([aria-current],[data-lit]){color:var(--brand);font-weight:var(--w)}.nav a[data-dim]{color:var(--soft);font-weight:inherit}
+.nav .here{position:absolute;z-index:-1;top:3px;left:50%;width:46px;height:34px;margin-left:-23px;border-radius:13px;background:color-mix(in srgb,var(--brand) 17%,transparent)}
+.top>.back{background-image:linear-gradient(var(--s1),var(--s2) 62%,var(--s3) 96%)}.top{padding:28px 0 118px;--orb-size:54px;--orb-x:88%;--orb-y:34%}.top .wrap{display:grid;gap:8px}.top .clouds,.clock .clouds{opacity:calc(var(--cloudy)*.6)}.top .land.hills{height:min(36%,150px)}@media(max-width:899px){.top{--shine-size:.9}}.top p{max-width:46ch}
 [data-sky=fajr] .top,[data-sky=maghrib] .top{--orb-y:66%}
 /* карточка поверх неба: свои цвета, а не цвета неба */
 .sky :is(.city,.card,.times-list){--ink:var(--fg);--soft:var(--fg-soft);--line:var(--fg-line);color:var(--fg)}
@@ -58,9 +58,9 @@ ul{margin:6px 0 0;padding-left:20px}
   .nav a{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;font-size:1.02rem;font-weight:700;color:var(--on);border-radius:99px}
   .nav svg{width:21px;height:21px}
   .nav a:hover{background:color-mix(in srgb,var(--on) 12%,transparent)}
-  .nav [aria-current]{color:var(--s1);background:var(--on)}[data-look=playful]:is([data-sky=day],[data-sky=asr]) .nav [aria-current]{color:#fff}
-  .nav [aria-current] svg{background:none;box-shadow:none}
-  .top{padding:112px 0 clamp(190px,17vw,250px);--orb-size:72px;--orb-y:44%}.top>.land.hills{height:min(46%,260px)}
+  .nav a:is([aria-current],[data-lit]){color:var(--s1)}[data-look=playful]:is([data-sky=day],[data-sky=asr]) .nav a:is([aria-current],[data-lit]){color:#fff}.nav a[data-dim][data-dim]{color:var(--on)!important}
+  .nav .here{inset:0;width:auto;height:auto;margin:0;border-radius:99px;background:var(--on)}
+  .top{padding:112px 0 clamp(190px,17vw,250px);--orb-size:72px;--orb-y:44%}.top .land.hills{height:min(46%,260px)}
 }
 
 /* общие части */
@@ -84,9 +84,9 @@ ul{margin:6px 0 0;padding-left:20px}
 .choice input:focus-visible+span{outline:3px solid var(--no);outline-offset:2px}
 
 /* главная */
-.shell:has(.home){background:var(--far)}
+/* фон лежит на самой странице, а не на экране: иначе при переходе он закрыл бы небо */
+body{transition:background-color .44s ease}body:has(.home){background:var(--water-land)}
 [data-new] .home{visibility:hidden}
-.home{background:var(--water-land)}
 .hero{min-height:clamp(430px,64svh,560px)}
 .hero>div{position:static}
 .home .hero::after{content:"";position:absolute;inset:auto 0 -1px;z-index:0;height:clamp(20px,3.4vw,48px);background:var(--water-land);-webkit-mask:var(--wave) 0 0/100% 100% no-repeat;mask:var(--wave) 0 0/100% 100% no-repeat}
@@ -223,7 +223,7 @@ ul{margin:6px 0 0;padding-left:20px}
 .times-list [aria-current]{background:var(--star);color:#2b1d00;font-weight:var(--w)}[data-look=calm] .times-list [aria-current]{color:#0c2831}
 .clock{padding-bottom:28px}
 .clock{--orb-y:9%}[data-sky=fajr] .clock{--orb-x:20%;--orb-y:87%}[data-sky=maghrib] .clock{--orb-x:84%;--orb-y:87%}
-.clock,[data-look=calm] .hero{background-image:linear-gradient(var(--s1),var(--s2) 70%,var(--s3) 104%)}
+.clock>.back,[data-look=calm] .hero>.back{background-image:linear-gradient(var(--s1),var(--s2) 70%,var(--s3) 104%)}
 .clock .stars,[data-look=calm] .hero .stars{-webkit-mask:linear-gradient(90deg,transparent 42%,#000 70%);mask:linear-gradient(90deg,transparent 42%,#000 70%)}
 .clock .orb,[data-look=calm] .hero .orb{display:none}
 :is([data-sky=isha],[data-sky=fajr],[data-sky=maghrib]) .clock .orb,:is([data-sky=isha],[data-sky=fajr],[data-sky=maghrib])[data-look=calm] .hero .orb{display:block}
@@ -323,14 +323,31 @@ h2[tabindex]:focus{outline:none}
 @keyframes pop{from{opacity:0;scale:.5}}@keyframes good{40%{scale:1.03}}@keyframes wrong{20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}@keyframes unfold{from{opacity:0;translate:0 10px}}
 @keyframes ring{0%{opacity:.8;scale:1}70%,100%{opacity:0;scale:1.42}}@keyframes sway{0%,100%{rotate:-2.6deg}50%{rotate:2.8deg}}
 
-/* переход между экранами: новый экран проявляется поверх старого, меню стоит на месте, метка меню переезжает */
-.nav{view-transition-name:nav}.nav [aria-current]{view-transition-name:tab}
+/* Переход между экранами. Небо стоит на месте и само меняет высоту, содержимое едет в сторону нажатой вкладки,
+   урок раскрывается кругом из точки, куда нажали. Старая картинка нигде не ждёт: она уезжает вместе с новой. */
+:root{--gap:100vw;--flow:.44s;--glide:cubic-bezier(.24,.88,.22,1)}
+.nav{view-transition-name:nav}
 ::view-transition{pointer-events:none}
-::view-transition-group(nav){z-index:5}::view-transition-group(tab){z-index:6;animation-duration:.36s;animation-timing-function:cubic-bezier(.3,1.2,.4,1)}
-::view-transition-old(.page){animation:hold .32s both}::view-transition-new(.page){animation:arrive .32s cubic-bezier(.2,.7,.2,1) both}
-::view-transition-group(.morph){z-index:3;animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
-@keyframes hold{to{opacity:1}}@keyframes arrive{from{opacity:0;translate:0 12px}}
+::view-transition-group(root){z-index:0}
+::view-transition-group(.sky){z-index:1;animation-duration:var(--flow);animation-timing-function:var(--glide)}
+::view-transition-old(.sky),::view-transition-new(.sky){height:100%;object-fit:cover;object-position:50% 100%;animation-duration:calc(var(--flow)*.8)}
+::view-transition-group(.go-right),::view-transition-group(.go-left),::view-transition-group(.soft),::view-transition-group(.still){z-index:2}
+::view-transition-old(.go-right){animation:leave-left var(--flow) var(--glide) both}::view-transition-new(.go-right){animation:come-right var(--flow) var(--glide) both}
+::view-transition-old(.go-left){animation:leave-right var(--flow) var(--glide) both}::view-transition-new(.go-left){animation:come-left var(--flow) var(--glide) both}
+::view-transition-old(.soft){animation:melt .14s ease-in both}::view-transition-new(.soft){animation:arrive .34s .06s var(--glide) both}
+::view-transition-old(.still),::view-transition-new(.still){animation:hold .52s both}
+::view-transition-group(nav){z-index:5}::view-transition-old(nav){display:none}::view-transition-new(nav){animation:none}::view-transition-old(nav):only-child{display:block;animation:hold .52s both}
+::view-transition-group(.open),::view-transition-group(.shut){z-index:8}
+::view-transition-new(.open){animation:open .52s cubic-bezier(.45,.05,.2,1) both}::view-transition-old(.shut){animation:shut .46s cubic-bezier(.5,0,.3,1) both}
+@keyframes hold{to{opacity:1}}@keyframes melt{to{opacity:0}}@keyframes arrive{from{opacity:0;translate:0 14px}}
+@keyframes leave-left{to{translate:calc(var(--gap)*-1) 0;opacity:var(--gone,1)}}@keyframes come-right{from{translate:var(--gap) 0;opacity:var(--gone,1)}}
+@keyframes leave-right{to{translate:var(--gap) 0;opacity:var(--gone,1)}}@keyframes come-left{from{translate:calc(var(--gap)*-1) 0;opacity:var(--gone,1)}}
+@keyframes open{from{clip-path:circle(24px at var(--tap-x,50vw) var(--tap-y,60vh))}to{clip-path:circle(150vmax at var(--tap-x,50vw) var(--tap-y,60vh))}}
+@keyframes shut{from{clip-path:circle(150vmax at var(--tap-x,50vw) var(--tap-y,60vh))}to{clip-path:circle(0px at var(--tap-x,50vw) var(--tap-y,60vh))}}
+@media(min-width:760px){:root{--gap:120px;--gone:0;--flow:.4s}::view-transition-old(.go-right),::view-transition-old(.go-left){animation-duration:.13s;animation-timing-function:ease-in}::view-transition-new(.go-right),::view-transition-new(.go-left){animation-delay:.1s}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media(prefers-reduced-motion:no-preference){.nav a:active svg{scale:.82}.nav a svg{transition:scale .18s cubic-bezier(.3,1.6,.5,1)}.nav a[data-lit] svg{animation:hop .42s cubic-bezier(.3,1.4,.5,1)}}
+@keyframes hop{0%{scale:.82}45%{scale:1.16;translate:0 -3px}}
 
 /* первый запуск */
 .start{min-height:100dvh;display:flex;flex-direction:column;position:relative}
@@ -470,13 +487,13 @@ h2[tabindex]:focus{outline:none}
 
 /* рамадан: весь месяц на одном ночном небе */
 .moon{overflow:visible}.moon .dark{fill:color-mix(in srgb,var(--on) 9%,transparent)}.moon .lit{fill:var(--orb)}.moon .seas{fill:#8d7a4a;opacity:.2}
-.shell[data-sky=isha] .nav [aria-current]{color:var(--s1)}
-@media(max-width:899px){.shell[data-sky=isha] .nav [aria-current]{color:var(--brand)}}
-.ram{padding-bottom:150px}.ram>.orb{display:none}.ram .wrap{grid-template-columns:1fr auto;align-items:start;gap:4px 12px}
+.shell[data-sky=isha] .nav a:is([aria-current],[data-lit]){color:var(--s1)}
+@media(max-width:899px){.shell[data-sky=isha] .nav a:is([aria-current],[data-lit]){color:var(--brand)}}
+.ram{padding-bottom:150px}.ram .orb{display:none}.ram .wrap{grid-template-columns:1fr auto;align-items:start;gap:4px 12px}
 .ram .tonight{width:clamp(74px,22vw,96px);margin:-2px 4px 0 0;grid-area:1/2/3/3;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--orb) 42%,transparent))}
 .count{display:grid;gap:2px;justify-items:start;align-content:start;grid-column:1/-1;min-height:150px}.ram .count .big{font-size:clamp(3.1rem,2.3rem + 3.6vw,5rem);margin:2px 0 6px}.ram .count .word{font-size:clamp(2.3rem,1.8rem + 2.4vw,3.7rem);line-height:1.08}.count .chip{margin-top:10px}.count .small{margin-top:6px}
 .moons{grid-column:1/-1;margin-top:16px}.moons>div,.week{display:grid;grid-template-columns:repeat(7,1fr)}.week{max-width:none!important;font-size:.875rem;font-weight:700;text-align:center;margin-bottom:4px}.moons .small{align-self:center;padding-left:10px;text-wrap:balance}
-.ram>.stars{height:112px}.ram-day{scroll-margin:16px 0 calc(84px + env(safe-area-inset-bottom))}
+.ram .stars{height:112px}.ram-day{scroll-margin:16px 0 calc(84px + env(safe-area-inset-bottom))}
 .moons button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;padding:6px 0 5px;border-radius:16px;font-size:.875rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;transition:background .2s}
 .moons button>.moon{width:34px;height:34px;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}.moons button>span{padding:4px 5px 3px;border-radius:99px;border:1.5px solid transparent;white-space:nowrap}
 .moons [aria-pressed=true]{background:color-mix(in srgb,var(--on) 17%,transparent)}.moons [aria-pressed=true]>.moon{scale:1.14}
@@ -503,7 +520,7 @@ h2[tabindex]:focus{outline:none}
 .ram-strip .moon{flex:none;width:54px;height:54px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--orb) 45%,transparent))}.ram-strip>span{flex:1;display:grid;gap:2px;line-height:1.3;text-wrap:balance}.ram-strip b{font:400 1.3rem/1.15 var(--display)}.ram-strip .moon{margin-right:-2px}[data-look=calm] .ram-strip b{font-weight:600;font-size:1.25rem}.ram-strip .go{flex:none;width:22px;height:22px;transition:translate .2s}.ram-strip:hover .go{translate:4px 0}
 .tools>.ram-strip{width:100%;margin:0}.home>.ram-strip{margin-bottom:26px}
 @media(min-width:900px){
-  .ram{padding-bottom:210px}.ram>.stars{height:60%;-webkit-mask:radial-gradient(270px 150px at calc(50% - 340px) 230px,transparent 96%,#000),linear-gradient(90deg,#000 calc(50% - 50px),transparent calc(50% - 20px) calc(50% + 545px),#000 calc(50% + 570px)),linear-gradient(transparent 64px,#000 76px);-webkit-mask-composite:source-in;mask:radial-gradient(270px 150px at calc(50% - 340px) 230px,transparent 96%,#000),linear-gradient(90deg,#000 calc(50% - 50px),transparent calc(50% - 20px) calc(50% + 545px),#000 calc(50% + 570px)),linear-gradient(transparent 64px,#000 76px);mask-composite:intersect}.ram-day{scroll-margin-bottom:24px}.moons .small{padding-left:18px}.ram .wrap{grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-rows:auto auto 1fr;column-gap:56px}
+  .ram{padding-bottom:210px}.ram .stars{height:60%;-webkit-mask:radial-gradient(270px 150px at calc(50% - 340px) 230px,transparent 96%,#000),linear-gradient(90deg,#000 calc(50% - 50px),transparent calc(50% - 20px) calc(50% + 545px),#000 calc(50% + 570px)),linear-gradient(transparent 64px,#000 76px);-webkit-mask-composite:source-in;mask:radial-gradient(270px 150px at calc(50% - 340px) 230px,transparent 96%,#000),linear-gradient(90deg,#000 calc(50% - 50px),transparent calc(50% - 20px) calc(50% + 545px),#000 calc(50% + 570px)),linear-gradient(transparent 64px,#000 76px);mask-composite:intersect}.ram-day{scroll-margin-bottom:24px}.moons .small{padding-left:18px}.ram .wrap{grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-rows:auto auto 1fr;column-gap:56px}
   .ram h1,.ram .count{grid-column:1}.ram .tonight{grid-area:3/1;width:150px;align-self:end;margin:0 0 6px}.moons{grid-area:1/2/4/3;margin:0}
   .moons button{min-height:84px;font-size:.95rem;gap:6px}.moons button>.moon{width:46px;height:46px}.spark{right:calc(50% - 30px);width:17px;height:17px}.moons button:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}.moons [aria-pressed=true]{background:color-mix(in srgb,var(--on) 17%,transparent)!important}
   .ram-row{grid-template-columns:7fr 5fr;gap:24px;margin-top:-130px}.ram-row>.card{padding:28px}.ram-day dd{font-size:3.6rem}

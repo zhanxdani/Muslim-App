@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {useRef, useState, type CSSProperties} from 'react'
 import {t} from '@/i18n/ru'
 import {addDebt, markFast, owed, setOwed, useProgress, type Progress} from '@/progress/store'
@@ -117,7 +117,7 @@ export function RamadanTop({articles}: {articles: Ref[]}) {
   const usual = !today || today < month.first ? month.first : today > feast(month) ? month.last : today, chosen = picked && picked >= month.first && picked <= addDays(month.last, 1) ? picked : usual
   return (
     <>
-      <SkyBand className="top ram">
+      <SkyBand shared className="top ram">
         <div className="wrap">
           <h1>{r.title}</h1>
           <Moon className="tonight" seas date={today && today >= month.first && today <= month.last ? today : CRESCENT} />

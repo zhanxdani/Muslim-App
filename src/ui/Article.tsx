@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from './Go'
 import type {Marked} from '@/content/load'
 import {articleSources, poseArt, type Article, type Book} from '@/content/schema'
 import {t} from '@/i18n/ru'
@@ -35,7 +35,7 @@ export function ArticleView({article: a, near, books, art, quran}: {article: Mar
   const from = quran ? `enciklopediya/${a.id}` : undefined, {ayah, hadith, note} = a.proof, parts = [a.what, a.how, a.why], first = parts.findIndex(p => p.pose)
   return (
     <Shell active="wiki">
-      <SkyBand className="top"><div className="wrap">
+      <SkyBand shared className="top"><div className="wrap">
         <Link className="up" href="/enciklopediya/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>{t.wiki.back}</Link>
         <h1>{a.title}</h1>
       </div></SkyBand>

@@ -2,7 +2,7 @@
 /* Пейзаж приложения. Людей, животных и надписей здесь нет, это оформление, а не учебный рисунок.
    Все цвета берутся из неба (см. scene.css), поэтому одна картинка живёт и на рассвете, и ночью.
    Пейзаж собран из слоёв: дальние едут медленнее ближних, когда страницу листают. */
-import {useId, type ReactNode} from 'react'
+import {useId, useLayoutEffect, useRef, ViewTransition, type ReactNode} from 'react'
 import {Fade, mix} from './Fade'
 import {land, type P} from './shape'
 
@@ -101,18 +101,29 @@ export function Hills() {
   )
 }
 const STARS = [[60, 40, 2], [180, 120, 1.4], [260, 60, 1.8], [340, 150, 1.2], [430, 34, 1.6], [520, 96, 2.2], [610, 46, 1.3], [690, 130, 1.7], [780, 70, 1.4], [860, 28, 2], [930, 140, 1.3], [1010, 62, 1.8], [1100, 110, 1.4], [1190, 40, 1.7], [1290, 90, 2.1], [1380, 140, 1.4], [120, 210, 1.2], [470, 200, 1.3], [830, 190, 1.2], [1240, 200, 1.4], [560, 170, 1.1], [980, 210, 1.5], [310, 230, 1.1], [1060, 180, 1], [90, 90, .9], [225, 20, 1], [390, 90, .8], [575, 20, .9], [655, 85, .8], [735, 24, 1], [815, 120, .8], [905, 84, .9], [1055, 24, .8], [1145, 72, .9], [1240, 130, .8], [1335, 36, 1], [1410, 60, .9]] as const
-/** Небо со светилом, звёздами и облаками. children стоят поверх. */
-export function SkyBand({land = 'hills', className = '', sky, children}: {land?: 'land' | 'hills' | 'river' | 'none'; className?: string; sky?: string; children?: ReactNode}) {
-  const k = useId()
-  return (
-    <div className={`sky ${className}`} data-sky={sky}>
+/** Бесконечные движения неба идут по одним часам: на новом экране облака там же, где были на прежнем. */
+const LOOPS = ['drift', 'breathe', 'twinkle', 'glint']
+/**
+ * Небо со светилом, звёздами и облаками. children стоят поверх.
+ * shared: главное небо экрана. При переходе оно не уезжает вместе с содержимым, а перетекает в небо следующего экрана. view: пейзаж вместо обычного.
+ */
+export function SkyBand({land = 'hills', className = '', sky, shared = false, view, children}: {land?: 'land' | 'hills' | 'river'; className?: string; sky?: string; shared?: boolean; view?: ReactNode; children?: ReactNode}) {
+  const k = useId(), back = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => { if (shared) for (const a of back.current?.getAnimations?.({subtree: true}) ?? []) if (LOOPS.includes((a as CSSAnimation).animationName)) a.startTime = 0 }, [shared])
+  const scene = (
+    <div className="back" ref={back}>
       {[0, 1].map(half => <svg key={half} className="stars" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">{STARS.map(([x, y, r], i) => i % 2 === half && <circle key={i} cx={x} cy={y} r={r} />)}</svg>)}
       <span className="orb" aria-hidden="true" />
       <div className="clouds" aria-hidden="true">
         <svg width="0" height="0"><defs><Fade id={k} tones={[[0, 'var(--cloud)'], [.45, 'var(--cloud)', .9], [1, 'var(--cloud)', .12]]} /></defs></svg>
         {[0, 1, 2, 3].map(i => <span key={i}><svg viewBox="0 0 152 68"><Copy id="cloud" fill={`url(#${k})`} /></svg></span>)}
       </div>
-      {land === 'land' ? <Land /> : land === 'hills' ? <Hills /> : land === 'river' ? <River /> : null}
+      {view ?? (land === 'land' ? <Land /> : land === 'river' ? <River /> : <Hills />)}
+    </div>
+  )
+  return (
+    <div className={`sky ${className}`} data-sky={sky}>
+      {shared ? <ViewTransition name="sky" share="sky" default="none">{scene}</ViewTransition> : scene}
       {children}
     </div>
   )

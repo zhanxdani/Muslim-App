@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from './Go'
 import {t} from '@/i18n/ru'
 import {useToday} from '@/progress/useToday'
 import {monthDays, monthFor, MONTHS} from '@/ramadan/dates'

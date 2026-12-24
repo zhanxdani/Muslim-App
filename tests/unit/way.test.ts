@@ -1,0 +1,34 @@
+import {describe, expect, it} from 'vitest'
+import {wayOf} from '../../src/ui/way'
+
+describe('куда едет экран', () => {
+  it('вкладки едут в сторону нажатой', () => {
+    expect(wayOf('/', '/koran/')).toBe('right')
+    expect(wayOf('/profil/', '/namaz/')).toBe('left')
+    expect(wayOf('/vremya/', '/')).toBe('left')
+  })
+  it('урок, намаз и сура раскрываются из точки нажатия и сворачиваются обратно', () => {
+    expect(wayOf('/', '/urok/purity-02/')).toBe('in')
+    expect(wayOf('/namaz/', '/namaz/fajr/#r1-fatiha')).toBe('in')
+    expect(wayOf('/koran/', '/koran/sura/?s=2&a=255')).toBe('in')
+    expect(wayOf('/', '/stupen/faith/proverka/')).toBe('in')
+    expect(wayOf('/urok/purity-02/', '/')).toBe('out')
+    expect(wayOf('/namaz/fajr/', '/namaz/')).toBe('out')
+  })
+  it('вглубь раздела вправо, назад к разделу влево', () => {
+    expect(wayOf('/enciklopediya/', '/enciklopediya/omovenie/')).toBe('right')
+    expect(wayOf('/enciklopediya/omovenie/', '/enciklopediya/')).toBe('left')
+    expect(wayOf('/enciklopediya/omovenie/', '/enciklopediya/azan/')).toBe('right')
+    expect(wayOf('/', '/ramadan/')).toBe('right')
+    expect(wayOf('/ramadan/', '/vremya/')).toBe('left')
+  })
+  it('из урока в аят едет вправо, обратно влево', () => {
+    expect(wayOf('/urok/faith-01/', '/koran/sura/?s=2&iz=urok/faith-01')).toBe('right')
+    expect(wayOf('/koran/sura/', '/urok/faith-01/')).toBe('left')
+    expect(wayOf('/koran/sura/', '/koran/sura/?s=3')).toBe('right')
+  })
+  it('без косой черты в конце и на том же адресе работает так же', () => {
+    expect(wayOf('/namaz', '/koran')).toBe('right')
+    expect(wayOf('/koran/', '/koran/')).toBe('right')
+  })
+})
