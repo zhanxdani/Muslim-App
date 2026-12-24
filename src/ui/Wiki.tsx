@@ -7,6 +7,7 @@ import {articleUrl} from '@/wiki/links'
 import {findArticles, type Row} from '@/wiki/search'
 import {Still} from './scene/Shelves'
 import {useAsked} from './useAsked'
+import {ZakatStrip} from './zakat/ZakatStrip'
 
 type Item = Row & {group: Group}
 const GROUPS = Object.keys(t.wiki.groups) as Group[]
@@ -22,7 +23,7 @@ function Shelf({group, list}: {group: Group; list: Item[]}) {
   )
 }
 /** Полки со статьями. Пока человек ищет, вместо полок стоят ответы. */
-export function Wiki({rows}: {rows: Item[]}) {
+export function Wiki({rows, zakat}: {rows: Item[]; zakat: boolean}) {
   const {q, ask, box} = useAsked(), id = useId(), asked = useDeferredValue(q).trim(), list = findArticles(asked, rows)
   return (
     <div className="wrap wiki">
@@ -34,7 +35,10 @@ export function Wiki({rows}: {rows: Item[]}) {
       {asked ? (
         <ul className="answers">{list.map(a => <li key={a.id}><Link href={articleUrl(a.id)} prefetch={false}><b>{a.title}</b><span>{a.lead}</span></Link></li>)}</ul>
       ) : (
-        <div className="shelves">{GROUPS.flatMap(g => { const on = rows.filter(a => a.group === g); return on.length ? <Shelf key={g} group={g} list={on} /> : [] })}</div>
+        <>
+          {zakat && <ZakatStrip always />}
+          <div className="shelves">{GROUPS.flatMap(g => { const on = rows.filter(a => a.group === g); return on.length ? <Shelf key={g} group={g} list={on} /> : [] })}</div>
+        </>
       )}
     </div>
   )

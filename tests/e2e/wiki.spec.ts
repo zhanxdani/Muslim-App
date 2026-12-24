@@ -13,7 +13,7 @@ test('список: все статьи стоят по полкам, поиск
   await page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Статьи'}).click()
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Энциклопедия')
   const links = page.getByRole('main').getByRole('link')
-  await expect(links).toHaveCount(articles.length)
+  await expect(page.locator('.shelves').getByRole('link')).toHaveCount(articles.length)
   await expect(page.getByRole('region', {name: 'Чистота'}).getByRole('link')).toHaveText(articles.filter(a => a.group === 'purity').map(a => a.title))
   const find = page.getByRole('searchbox', {name: 'Что вы хотите узнать?'})
   await find.fill('вуду')
@@ -22,7 +22,7 @@ test('список: все статьи стоят по полкам, поиск
   await find.fill('автобус')
   await expect(page.getByText(/^Ничего не нашлось/)).toBeVisible()
   await find.fill('')
-  await expect(links).toHaveCount(articles.length)
+  await expect(page.locator('.shelves').getByRole('link')).toHaveCount(articles.length)
 })
 test('после статьи кнопка браузера «назад» возвращает к тем же результатам поиска', async ({page}) => {
   await seed(page, {})

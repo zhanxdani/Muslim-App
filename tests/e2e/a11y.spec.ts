@@ -20,6 +20,12 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['дуа по одному', '/dua/hard/'], ['дуа со счётом', '/dua/after/', async p => { await p.getByTestId('main').click(); await p.getByText('1 из 3').first().waitFor() }], ['чётки', '/dua/chetki/', p => p.getByTestId('main').click()],
   ['кибла', '/kibla/', p => p.getByText('Стою чуть в стороне от киблы').click()],
   ['кибла с компасом', '/kibla/', async p => { await p.locator('.dial').waitFor(); await p.evaluate(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), {alpha: 30, beta: 3, gamma: 2, absolute: true}))); await p.getByText(/^Повернитесь/).first().waitFor() }],
+  ['закят', '/zakyat/'],
+  ['закят с итогом', '/zakyat/', async p => {
+    await p.getByLabel('Деньги', {exact: true}).fill('4200000'); await p.getByLabel('Золото, граммов').fill('20'); await p.getByRole('button', {name: 'Добавить другую пробу'}).first().click()
+    await p.getByText(/^Цена грамма/).click(); await p.getByLabel('Когда у вас набрался нисаб?').fill('2025-06-10'); await p.getByRole('radio', {name: 'Лошади'}).check(); await p.locator('.zak-asks summary').first().click()
+  }],
+  ['закят, нисаба нет', '/zakyat/', async p => { await p.getByLabel('Деньги', {exact: true}).fill('900000'); await p.getByLabel('Сколько голов').fill('45') }],
   ['не найдено', '/net-takoy/'],
 ]
 for (const look of LOOKS) for (const [name, url, act] of SCREENS)

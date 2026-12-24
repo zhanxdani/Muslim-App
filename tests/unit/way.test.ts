@@ -36,6 +36,12 @@ describe('куда едет экран', () => {
     expect(wayOf('/vremya/', '/kibla/')).toBe('left')
     expect(wayOf('/', '/kibla/')).toBe('right')
   })
+  it('«Закят» лежит внутри «Статей»', () => {
+    expect(wayOf('/enciklopediya/', '/zakyat/')).toBe('right')
+    expect(wayOf('/zakyat/', '/enciklopediya/')).toBe('left')
+    expect(wayOf('/', '/zakyat/')).toBe('right')
+    expect(wayOf('/profil/', '/zakyat/')).toBe('left')
+  })
   it('из урока в аят едет вправо, обратно влево', () => {
     expect(wayOf('/urok/faith-01/', '/koran/sura/?s=2&iz=urok/faith-01')).toBe('right')
     expect(wayOf('/koran/sura/', '/urok/faith-01/')).toBe('left')

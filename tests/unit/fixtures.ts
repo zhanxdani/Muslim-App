@@ -35,3 +35,16 @@ export const answer = () => ({
   sources: [...src, fatwa], madhhab: 'hanafi', lang: 'ru', review: null as unknown,
 })
 export const dua = () => ({id: 'dua-iftar', places: [{group: 'ramadan', order: 1}] as object[], title: 'Перед ифтаром', when: 'Когда сел', arabic: 'ذَهَبَ الظَّمَأُ', translit: 'Захаба з-замау', translation: 'Прошла жажда', sources: src, lang: 'ru', review: null as unknown})
+/** Правила закята: числа и подсказки, которые проверяет имам. */
+export const zakat = () => ({
+  id: 'zakyat-raschet', madhhab: 'hanafi', lang: 'ru', review: null as unknown,
+  nisab: {gold: 85, silver: 595, fineness: 585, part: 40, text: 'Нисаб', sources: src},
+  fields: ['money', 'gold', 'silver', 'goods', 'lent', 'debts'].map(id => ({id, title: id, hint: 'Подсказка', sources: src})),
+  skip: {title: 'Не считайте', points: ['Дом', 'Одежду'], sources: src},
+  year: {text: 'Лунный год', sources: src},
+  herd: {
+    text: 'Скот на пастбище', horses: 'Лошади', camels: {rows: [[5, 'одна овца'], [25, 'верблюдица']], last: 120, over: 'Спросите имама'}, sheep: {name: 'Овца', note: 'Вместе с козами', rows: [[40, 1], [121, 2]], step: 100}, cattle: {names: ['Телёнок', 'Постарше'], note: 'Вместе с быками', one: 30, two: 40},
+    pay: 'Можно деньгами', sources: src,
+  },
+  give: {yes: ['Бедным', 'Должникам'], no: ['Родителям', 'Детям'], how: ['Решите в сердце', 'Отдайте'], sources: src},
+})

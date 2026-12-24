@@ -12,6 +12,8 @@ export const BASE = 'put.base'
 export const TIMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
 export type TimeId = (typeof TIMES)[number]
 
+/** Раньше этого дня нисаб не набирали: такая дата в файле испорчена. */
+export const FIRST = '1950-01-01'
 const day = z.iso.date(), whole = z.int().check(z.nonnegative())
 /** Сура и аят: «2:255». */
 const place = z.string().check(z.regex(/^([1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d{0,2}$/))
@@ -40,6 +42,8 @@ const Progress = z.object({
   fasts: z.record(day, z.enum(['kept', 'missed'])),
   /** Поправка к числу пропущенных дней: прошлые годы прибавляют, восполненные дни убавляют. */
   debt: z.int(),
+  /** День, когда набрался нисаб: от него считают лунный год. Самих сумм нигде нет. */
+  zakat: z.nullable(day.check(z.refine(d => d >= FIRST && Date.parse(d) <= Date.now() + 864e5))),
   /** Цель на день в опыте. */
   goal: z.union([z.literal(10), z.literal(20), z.literal(30)]),
   /** Вопросы уроков, где была ошибка: «урок/вопрос». Они первыми приходят в повторении. */
@@ -48,7 +52,7 @@ const Progress = z.object({
   reviews: z.record(day, whole),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, goal: 10, weak: [], reviews: {}}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
 
 /** Опыт даётся только за знания. */
 export const XP = {lesson: 10, test: 30, review: 10, reviewsADay: 3} as const

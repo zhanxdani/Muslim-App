@@ -37,8 +37,14 @@ test('после статей о посте предложен раздел «Р
 test('после статей о дуа и зикре предложен раздел со словами', () => {
   for (const id of ['dua', 'zikr']) expect(around({...article(), id}, {lessons, articles: [], guides: []}).tools).toEqual([{href: '/dua/', label: 'Открыть раздел «Дуа и зикр»'}])
 })
+test('после статьи о закяте предложен расчёт, если его правила открыты в этой сборке', () => {
+  const near = (zakat: boolean) => around({...article(), id: 'zakyat'}, {lessons, articles: [], guides: [], zakat}).tools
+  expect(near(true)).toEqual([{href: '/zakyat/', label: 'Посчитать закят'}])
+  expect(near(false)).toEqual([])
+})
 test('из суры можно вернуться в статью', () => {
   expect(backTo('enciklopediya/omovenie')).toBe('/enciklopediya/omovenie/')
   expect(backTo('ramadan')).toBe('/ramadan/')
+  expect(backTo('zakyat')).toBe('/zakyat/')
   expect(['ramadan/x', '/ramadan', 'ramadan//example.com', 'profil'].map(backTo)).toEqual([null, null, null, null])
 })

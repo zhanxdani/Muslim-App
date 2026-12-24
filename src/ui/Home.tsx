@@ -17,10 +17,11 @@ import {useSky} from './scene/useSky'
 import {GoalBar, Stats} from './Tally'
 import {TimesBoard, TimesChip} from './Times'
 import {useTimes} from './useTimes'
+import {ZakatStrip} from './zakat/ZakatStrip'
 
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number; steps: number}
 
-export function Home({lessons, tests, cub, duas}: {lessons: LessonLink[]; tests: Stage[]; cub?: string; duas: DuaGroup[]}) {
+export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[]; tests: Stage[]; cub?: string; duas: DuaGroup[]; zakat: boolean}) {
   const [p] = useProgress(), ready = useReady(), wait = useWait(), router = useRouter(), times = useTimes(), today = useToday()
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
@@ -55,7 +56,7 @@ export function Home({lessons, tests, cub, duas}: {lessons: LessonLink[]; tests:
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
-      <div className="strips">{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} /></div>
+      <div className="strips">{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage), done = own.filter(l => p.done[l.id]).length
         return (

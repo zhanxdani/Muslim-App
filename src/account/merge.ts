@@ -24,7 +24,8 @@ const earliest = (_: unknown, m?: string, t?: string) => (!m ? t : !t || m < t ?
  * Пройденное не пропадает никогда, снятые отметки не возвращаются.
  */
 export function merge(base: Shared | null, mine: Shared, theirs: Shared): Shared {
-  const was = base ?? shared(emptyProgress)
+  // запись прошлой встречи могла сделать старая версия: полей, которых она не знала, в ней нет
+  const was = {...shared(emptyProgress), ...base}
   const one = <K extends keyof Shared>(k: K) => pick(was[k], mine[k], theirs[k], () => (base ? mine[k] : theirs[k]))
   const done = byKey({}, mine.done, theirs.done, earliest), fasts = byKey(was.fasts, mine.fasts, theirs.fasts, (_, m, t) => m ?? t)
   // урок закончили на одном из устройств: место, где остановились, больше не нужно
@@ -40,7 +41,7 @@ export function merge(base: Shared | null, mine: Shared, theirs: Shared): Shared
     weak: pick(was.weak, mine.weak, theirs.weak, () => set(was.weak, mine.weak, theirs.weak).sort()),
     reviews: byKey(was.reviews, mine.reviews, theirs.reviews, (w = 0, m = 0, t = 0) => (base ? m + t - w : Math.max(m, t))),
     debt: Math.max(debt, -Object.values(fasts).filter(x => x === 'missed').length) || 0,
-    look: one('look'), sex: one('sex'), start: one('start'), reading: one('reading'), goal: one('goal'), xp: 0,
+    look: one('look'), sex: one('sex'), start: one('start'), reading: one('reading'), goal: one('goal'), zakat: one('zakat'), xp: 0,
   }
   return {...now, xp: Math.max(mine.xp, theirs.xp, xpEarned({...emptyProgress, ...now}))}
 }

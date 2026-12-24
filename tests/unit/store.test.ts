@@ -69,6 +69,10 @@ const fresh = async () => { vi.resetModules(); return (await import('@/progress/
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
+test('день закята из испорченного файла не принимается: от года 9999 счёт лет подвешивал экран', () => {
+  for (const zakat of ['9999-12-31', '0002-01-15', '1949-12-31', 'вчера']) expect(importProgress(JSON.stringify({...p0, zakat})), zakat).toBeNull()
+  expect(importProgress(JSON.stringify({...p0, zakat: '2026-01-15'}))!.zakat).toBe('2026-01-15')
+})
 test('прогресс сохраняется и читается после перезапуска', async () => {
   const a = renderHook(await fresh())
   act(() => a.result.current[1](p => completeLesson(p, 'purity-02', d)))

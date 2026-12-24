@@ -6,7 +6,10 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as co
 export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'] as const
 /** Полки ответов о посте и их итоги: пост в силе, пост нарушен, пост прерывают, спросить имама. */
 export const FAST_GROUPS = ['food', 'health', 'care', 'day'] as const
-export const ANSWER_GROUPS = [...FAST_GROUPS, 'qibla'] as const
+export const ANSWER_GROUPS = [...FAST_GROUPS, 'qibla', 'zakat'] as const
+const onFast = (group: string) => FAST_GROUPS.includes(group as never)
+/** Строки расчёта закята в том порядке, в котором они стоят на странице. */
+export const ZAKAT_FIELDS = ['money', 'gold', 'silver', 'goods', 'lent', 'debts'] as const
 export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
 /** Полки дуа в том порядке, в котором они стоят в разделе. */
 export const DUA_GROUPS = ['morning', 'evening', 'sleep', 'after', 'mosque', 'home', 'food', 'hard', 'people', 'ask', 'forgive', 'zikr', 'ramadan'] as const
@@ -20,8 +23,8 @@ export const Source = z.discriminatedUnion('kind', [
   z.strictObject({kind: z.literal('quran'), sura: z.number().int().min(1).max(114), aya: z.string().regex(/^\d+(-\d+)?$/)}),
   z.strictObject({kind: z.literal('hadith'), collection: text, number: text, quote: text.optional()}),
   z.strictObject({kind: z.literal('book'), bookId: id, page: text, quote: text.optional()}),
-  /** Ответ ДУМК: только с его сайтов. */
-  z.strictObject({kind: z.literal('fatwa'), title: text, url: z.url().regex(/^https:\/\/([a-z]+\.)?(muftyat|fatua)\.kz\//), quote: text.optional()}),
+  /** Ответ ДУМК: только с его сайтов и сайта его фонда «Зекет». */
+  z.strictObject({kind: z.literal('fatwa'), title: text, url: z.url().regex(/^https:\/\/(([a-z]+\.)?(muftyat|muftiyat|fatua)\.kz|zeket\.online)\//), quote: text.optional()}),
 ])
 const sources = z.array(Source).min(1)
 const BySex = z.strictObject({male: text, female: text})
@@ -68,7 +71,7 @@ export const Article = z.strictObject({
 export const Answer = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS).optional(), short: text.max(140), body: text, also: z.array(text),
   sources, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
-}).refine(a => (a.group === 'qibla') === (a.verdict === undefined), {path: ['verdict'], message: 'итог нужен ответам о посте и лишний у ответов о кибле'})
+}).refine(a => onFast(a.group) === (a.verdict !== undefined), {path: ['verdict'], message: 'итог нужен ответам о посте и лишний у остальных'})
 /** Место дуа на полке. repeat: сколько раз говорят здесь, when: повод, если на этой полке он свой. */
 const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().int().positive(), repeat: z.number().int().min(2).max(100).optional(), when: text.optional()})
 /**
@@ -78,6 +81,26 @@ const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().in
 export const Dua = z.strictObject({
   id, title: text, when: text, also: z.array(text).optional(), arabic: text, translit: text, translation: text, note: text.optional(), sources, lang: z.literal('ru'), review: Review,
   places: z.array(DuaPlace).min(1).refine(p => new Set(p.map(x => x.group)).size === p.length, {message: 'полка названа дважды'}),
+})
+const whole = z.number().int().positive()
+const rising = (rows: [number, unknown][]) => rows.every(([n], i) => !i || n > rows[i - 1]![0])
+/** Правила закята: по ним считает страница. nisab: граммы, проба для нисаба в деньгах и какую часть отдают. herd: сколько отдают со скота на пастбище. */
+export const Zakat = z.strictObject({
+  id, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+  nisab: z.strictObject({gold: whole, silver: whole, fineness: whole.max(1000), part: whole, text, sources}),
+  fields: z.array(z.strictObject({id: z.enum(ZAKAT_FIELDS), title: text, hint: text, sources})).refine(f => f.map(x => x.id).join() === ZAKAT_FIELDS.join(), {message: 'нужны все строки расчёта по порядку'}),
+  skip: z.strictObject({title: text, points: z.array(text).min(2), sources}),
+  year: z.strictObject({text, sources}),
+  herd: z.strictObject({
+    text, horses: text, pay: text, sources,
+    /** С какого числа голов сколько отдают, step: дальше ещё одна за каждые столько голов. */
+    sheep: z.strictObject({name: text, note: text, rows: z.array(z.tuple([whole, whole])).min(1).refine(rising, {message: 'числа идут по возрастанию'}), step: whole}),
+    /** За каждые one голов одно животное, за каждые two другое, постарше. */
+    cattle: z.strictObject({names: z.tuple([text, text]), note: text, one: whole, two: whole}),
+    /** last: где кончается таблица, over: что сказать дальше. */
+    camels: z.strictObject({rows: z.array(z.tuple([whole, text])).min(1).refine(rising, {message: 'числа идут по возрастанию'}), last: whole, over: text}),
+  }),
+  give: z.strictObject({yes: z.array(text).min(2), no: z.array(text).min(2), how: z.array(text).min(2), sources}),
 })
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
@@ -106,8 +129,10 @@ export type ArticleView = z.infer<typeof View>
 export type Answer = z.infer<typeof Answer>
 export type FastAnswer = Answer & {group: (typeof FAST_GROUPS)[number]; verdict: Verdict}
 /** Ответы о посте: для «Рамадана» и листа имаму. */
-export const aboutFast = <A extends Answer>(all: A[]) => all.filter((a): a is A & FastAnswer => a.group !== 'qibla')
+export const aboutFast = <A extends Answer>(all: A[]) => all.filter((a): a is A & FastAnswer => onFast(a.group))
 export type Dua = z.infer<typeof Dua>
+export type Zakat = z.infer<typeof Zakat>
+export const zakatParts = (z: Pick<Zakat, 'nisab' | 'fields' | 'skip' | 'year' | 'herd' | 'give'>): {sources: Source[]}[] => [z.nisab, ...z.fields, z.skip, z.year, z.herd, z.give]
 export type DuaGroup = (typeof DUA_GROUPS)[number]
 export type Verdict = (typeof VERDICTS)[number]
 export type Group = (typeof GROUPS)[number]

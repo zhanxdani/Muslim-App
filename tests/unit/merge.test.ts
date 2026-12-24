@@ -30,6 +30,13 @@ test('снятая отметка не возвращается', () => {
 test('настройку берём с того устройства, где её меняли', () => {
   expect(join(base, {...base, goal: 20}, {...base, look: 'calm'})).toMatchObject({goal: 20, look: 'calm'})
   expect(join(base, {...base, goal: 20}, {...base, goal: 30}).goal).toBe(20)
+  expect(join(base, {...base, zakat: '2026-03-01'}, base).zakat).toBe('2026-03-01')
+  expect(join({...base, zakat: '2026-03-01'}, {...base, zakat: null}, {...base, zakat: '2026-03-01'}).zakat).toBeNull()
+})
+test('запись прошлой встречи сделала старая версия, нового поля в ней нет: чужое новое не стирается', () => {
+  const {zakat: _z, goal: _g, fasts: _f, ...old} = shared(base)
+  const now = merge(old as never, shared(base), shared({...base, zakat: '2026-03-01', goal: 20, fasts: {[d1]: 'missed'}}))
+  expect(now).toMatchObject({zakat: '2026-03-01', goal: 20, fasts: {[d1]: 'missed'}})
 })
 test('место в уроке: дальше из двух, у пройденного урока его нет', () => {
   const at = (n: number, id = 'intro-02') => ({...base, at: {[id]: n}})

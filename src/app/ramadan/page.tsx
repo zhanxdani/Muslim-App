@@ -14,7 +14,7 @@ import {RamadanTop} from '@/ui/Ramadan'
 import {Report} from '@/ui/Report'
 import {Shell} from '@/ui/Shell'
 import {Sources} from '@/ui/Sources'
-import {articleUrl} from '@/wiki/links'
+import {articleUrl, TOOLS} from '@/wiki/links'
 
 const r = t.ramadan, LESSON = 'life-01', MORE = ['post', 'vospolnenie-posta', 'taravih', 'noch-kadyr', 'sadaka', 'oraza-ayt']
 export const metadata: Metadata = {title: r.title, description: r.text}
@@ -54,6 +54,7 @@ export default function RamadanPage() {
               <ul className="often">
                 {lesson && <li><Link href={`/urok/${lesson.id}/`} prefetch={false}>{r.lesson(lesson.title)}</Link></li>}
                 {articles.map(a => <li key={a.id}><Link href={articleUrl(a.id)} prefetch={false}>{a.title}</Link></li>)}
+                {all.zakat && <li><Link href={TOOLS.zakyat!.href} prefetch={false}>{TOOLS.zakyat!.label}</Link></li>}
               </ul>
             </section>
           )}
