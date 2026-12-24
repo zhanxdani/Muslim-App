@@ -38,6 +38,9 @@ describe('куда едет экран', () => {
   })
   it('«Закят» лежит внутри «Статей»', () => {
     expect(wayOf('/enciklopediya/', '/zakyat/')).toBe('right')
+    expect(wayOf('/enciklopediya/', '/vblizi/')).toBe('right')
+    expect(wayOf('/vblizi/', '/enciklopediya/')).toBe('left')
+    expect(wayOf('/', '/vblizi/')).toBe('right')
     expect(wayOf('/zakyat/', '/enciklopediya/')).toBe('left')
     expect(wayOf('/', '/zakyat/')).toBe('right')
     expect(wayOf('/profil/', '/zakyat/')).toBe('left')

@@ -38,6 +38,9 @@ test('после первого открытия без сети работаю�
   await expect(page.getByText('Сухур до')).toBeVisible()
   await page.goto('/kibla/')
   await expect(page.getByText('Кибла: запад, ближе к югу, 247°')).toBeVisible()
+  // объёмная модель тоже лежит в запасе: без сети она оживает
+  await page.goto('/vblizi/#mosque')
+  await expect(page.locator('.stage[data-state=live]')).toHaveAttribute('data-model', 'mosque')
   await page.goto('/zakyat/')
   await page.getByLabel('Деньги', {exact: true}).fill('4200000')
   await expect(page.locator('.zak-sum')).toContainText('105 000')

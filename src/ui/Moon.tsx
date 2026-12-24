@@ -3,6 +3,8 @@ import {moonAge, moonPath} from '@/ramadan/moon'
 
 /** Вечер в Казахстане: в это время на луну и смотрят. */
 const evening = (date: string) => new Date(`${date}T14:00:00Z`)
+/** Сколько дней луне вечером этого дня: для объёмной луны. */
+export const ageAt = (date: string) => moonAge(evening(date))
 /** Луна такой, какой её видно вечером этого дня. seas: пятна морей, их видно только на крупной луне. */
 export function Moon({date, seas = false, className = ''}: {date: string; seas?: boolean; className?: string}) {
   const lit = moonPath(moonAge(evening(date))), id = useId()

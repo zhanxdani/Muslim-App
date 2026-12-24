@@ -1,10 +1,14 @@
 import Link from './Go'
 import type {Marked} from '@/content/load'
 import {articleSources, poseArt, type Article, type Book} from '@/content/schema'
+import {config} from '@/config'
 import {t} from '@/i18n/ru'
 import {mushaf} from '@/quran/mushaf'
 import {articleUrl, type around, type Ref} from '@/wiki/links'
 import {DraftBadge} from './DraftBadge'
+import {MODEL_OF, shown} from './stage/list'
+import {Stage} from './stage/Stage'
+import {Still} from './stage/Stills'
 import {Picture, type Art} from './Pose'
 import {PoseBySex} from './PoseBySex'
 import {QuranCredit} from './QuranCredit'
@@ -32,7 +36,7 @@ function Links({title, list, href}: {title: string; list: Ref[]; href: (id: stri
   return list.length ? <section aria-label={title}><h3>{title}</h3><ul className="often">{list.map(x => <li key={x.id}><Link href={href(x.id)} prefetch={false}>{x.title}</Link></li>)}</ul></section> : null
 }
 export function ArticleView({article: a, near, books, art, quran}: {article: Marked<Article>; near: ReturnType<typeof around>; books: Book[]; art: Art; quran: boolean}) {
-  const from = quran ? `enciklopediya/${a.id}` : undefined, {ayah, hadith, note} = a.proof, parts = [a.what, a.how, a.why], first = parts.findIndex(p => p.pose)
+  const from = quran ? `enciklopediya/${a.id}` : undefined, {ayah, hadith, note} = a.proof, parts = [a.what, a.how, a.why], first = parts.findIndex(p => p.pose), model = shown(config.mode).find(m => m === MODEL_OF[a.id])
   return (
     <Shell active="wiki">
       <SkyBand shared className="top"><div className="wrap">
@@ -43,6 +47,12 @@ export function ArticleView({article: a, near, books, art, quran}: {article: Mar
         <article className="card paper">
           <p className="lead">{a.lead}</p>
           <DraftBadge approved={a.approved} review={a.review} />
+          {model && (
+            <figure className="model">
+              <Stage model={model} label={t.stage.names[model]} still={<Still model={model} />} />
+              <figcaption><span>{t.stage.names[model]}</span><Link href={`/vblizi/#${model}`} prefetch={false}>{t.stage.more}</Link></figcaption>
+            </figure>
+          )}
           {parts.map((p, i) => <Part key={p.title} part={p} art={art} choose={i === first} className={i === 2 ? 'reason' : ''} />)}
           <section className="part">
             <h2>{t.wiki.proof}</h2>

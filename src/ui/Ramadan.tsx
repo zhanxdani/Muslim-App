@@ -1,6 +1,7 @@
 'use client'
 import Link from './Go'
 import {useRef, useState, type CSSProperties} from 'react'
+import {config} from '@/config'
 import {t} from '@/i18n/ru'
 import {addDebt, markFast, owed, setOwed, useProgress, type Progress} from '@/progress/store'
 import {addDays} from '@/progress/streak'
@@ -10,7 +11,9 @@ import {cityName} from '@/times/cities'
 import {toMinutes} from '@/times/next'
 import {articleUrl, type Ref} from '@/wiki/links'
 import {CityPicker} from './CityPicker'
-import {Moon} from './Moon'
+import {ageAt, Moon} from './Moon'
+import {shown} from './stage/list'
+import {Stage} from './stage/Stage'
 import {CRESCENT, fastState} from './RamadanStrip'
 import {SkyBand} from './scene/Land'
 import {useSky} from './scene/useSky'
@@ -115,12 +118,13 @@ export function RamadanTop({articles}: {articles: Ref[]}) {
   const today = state?.date ?? null, month = state?.month ?? MONTHS.at(-1)!
   // после ифтара идёт уже следующий день, но выбран сегодняшний: его и отмечают
   const usual = !today || today < month.first ? month.first : today > feast(month) ? month.last : today, chosen = picked && picked >= month.first && picked <= addDays(month.last, 1) ? picked : usual
+  const night = today && today >= month.first && today <= month.last ? today : CRESCENT
   return (
     <>
       <SkyBand shared className="top ram">
         <div className="wrap">
           <h1>{r.title}</h1>
-          <Moon className="tonight" seas date={today && today >= month.first && today <= month.last ? today : CRESCENT} />
+          {shown(config.mode).includes('moon') ? <Stage className="tonight" model="moon" label={t.stage.names.moon} hint={false} data={{age: ageAt(night)}} still={<Moon seas date={night} />} /> : <Moon className="tonight" seas date={night} />}
           <Count state={state} times={times} month={month} />
           <Moons month={month} today={today} chosen={chosen} fasts={fasts} onChoose={d => { setPicked(d); show(row.current!.firstElementChild as HTMLElement) }} />
         </div>

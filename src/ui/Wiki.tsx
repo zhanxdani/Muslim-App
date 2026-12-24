@@ -2,11 +2,14 @@
 import Link from './Go'
 import {useDeferredValue, useId} from 'react'
 import type {Group} from '@/content/schema'
+import {config} from '@/config'
 import {t} from '@/i18n/ru'
 import {articleUrl} from '@/wiki/links'
 import {findArticles, type Row} from '@/wiki/search'
 import {Still} from './scene/Shelves'
 import {useAsked} from './useAsked'
+import {shown} from './stage/list'
+import {NearStrip} from './stage/Near'
 import {ZakatStrip} from './zakat/ZakatStrip'
 
 type Item = Row & {group: Group}
@@ -37,6 +40,7 @@ export function Wiki({rows, zakat}: {rows: Item[]; zakat: boolean}) {
       ) : (
         <>
           {zakat && <ZakatStrip always />}
+          {shown(config.mode).length > 0 && <NearStrip />}
           <div className="shelves">{GROUPS.flatMap(g => { const on = rows.filter(a => a.group === g); return on.length ? <Shelf key={g} group={g} list={on} /> : [] })}</div>
         </>
       )}
