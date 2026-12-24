@@ -141,6 +141,9 @@ test('сменить пароль и удалить аккаунт', async ({pag
   expect((await saved(page)).xp).toBe(10)
   await other.goto('/akkaunt/')
   await expect(other.getByText('Пароль сменили или аккаунт удалили. Войдите ещё раз.')).toBeVisible()
+  // аккаунта больше нет: с этого устройства можно выйти и завести новый
+  await other.getByRole('button', {name: 'Выйти'}).click()
+  await expect(other.getByRole('heading', {name: 'Создайте аккаунт'})).toBeVisible()
   await other.context().close()
 })
 test('после первого урока есть приглашение, дальше оно не повторяется и не мешает', async ({page}) => {
@@ -159,4 +162,25 @@ for (const look of LOOKS) test(`клавиатура: пароль можно п
   await expect(pass).toHaveAttribute('type', 'text')
   await pass.press('Enter')
   await expect(page.getByRole('heading', {name: 'Аккаунт создан'})).toBeVisible()
+})
+test('место в уроке не шлётся на каждую карточку, а отметка намаза уходит при закрытии страницы', async ({page}) => {
+  const saves: string[] = []
+  page.on('request', r => { if (r.url().endsWith('/api/account') && r.postDataJSON().op === 'save') saves.push('save') })
+  await page.clock.install()
+  await seed(page, {})
+  await create(page, newName())
+  const change = (more: object) => page.evaluate(more => { localStorage.setItem('put.v1', JSON.stringify({...JSON.parse(localStorage.getItem('put.v1')!), ...more})); dispatchEvent(new StorageEvent('storage', {key: 'put.v1'})) }, more)
+  const leave = () => page.evaluate(() => { for (const state of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', {value: state, configurable: true}); document.dispatchEvent(new Event('visibilitychange')) } })
+  for (const step of [1, 2, 3]) { await change({at: {'intro-01': step}}); await page.clock.runFor(40_000); await leave() }
+  await page.waitForTimeout(300)
+  expect(saves).toHaveLength(0)
+  await page.clock.runFor(200_000)
+  await expect.poll(() => saves.length).toBe(1)
+  await page.goto('/profil/')
+  await expect(page.getByText('Сохранено в аккаунте')).toBeVisible()
+  await change({prayers: {'2026-12-24': ['fajr']}})
+  await expect(page.getByText('Сохраняем…')).toBeVisible()
+  await leave()
+  await expect(page.getByText('Сохранено в аккаунте')).toBeVisible()
+  expect(saves).toHaveLength(2)
 })

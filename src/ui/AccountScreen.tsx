@@ -40,7 +40,9 @@ function useWrong() {
 
 function Door({mode, setMode, onDone, was}: {mode: Mode; setMode: (m: Mode) => void; onDone: (m: Mode) => void; was?: string}) {
   const [p] = useProgress(), [name, setName] = useState(was ?? ''), [password, setPassword] = useState(''), [add, setAdd] = useState<'add' | 'swap'>('add')
-  const [busy, setBusy] = useState(false), [wrong, show] = useWrong(), fresh = mode === 'create', ask = !fresh && !was && own(p)
+  const [busy, setBusy] = useState(false), [wrong, show] = useWrong(), fresh = mode === 'create', ask = !fresh && !was && own(p), [sure, setSure] = useState(false)
+  // аккаунт могли удалить с другого устройства: без выхода здесь нельзя было бы ни войти, ни создать новый
+  const out = async (anyway: boolean) => { if (busy) return; setBusy(true); const r = await signOut(anyway); setBusy(false); if (r !== 'ok') setSure(true) }
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (busy) return
@@ -71,6 +73,12 @@ function Door({mode, setMode, onDone, was}: {mode: Mode; setMode: (m: Mode) => v
         {wrong && <p role="alert" className="wrong">{wrong.text}</p>}
         <button className="btn wide" aria-disabled={busy || undefined}>{busy ? t.account.wait : fresh ? t.account.createButton : t.account.enterButton}</button>
       </form>
+      {was && (sure ? (
+        <div role="alertdialog" aria-labelledby="ask" className="note">
+          <p id="ask">{t.account.outAsk}</p>
+          <div className="pair"><button type="button" className="btn danger" onClick={() => void out(true)}>{t.account.outAnyway}</button><button type="button" className="btn quiet" onClick={() => setSure(false)} autoFocus>{t.account.no}</button></div>
+        </div>
+      ) : <button type="button" className="btn quiet" onClick={() => void out(false)}>{t.account.out}</button>)}
     </>
   )
 }

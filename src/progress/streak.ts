@@ -17,7 +17,14 @@ export function streak(days: string[], today: string): number {
 
 /** Самая длинная серия за всё время. */
 export function bestStreak(days: string[]): number {
-  return days.reduce((best, day) => Math.max(best, streak(days.filter(d => d <= day), day)), 0)
+  let best = 0, count = 0, after = Infinity, last = NaN // after: сколько дней учёбы прошло с последнего пропуска
+  for (const day of [...new Set(days)].sort().map(d => Date.parse(d) / 864e5)) {
+    const missed = day - last - 1
+    if (missed === 1) { if (after < 6) count = after; after = 0 } else if (missed > 1) count = after = 0
+    count++; after++; last = day
+    best = Math.max(best, count)
+  }
+  return best
 }
 
 /** Неделя с понедельника, в которую входит сегодня. */

@@ -1,13 +1,15 @@
 'use client'
-import {useAccount} from '@/account/account'
+import {unsaved, useAccount} from '@/account/account'
 import {t} from '@/i18n/ru'
-import {useReady} from '@/progress/store'
+import {useProgress, useReady} from '@/progress/store'
 import Link from './Go'
 
 /** Одна строка о том, сохранён ли прогресс. */
 export function AccountState() {
   const account = useAccount()
-  return account && <p className="kept" data-state={account.state}>{t.account.state[account.state]}</p>
+  useProgress() // отметка намаза уходит в аккаунт не сразу, и пока она не дошла, «Сохранено» не пишем
+  const state = account?.state === 'saved' && unsaved() === 'all' ? 'saving' : account?.state
+  return state && <p className="kept" data-state={state}>{t.account.state[state]}</p>
 }
 /** Карточка в профиле. */
 export function AccountCard() {

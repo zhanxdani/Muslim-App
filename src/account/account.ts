@@ -12,6 +12,8 @@ export type Account = {name: string; state: State; at: string | null}
 type Session = Keys & {v: 1; name: string; rev: number; at: string | null; denied?: boolean}
 
 const KEY = 'put.account'
+/** Метки записей, отправленных после прошлой встречи. Запись могла дойти, а ответ нет: тогда сервер вернёт одну из них. */
+const SENT = 'put.sent'
 const memory = new Map<string, unknown>() // если браузер запрещает хранилище
 function recall<T>(key: string): T | null {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null } catch { return (memory.get(key) as T | undefined) ?? null }
@@ -23,7 +25,7 @@ function keep(key: string, value: unknown) {
 const session = () => { const s = recall<Session>(KEY); return s?.v === 1 ? s : null }
 /** base: прогресс, каким он был при этой встрече с сервером. Он записывается первым: если вкладку закроют посередине, сверка всё равно сойдётся. */
 function remember(s: Session | null, base?: Shared | null) {
-  if (base !== undefined) keep(BASE, base)
+  if (base !== undefined) { keep(BASE, base); keep(SENT, null) }
   keep(KEY, s)
   tell()
 }
@@ -82,16 +84,22 @@ async function open(keys: Keys, box: string): Promise<{theirs: Shared; more: Raw
   return {theirs: shared(p), more: lost}
 }
 const time = () => new Date().toISOString()
+/** Каждая запись начинается со случайных чисел шифра, двух одинаковых не бывает. По содержимому узнавать нельзя: два устройства могли сделать одно и то же. */
+const tag = (box: string) => box.slice(0, 16)
+async function sending(keys: Keys, text: string) { const box = await seal(keys, text); keep(SENT, [...(recall<string[]>(SENT) ?? []), tag(box)].slice(-20)); return box }
+/** С чем сравнивать при сведении. Если сервер вернул нашу же запись, она и есть прошлая встреча: иначе повторения и дни поста сложились бы сами с собой. */
+const since = (base: Shared | null, theirs: Shared, box: string) => (base && (recall<string[]>(SENT) ?? []).includes(tag(box)) ? theirs : base)
 
 /** Сводит устройство с аккаунтом. Возвращает, на чём остановились. */
 async function meet(s: Session): Promise<Result> {
   for (let i = 0; i < 5; i++) {
     // base нет, если запись на устройстве пропала: тогда берём всё, что есть в аккаунте
     const {mine, text} = pack(), base = recall<Shared>(BASE)
-    const r = !base ? await ask('load', s) : same(mine, base) ? await ask('load', s, {rev: s.rev}) : await ask('save', s, {rev: s.rev, box: await seal(s, text)})
+    const r = !base ? await ask('load', s) : same(mine, base) ? await ask('load', s, {rev: s.rev}) : await ask('save', s, {rev: s.rev, box: await sending(s, text)})
     if (r.box && r.rev) { // на сервере новее
       const {theirs, more} = await open(s, r.box)
-      updateProgress(p => ({...p, ...merge(base, shared(p), theirs)}), more)
+      const was = since(base, theirs, r.box)
+      updateProgress(p => ({...p, ...merge(was, shared(p), theirs)}), more)
       remember((s = {...s, rev: r.rev, at: time()}), theirs)
       if (same(shared(readAll().p), theirs)) return 'ok'
       continue
@@ -113,8 +121,12 @@ async function met(): Promise<Result> {
   return r
 }
 export const sync = () => alone(met)
-/** Есть ли на устройстве то, чего ещё нет в аккаунте. */
-export function unsaved(): boolean { const {mine} = pack(); return !!session() && !same(mine, recall(BASE)) }
+/** Есть ли на устройстве то, чего ещё нет в аккаунте. place: только место, где остановились в уроке или в Коране. */
+export function unsaved(): false | 'place' | 'all' {
+  const {mine} = pack(), base = recall<Shared>(BASE)
+  if (!session() || same(mine, base)) return false
+  return base && same({...mine, at: base.at, reading: base.reading}, base) ? 'place' : 'all'
+}
 
 export const createAccount = (name: string, password: string) => alone(async (): Promise<Result> => {
   const keys = await keysOf(name, password), {mine, text} = pack(), r = await ask('create', keys, {box: await seal(keys, text)}), v = verdict(r)
@@ -130,7 +142,9 @@ export const signIn = (name: string, password: string, add: boolean) => alone(as
   const was = session(), base = was?.id === keys.id ? recall<Shared>(BASE) : null // тот же аккаунт после смены пароля
   try {
     const {theirs, more} = await open(keys, r.box!)
-    updateProgress(p => ({...p, ...(add || was?.id === keys.id ? merge(base, shared(p), theirs) : theirs), met: true}), more)
+    // на устройстве остался чужой аккаунт, в который не войти: его занятия в этот аккаунт не складываем
+    const own = was ? was.id === keys.id : add
+    updateProgress(p => ({...p, ...(own ? merge(since(base, theirs, r.box!), shared(p), theirs) : theirs), met: true}), more)
     say('saved')
     remember({v: 1, name: shownName(name), ...keys, rev: r.rev!, at: time()}, theirs)
   } catch { return 'offline' }
@@ -150,7 +164,7 @@ export const changePassword = (password: string) => alone(async (): Promise<Resu
     const before = await met(), s = session()
     if (before !== 'ok' || !s) return before
     const keys = await keysOf(s.name, password), {mine, text} = pack()
-    const r = await ask('password', s, {next: keys.auth, rev: s.rev, box: await seal(keys, text)})
+    const r = await ask('password', s, {next: keys.auth, rev: s.rev, box: await sending(keys, text)})
     if (r.error === 'stale') continue
     if (verdict(r) === 'ok') remember({...s, ...keys, rev: r.rev!, at: time()}, mine)
     return verdict(r)
