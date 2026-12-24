@@ -4,6 +4,7 @@ import type {Zakat} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {count, type Have, type Lot} from '@/zakat/count'
 import {format, parse} from '@/zakat/number'
+import {PRICE} from '@/zakat/price'
 import {SkyBand} from '../scene/Land'
 import {Amount} from './Amount'
 import {Coins} from './Coins'
@@ -81,7 +82,7 @@ export function ZakatPage({rules, children}: {rules: Rules; children?: ReactNode
             ))}
           <details className="zak-price">
             <summary>{z.price(z.exact(price.gold), z.exact(price.silver))}</summary>
-            <p>{z.priceText(z.date(now.date))} <a href="https://nationalbank.kz/ru/gold/zoloto">{z.bank}</a></p>
+            <p>{z.priceText(z.date(now.date), z.date(PRICE.date))} <a href="https://nationalbank.kz/ru/gold/zoloto">{z.bank}</a></p>
             <div>{(['gold', 'silver'] as const).map(k => <div key={k}><label htmlFor={`${id}p${k}`}>{z.gram[k]}</label><Amount id={`${id}p${k}`} unit={z.tenge} digits={7} value={own[k] ?? format(now[k])} onChange={v => setOwn(was => ({...was, [k]: v}))} /></div>)}</div>
           </details>
           {!empty && (

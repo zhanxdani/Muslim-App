@@ -294,3 +294,27 @@ test('в сам день закята: сказано, что он сегодн�
   await open(page, {zakat: '2025-01-15'})
   await expect(page.locator('.zak-next')).toContainText('Сегодня ваш день закята. Прошлый был')
 })
+
+test('свежая цена банка: нисаб и дата меняются сами, а без сети остаётся последняя известная', async ({page}) => {
+  let up = true
+  await page.route('**/api/price', r => (up ? r.fulfill({json: {gold: 60_000, date: '2026-12-25'}}) : r.abort()))
+  await open(page, {}, '/zakyat/', '2026-12-25T13:00')
+  const top = page.locator('.zak-nisab'), fresh = tenge(Math.round((rules.nisab.gold * rules.nisab.fineness * 60_000) / 1000))
+  await expect(top.locator('.big')).toHaveText(fresh)
+  await expect(top).toContainText('на 25 декабря 2026 года')
+  await page.getByText(/^Цена грамма: золото/).click()
+  await expect(page.locator('.zak-price')).toContainText('Серебро: примерная цена на 24 декабря 2026 года.')
+  up = false
+  await page.reload()
+  await expect(top.locator('.big')).toHaveText(fresh)
+})
+test('сервер цены молчит или отвечает не то: расчёт идёт по цене, которая уже есть', async ({page}) => {
+  for (const answer of [{status: 502, body: '{}'}, {status: 200, body: '<html>'}, {status: 200, json: {gold: 1, date: '2026-12-25'}}]) {
+    await page.unroute('**/api/price')
+    await page.route('**/api/price', r => r.fulfill(answer))
+    const asked = page.waitForResponse('**/api/price')
+    await open(page)
+    await asked
+    await expect(page.locator('.zak-nisab .big')).toHaveText(tenge(NISAB))
+  }
+})

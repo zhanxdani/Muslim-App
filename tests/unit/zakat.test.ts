@@ -151,6 +151,11 @@ describe('цена золота', () => {
     expect(newer(PRICE, {gold: 54_000.5, date: '2026-12-25'})).toMatchObject({gold: 54_000.5, date: '2026-12-25', silver: PRICE.silver})
     for (const bad of [null, {}, 'нет', {gold: '54000', date: '2026-12-25'}, {gold: -1, date: '2026-12-25'}, {gold: 5, date: '2026-12-25'}, {gold: 9e9, date: '2026-12-25'}, {gold: 54_000, date: 'вчера'}, {gold: 54_000, date: '2026-12-23'}]) expect(newer(PRICE, bad), JSON.stringify(bad)).toBe(PRICE)
   })
+  test('цена из далёкого будущего не принимается: иначе она осталась бы навсегда', () => {
+    const now = Date.parse('2026-12-26T10:00:00Z')
+    expect(newer(PRICE, {gold: 54_000, date: '2027-06-01'}, now)).toBe(PRICE)
+    expect(newer(PRICE, {gold: 54_000, date: '2026-12-26'}, now)).toMatchObject({gold: 54_000, silver: PRICE.silver, date: '2026-12-26'})
+  })
 })
 describe('что показать о закяте со скота', () => {
   const names = ['Телёнок старше года', 'Телёнок старше двух лет'] as const
