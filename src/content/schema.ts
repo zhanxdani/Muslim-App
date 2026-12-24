@@ -5,7 +5,8 @@ export const POSES = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'jalsa', 'qad
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as const
 export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'] as const
 /** Полки ответов о посте и их итоги: пост в силе, пост нарушен, пост прерывают, спросить имама. */
-export const ANSWER_GROUPS = ['food', 'health', 'care', 'day'] as const
+export const FAST_GROUPS = ['food', 'health', 'care', 'day'] as const
+export const ANSWER_GROUPS = [...FAST_GROUPS, 'qibla'] as const
 export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
 /** Полки дуа в том порядке, в котором они стоят в разделе. */
 export const DUA_GROUPS = ['morning', 'evening', 'sleep', 'after', 'mosque', 'home', 'food', 'hard', 'people', 'ask', 'forgive', 'zikr', 'ramadan'] as const
@@ -63,11 +64,11 @@ export const Article = z.strictObject({
   what: Part, how: Part, why: Part, proof: Proof, others: z.array(View).min(1).optional(),
   lessons: z.array(id).min(1), see: z.array(id), madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
 })
-/** «Можно ли во время поста…»: один вопрос, один итог. short: ответ одной строкой, also: слова для поиска. */
+/** Один вопрос, один ответ. short: ответ одной строкой, also: слова для поиска. Итог (можно, нарушает) есть только у ответов о посте. */
 export const Answer = z.strictObject({
-  id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS), short: text.max(140), body: text, also: z.array(text),
+  id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS).optional(), short: text.max(140), body: text, also: z.array(text),
   sources, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
-})
+}).refine(a => (a.group === 'qibla') === (a.verdict === undefined), {path: ['verdict'], message: 'итог нужен ответам о посте и лишний у ответов о кибле'})
 /** Место дуа на полке. repeat: сколько раз говорят здесь, when: повод, если на этой полке он свой. */
 const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().int().positive(), repeat: z.number().int().min(2).max(100).optional(), when: text.optional()})
 /**
@@ -103,6 +104,9 @@ export type Article = z.infer<typeof Article>
 export type ArticlePart = z.infer<typeof Part>
 export type ArticleView = z.infer<typeof View>
 export type Answer = z.infer<typeof Answer>
+export type FastAnswer = Answer & {group: (typeof FAST_GROUPS)[number]; verdict: Verdict}
+/** Ответы о посте: для «Рамадана» и листа имаму. */
+export const aboutFast = <A extends Answer>(all: A[]) => all.filter((a): a is A & FastAnswer => a.group !== 'qibla')
 export type Dua = z.infer<typeof Dua>
 export type DuaGroup = (typeof DUA_GROUPS)[number]
 export type Verdict = (typeof VERDICTS)[number]

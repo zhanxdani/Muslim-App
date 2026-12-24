@@ -1,12 +1,12 @@
 import {readFileSync} from 'node:fs'
 import {expect, test, type Page} from '@playwright/test'
 import {loadContent} from '../../src/content/load'
-import {ANSWER_GROUPS} from '../../src/content/schema'
+import {aboutFast, FAST_GROUPS} from '../../src/content/schema'
 import {shelf} from '../../src/dua/shelves'
 import {LOOKS, saved, seed} from './helpers'
 
 // телефон в Лондоне, город Алматы (UTC+5): и время, и день обязаны быть по Алматы
-const all = loadContent('preview'), {answers} = all, duas = shelf(all.duas, 'ramadan')
+const all = loadContent('preview'), answers = aboutFast(all.answers), duas = shelf(all.duas, 'ramadan')
 const almaty = (when: string) => new Date(`${when}:00+05:00`)
 async function open(page: Page, when: string, p: object = {}, works = true) {
   await page.clock.setFixedTime(almaty(when))
@@ -94,7 +94,7 @@ test('ответы: все по своим разделам, итог виден
   await open(page, '2026-12-24T12:00')
   const all = page.getByRole('region', {name: 'Что можно в пост'})
   await expect(all.getByRole('group')).toHaveCount(answers.length)
-  expect(await all.locator('summary b').allTextContents()).toEqual(ANSWER_GROUPS.flatMap(g => answers.filter(a => a.group === g).map(a => a.q)))
+  expect(await all.locator('summary b').allTextContents()).toEqual(FAST_GROUPS.flatMap(g => answers.filter(a => a.group === g).map(a => a.q)))
   const a = answers.find(x => x.id === 'post-zabyl')!, item = all.getByRole('group').filter({hasText: a.q})
   await expect(item.locator('summary')).toContainText('Пост в силе')
   await item.locator('summary').click()

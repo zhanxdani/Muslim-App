@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
 import {cardArt} from '@/content/schema'
 import {LessonPlayer} from '@/ui/LessonPlayer'
@@ -18,5 +19,5 @@ export default async function LessonPage(props: Props) {
   const lesson = await find(props)
   if (!lesson) notFound()
   const {art, books, articles} = loadContent(config.mode), used = [...lesson.cards.flatMap(cardArt), 'hero-cub']
-  return <LessonPlayer quran={!!loadQuran(config.mode)} lesson={lesson} articles={articlesOf(lesson.id, articles)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
+  return <LessonPlayer quran={!!loadQuran(config.mode)} lesson={plain(lesson)} articles={articlesOf(lesson.id, articles)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
 }

@@ -6,7 +6,7 @@ import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
 import {mushaf} from '../src/quran/mushaf'
-import {ANSWER_GROUPS, articleSources, GROUPS, type Article, type Card, type Dua, type DuaGroup, type PrayerStep, type Question, type Source} from '../src/content/schema'
+import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Dua, type DuaGroup, type PrayerStep, type Question, type Source} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
 import {shelf, shelves, type OnShelf} from '../src/dua/shelves'
 import {t} from '../src/i18n/ru'
@@ -14,6 +14,7 @@ import {Still} from '../src/ui/scene/Shelves'
 import {sourceText} from '../src/ui/Sources'
 
 const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art} = loadContent('preview')
+const fast = aboutFast(answers), qibla = answers.filter(a => a.group === 'qibla')
 const ASK: [string, string][] = [
   ['Книги', 'Уроки о чистоте и намазе написаны по трём книгам: «Нур аль-идах» и «Мараки аль-фалях» аш-Шурунбулали, «Мухтасар» аль-Кудури. Годятся ли они, или назовёте другие?'],
   ['Книги о вере', 'Уроки «Знакомство» и «Вера» опираются на «Аль-Фикх аль-акбар», который приписывают Абу Ханифе, и на «Акыду» ат-Тахави. Взят только их текст, без примечаний издателей. Подходят ли эти книги и издания?'],
@@ -28,7 +29,12 @@ const ASK: [string, string][] = [
   ['С какого возраста', 'Написано: обязанности приходят с половым созреванием (у девочки месячные, у мальчика выход семени), а если признаков нет, с пятнадцати лет, по Абу Юсуфу и Мухаммаду. Мнение Абу Ханифы (17 и 18 лет) указано рядом. Верно ли выбрано и подходят ли слова для школьника?'],
   ['Пост и здоровье', 'Беременная и кормящая могут не поститься, если боятся за ребёнка или за себя, и восполняют дни. Намерение на рамадан можно и утром, если ещё не ел. Верно ли это? Что сказать тем, чья болезнь не пройдёт, и сколько это в деньгах? Об уколах, каплях, курении и ингаляторе есть отдельные вопросы ниже.'],
   ['Искупление за пост', 'Написано: взрослый, который поел нарочно и без причины, восполняет день и постится два месяца подряд, а если не может, кормит шестьдесят бедных. Не слишком ли это строго для первого знакомства?'],
-  ['Раздел «Рамадан»', `Рамадан начнётся примерно 8 февраля 2027 года, поэтому просим начать с текстов о посте: это ${answers.length} коротких ответов «Что можно в пост», ${shelf(duas, 'ramadan').length} дуа и статьи о посте, таравихе, ночи Кадыр, восполнении и празднике. Верны ли итоги ответов и слова?`],
+  ['Раздел «Кибла»', `Телефон показывает, куда повернуться. Направление считается от середины города по самой короткой дороге к Каабе (по дуге большого круга). Когда человек стоит к кибле ближе пяти градусов, экран пишет «Кибла перед вами». Согласны ли вы с таким счётом и с этими словами?`],
+  ['45 градусов', 'По ответу ДУМК (fatua.kz) написано: отклонение до 45 градусов намаза не портит, а кто знал киблу и отвернулся сильнее, читает намаз заново. Подходит ли это новичку, или лучше сказать без числа?'],
+  ['Компас и михраб', 'Написано: в мечети молитесь по михрабу вместе со всеми, а если он кажется неверным, спокойно скажите имаму. Что делать прихожанину, если михраб точно отклонён больше чем на 45 градусов?'],
+  ['Кибла в дороге', 'По ответу ДУМК написано: если в самолёте или автобусе к кибле не встать, молятся на своём месте по ходу движения, и повторять намаз не нужно. А «Нур аль-идах», с. 83, о корабле велит поворачиваться вслед за киблой, и для поезда сказано так же. Верно ли это сказано?'],
+  ['Туалет в сторону киблы', 'Написано по ханафитским книгам: это сильно порицается, и дома тоже, поэтому садятся боком. В «Нур аль-идах», с. 19 сказано «макрух тахриман». Подходит ли слово «порицается»? Рядом сказано, что на сайте ДУМК есть ответ мягче: в квартире киблу закрывает стена. Оставить оба ответа?'],
+  ['Раздел «Рамадан»', `Рамадан начнётся примерно 8 февраля 2027 года, поэтому просим начать с текстов о посте: это ${fast.length} коротких ответов «Что можно в пост», ${shelf(duas, 'ramadan').length} дуа и статьи о посте, таравихе, ночи Кадыр, восполнении и празднике. Верны ли итоги ответов и слова?`],
   ['Раздел «Дуа и зикр»', `Добавлены слова на каждый день и на случай: ${duas.length} дуа на полках «Утро», «Перед сном», «После намаза», «Когда трудно» и других. Они ниже, после ответов о посте. Верны ли арабские слова, перевод и повод? Чего не хватает и что лишнее?`],
   ['Как читать русскими буквами', 'Долгие гласные записаны двойными буквами: «Аллаахумма», «ляя иляяха». Буква айн передана двойной гласной, дефисом или не передана совсем: «ааузу», «ас-алюка». Поэтому двойная гласная бывает и долгой, и на месте айна. Понятно ли так новичку, нет ли ошибок, которые меняют смысл?'],
   ['Порядок после намаза', 'Написано: если после обязательного намаза есть сунна, лучше встать на неё сразу после слов «Аллахумма антас-салям», а зикр сказать потом («Мараки», с. 118). В мечетях Казахстана делают так же? Не спутает ли это новичка?'],
@@ -150,7 +156,8 @@ const parts: {id: string; title: string; html: string}[] = [
     ...stageTests.filter(x => x.stage === stage).map(x => ({id: x.id, title: `Проверка ступени «${t.stages[stage]}»`, html: x.questions.map(question).join('')})),
   ]),
   ...prayers.map(g => ({id: `namaz-${g.id}`, title: `${g.title} по шагам`, html: g.steps.map(step(g.title)).join('')})),
-  ...ANSWER_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: answers.filter(a => a.group === g).map((a, i) => row(`Ответ ${i + 1}`, a.q, p('Итог:', t.ramadan.verdicts[a.verdict]) + p('', a.short) + p('', a.body), a.sources)).join('')})),
+  {id: 'kibla-otvety', title: 'Вопросы о кибле', html: qibla.map((a, i) => row(`Ответ ${i + 1}`, a.q, p('', a.short) + p('', a.body), a.sources)).join('')},
+  ...FAST_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: fast.filter(a => a.group === g).map((a, i) => row(`Ответ ${i + 1}`, a.q, p('Итог:', t.ramadan.verdicts[a.verdict]) + p('', a.short) + p('', a.body), a.sources)).join('')})),
   ...shelves(duas).map(({group}) => ({id: `dua-${group}`, title: `Дуа: ${t.dua.groups[group].toLowerCase()}`, html: shelf(duas, group).map(said1(group)).join('')})),
   ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: article(a)})),
 ]
@@ -167,7 +174,7 @@ const row1 = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'qada'].map(x => art[
 writeFileSync('docs/imam-sheet/index.html', `<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лист проверки для имама</title>
-<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: ${lessons.length} уроков, ${articles.length} статьи энциклопедии, ${answers.length} ответов о посте, ${duas.length} дуа, шесть намазов по шагам, вопросы, рисунки, названия 114 сур и пояснения к Корану. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
+<meta name="claude:search" content="Все религиозные тексты приложения «Путь» на одной странице: ${lessons.length} уроков, ${articles.length} статьи энциклопедии, ${fast.length} ответов о посте, ${qibla.length} ответов о кибле, ${duas.length} дуа, шесть намазов по шагам, вопросы, рисунки, названия 114 сур и пояснения к Корану. Рядом с каждым текстом книга, страница и цитата на арабском. Сверху вопросы, на которые нужен ответ имама.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Onest:wght@400;700&family=Scheherazade+New:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1b21);--ink:light-dark(#0d2a33,#e4f1f1);--tile:light-dark(#0b7a84,#0a4f58);--pale:light-dark(#dff3f2,#102d35);--line:light-dark(#bfdcdc,#24474f);--ok:light-dark(#0b6b3a,#7fdca6)}
@@ -196,7 +203,7 @@ article ul.in{padding-left:22px;list-style:disc;font-size:inherit;margin:0 0 8px
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="p-round"><stop offset="0" stop-color="#fff" stop-opacity=".06" /><stop offset=".3" stop-color="#fff" stop-opacity=".34" /><stop offset=".56" stop-color="#fff" stop-opacity="0" /><stop offset=".6" stop-color="#0b2340" stop-opacity="0" /><stop offset="1" stop-color="#0b2340" stop-opacity=".26" /></linearGradient><radialGradient id="p-glow"><stop offset="0" stop-color="#ffd673" stop-opacity=".6" /><stop offset="1" stop-color="#ffd673" stop-opacity="0" /></radialGradient></defs></svg>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${answers.length}), дуа (${duas.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${fast.length}) и о кибле (${qibla.length}), дуа (${duas.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
 <p>Просьба к имаму: ответить на вопросы (их ${ASK.length}) и отметить ошибки. Начать просим с раздела <a href="#post-food">«Что можно в пост»</a>: рамадан уже скоро. Удобно называть место, например «Намаз 5, карточка 3» или «статья Закят, часть 2». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>

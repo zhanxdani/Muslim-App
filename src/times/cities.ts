@@ -22,7 +22,7 @@ const plain = (s: string) => s.toLowerCase().replace(/[қғәөұүіңһёэы�
 
 let all: Promise<City[]> | null = null
 /** Список большой, поэтому загружается только при выборе города. */
-export const loadCities = () => (all ??= import('@/data/cities.kz.json').then(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]) => ({id, title, region, lat, lng, tz}))))
+export const loadCities = () => (all ??= import('@/data/cities.kz.json').then(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]) => ({id, title, region, lat, lng, tz})), e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
 
 export function searchCity(q: string, cities: City[]): City[] {
   const want = plain(q)

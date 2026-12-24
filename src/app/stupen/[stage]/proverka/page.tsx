@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
 import {loadContent} from '@/content/load'
+import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
 import {t} from '@/i18n/ru'
 import {StageTestPlayer} from '@/ui/StageTestPlayer'
@@ -16,5 +17,5 @@ export default async function TestPage(props: Props) {
   const test = await find(props)
   if (!test) notFound()
   const {books, art} = loadContent(config.mode)
-  return <StageTestPlayer quran={!!loadQuran(config.mode)} test={test} books={books} cub={art['hero-cub']} />
+  return <StageTestPlayer quran={!!loadQuran(config.mode)} test={plain(test)} books={books} cub={art['hero-cub']} />
 }

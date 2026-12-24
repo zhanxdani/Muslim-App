@@ -1,12 +1,12 @@
 'use client'
 import {useLayoutEffect} from 'react'
 
-/** Не даёт экрану погаснуть, пока страница открыта. Где браузер этого не умеет, ничего не делает. */
-export function useWakeLock() {
+/** Не даёт экрану погаснуть, пока страница открыта, а с on: пока он истина. Где браузер этого не умеет, ничего не делает. */
+export function useWakeLock(on = true) {
   useLayoutEffect(() => {
-    if (!('wakeLock' in navigator)) return
+    if (!on || !('wakeLock' in navigator)) return
     let lock: WakeLockSentinel | null = null, left = false
-    const on = async () => {
+    const ask = async () => {
       if (document.visibilityState !== 'visible') return
       try {
         const got = await navigator.wakeLock.request('screen')
@@ -14,8 +14,8 @@ export function useWakeLock() {
         else lock = got
       } catch { /* мало заряда или запрет: намаз всё равно можно листать */ }
     }
-    void on()
-    document.addEventListener('visibilitychange', on)
-    return () => { left = true; document.removeEventListener('visibilitychange', on); void lock?.release() }
-  }, [])
+    void ask()
+    document.addEventListener('visibilitychange', ask)
+    return () => { left = true; document.removeEventListener('visibilitychange', ask); void lock?.release() }
+  }, [on])
 }

@@ -36,6 +36,8 @@ test('после первого открытия без сети работаю�
   await page.goto('/ramadan/?q=укол')
   await expect(page.getByRole('searchbox')).toHaveValue('укол')
   await expect(page.getByText('Сухур до')).toBeVisible()
+  await page.goto('/kibla/')
+  await expect(page.getByText('Кибла: запад, ближе к югу, 247°')).toBeVisible()
   await page.goto('/urok/purity-02/')
   await expect(page.getByRole('heading', {level: 2}).first()).toBeVisible()
   await page.getByRole('button', {name: 'Дальше'}).click()

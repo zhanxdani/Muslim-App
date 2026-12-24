@@ -18,6 +18,8 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['рамадан, поиск', '/ramadan/', async p => { await p.getByRole('searchbox').fill('капли'); await p.getByText('Капли в глаза').click() }],
   ['дуа', '/dua/'], ['дуа, поиск', '/dua/', async p => { await p.getByRole('searchbox').fill('дом'); await p.getByText(/^Нашлось/).waitFor() }],
   ['дуа по одному', '/dua/hard/'], ['дуа со счётом', '/dua/after/', async p => { await p.getByTestId('main').click(); await p.getByText('1 из 3').first().waitFor() }], ['чётки', '/dua/chetki/', p => p.getByTestId('main').click()],
+  ['кибла', '/kibla/', p => p.getByText('Стою чуть в стороне от киблы').click()],
+  ['кибла с компасом', '/kibla/', async p => { await p.locator('.dial').waitFor(); await p.evaluate(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), {alpha: 30, beta: 3, gamma: 2, absolute: true}))); await p.getByText(/^Повернитесь/).first().waitFor() }],
   ['не найдено', '/net-takoy/'],
 ]
 for (const look of LOOKS) for (const [name, url, act] of SCREENS)

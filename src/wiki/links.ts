@@ -16,6 +16,7 @@ export const TOOLS: Record<string, {href: string; label: string}> = {
   'chto-takoe-koran': {href: '/koran/', label: 'Открыть Коран'},
   post: RAMADAN, 'vospolnenie-posta': RAMADAN, 'noch-kadyr': RAMADAN, taravih: RAMADAN, 'oraza-ayt': RAMADAN,
   dua: DUA, zikr: DUA,
+  kibla: {href: '/kibla/', label: 'Найти киблу'},
 }
 const ref = ({id, title}: Ref): Ref => ({id, title})
 const pick = (ids: string[], all: Ref[]) => ids.flatMap(id => all.filter(x => x.id === id).map(ref))

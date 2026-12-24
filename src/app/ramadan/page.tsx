@@ -4,6 +4,7 @@ import {config} from '@/config'
 import {loadContent} from '@/content/load'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
+import {aboutFast} from '@/content/schema'
 import {shelf} from '@/dua/shelves'
 import {t} from '@/i18n/ru'
 import {mushaf} from '@/quran/mushaf'
@@ -21,7 +22,7 @@ export const metadata: Metadata = {title: r.title, description: r.text}
 export default function RamadanPage() {
   const all = loadContent(config.mode), from = loadQuran(config.mode) ? 'ramadan' : undefined
   const duas = shelf(all.duas, 'ramadan')
-  const answers = all.answers.map(a => ({...a, sources: plain(a.sources)})), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id).map(({id, title}) => ({id, title})))
+  const answers = aboutFast(all.answers).map(a => ({...a, sources: plain(a.sources)})), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id).map(({id, title}) => ({id, title})))
   const lesson = all.lessons.find(l => l.id === LESSON), books = all.books.filter(b => answers.some(a => a.sources.some(s => s.kind === 'book' && s.bookId === b.id)))
   return (
     <Shell active="times" sky="isha">

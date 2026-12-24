@@ -13,8 +13,8 @@ const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webma
 const pieces = (x: unknown, skip = ['review']): string[] =>
   typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
   : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
-/** Арабские цитаты из книг в статьях, ответах и дуа нужны только имаму: на сайт они не уходят. */
-const shown = (name: string, item: unknown) => pieces(item, /^content\/(articles|answers|duas)/.test(name) ? ['review', 'quote'] : ['review'])
+/** Цитаты из книг нужны только имаму: на сайт они не уходят. */
+const shown = (item: unknown) => pieces(item, ['review', 'quote'])
 const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
@@ -24,7 +24,7 @@ test('в открытой сборке нет ни строки без отме�
   // названия мазхабов и другие слова самого сайта есть и в текстах, и в открытой сборке
   const own = pieces(t)
   for (const [name, item] of secret) {
-    const seen = [...new Set(shown(name, item))], all = [...new Set([...pieces(item), ...seen])]
+    const seen = [...new Set(shown(item))], all = [...new Set([...pieces(item), ...seen])]
     // короткий ответ о посте и дуа в одно слово: хотя бы повод, пояснение и название источника
     expect(seen.length, name).toBeGreaterThan(/^content\/(answers|duas)/.test(name) ? 2 : 5)
     // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает

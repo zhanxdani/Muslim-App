@@ -24,14 +24,24 @@ type Source = 'official' | 'fixed' | 'mixed' | 'loading' | 'calc'
 /** day и from отвечают за любой день тех лет, расписание которых загружено. Для остальных время рассчитано. */
 export type Ready = {state: 'ready'; city: City; now: Date; clock: string; today: DayTimes; next: NextPrayer; source: Source; day: (date: string) => DayTimes; from: (date: string) => Source}
 
+/** Город человека. missing: номер, которого нет в списке. attempt растёт, когда появилась сеть. */
+export function useCity(attempt = 0) {
+  const [{cityId}] = useProgress(), [city, setCity] = useState<City | null>(null), [missing, setMissing] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    let left = false
+    if (cityId !== null) cityById(cityId).then(c => { if (!left) { setCity(c); if (!c) setMissing(cityId) } }, () => { /* списка нет без сети: попробуем при появлении */ })
+    return () => { left = true }
+  }, [cityId, attempt])
+  return {city: city?.id === cityId ? city : null, none: cityId === null || missing === cityId}
+}
+
 /** Всё начинается до показа экрана: во время плавного перехода обычные эффекты ждут его конца, и время появлялось бы с опозданием. ahead: год, который понадобится раньше декабря. */
 export function useTimes(ahead?: number): Times {
-  const [{cityId, fix}] = useProgress()
+  const [{fix}] = useProgress()
   const [now, setNow] = useState<Date | null>(null)
-  const [city, setCity] = useState<City | null>(null)
-  const [missing, setMissing] = useState<number | null>(null)
   const [tables, setTables] = useState<Record<string, DayTimes[] | 'none'>>({})
   const [attempt, setAttempt] = useState(0)
+  const {city: here, none} = useCity(attempt)
 
   useLayoutEffect(() => {
     const tick = () => setNow(new Date()), again = () => setAttempt(n => n + 1)
@@ -41,13 +51,7 @@ export function useTimes(ahead?: number): Times {
     addEventListener('online', again)
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); removeEventListener('online', again) }
   }, [])
-  useLayoutEffect(() => {
-    let left = false
-    if (cityId !== null) cityById(cityId).then(c => { if (!left) { setCity(c); if (!c) setMissing(cityId) } }, () => { /* списка нет без сети: попробуем при появлении */ })
-    return () => { left = true }
-  }, [cityId, attempt])
 
-  const here = city?.id === cityId ? city : null
   const date = now && here ? cityNow(now, here.tz).date : null
   const year = date ? Number(date.slice(0, 4)) : 0, soon = date?.slice(5, 7) === '12' ? year + 1 : ahead && ahead > year ? ahead : 0
   useLayoutEffect(() => {
@@ -58,7 +62,7 @@ export function useTimes(ahead?: number): Times {
     return () => { left = true }
   }, [here, year, soon, attempt])
 
-  if (cityId === null || missing === cityId) return now ? {state: 'no-city'} : {state: 'wait'}
+  if (none) return now ? {state: 'no-city'} : {state: 'wait'}
   if (!now || !here || !date) return {state: 'wait'}
   const table = tables[`${here.id}.${year}`], fixed = Object.keys(fix).length > 0
   const day = (d: string) => {

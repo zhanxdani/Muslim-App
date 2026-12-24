@@ -49,7 +49,7 @@ ul{margin:6px 0 0;padding-left:20px}
 .top>.back{background-image:linear-gradient(var(--s1),var(--s2) 62%,var(--s3) 96%)}.top{padding:28px 0 118px;--orb-size:54px;--orb-x:88%;--orb-y:34%}.top .wrap{display:grid;gap:8px}.top .clouds,.clock .clouds{opacity:calc(var(--cloudy)*.6)}.top .land.hills{height:min(36%,150px)}@media(max-width:899px){.top{--shine-size:.9}}.top p{max-width:46ch}
 [data-sky=fajr] .top,[data-sky=maghrib] .top{--orb-y:66%}
 /* карточка поверх неба: свои цвета, а не цвета неба */
-.sky :is(.city,.card,.times-list){--ink:var(--fg);--soft:var(--fg-soft);--line:var(--fg-line);color:var(--fg)}
+.sky :is(.city,.card,.tells,.times-list){--ink:var(--fg);--soft:var(--fg-soft);--line:var(--fg-line);color:var(--fg)}
 @media(min-width:900px){
   :root{--gut:40px}
   .shell{padding:0;position:relative}

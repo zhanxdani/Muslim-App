@@ -1,3 +1,4 @@
+import {globSync, readFileSync} from 'node:fs'
 import {expect, test, type Page} from '@playwright/test'
 import {loadContent} from '../../src/content/load'
 import type {Question} from '../../src/content/schema'
@@ -53,3 +54,11 @@ tests.forEach(t =>
     await expect(page.getByText('10 из 10')).toBeVisible()
     expect((await saved(page)).tests[t.stage]).toBeTruthy()
   }))
+
+test('цитаты для имама не уходят ни на одну страницу', () => {
+  for (const site of ['out', 'out-public']) {
+    const files = globSync(`${site}/**/*.{html,txt}`)
+    expect(files.length).toBeGreaterThan(20)
+    expect(files.filter(f => /\\?"quote\\?":\\?"(?!\$undefined)/.test(readFileSync(f, 'utf8')))).toEqual([])
+  }
+})

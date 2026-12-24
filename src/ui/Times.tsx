@@ -6,6 +6,7 @@ import {TIMES, useProgress, type TimeId} from '@/progress/store'
 import {cityName} from '@/times/cities'
 import {CityPicker} from './CityPicker'
 import {DayArc} from './DayArc'
+import {QiblaStrip} from './qibla/QiblaStrip'
 import {RamadanStrip} from './RamadanStrip'
 import {SkyBand} from './scene/Land'
 import {useSky} from './scene/useSky'
@@ -68,7 +69,7 @@ export function TimesPage() {
       <SkyBand shared land={picking ? 'land' : 'hills'} className={picking ? 'top pick' : 'top clock'}>
         <div className="wrap"><h1>{t.times.title}</h1>{picking ? <><p>{t.city.text}</p><CityPicker focus={choosing} onPick={() => setChoosing(false)} /></> : <TimesBoard times={times} />}</div>
       </SkyBand>
-      {!picking && <div className="wrap tools"><RamadanStrip times={times} always /><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></div>}
+      {!picking && <div className="wrap tools"><RamadanStrip times={times} always /><QiblaStrip /><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></div>}
     </>
   )
 }

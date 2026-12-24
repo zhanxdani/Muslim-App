@@ -5,6 +5,7 @@ import {loadContent} from '@/content/load'
 import {PRAYERS} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {DuaStrip} from '@/ui/DuaStrip'
+import {QiblaStrip} from '@/ui/qibla/QiblaStrip'
 import {SkyBand} from '@/ui/scene/Land'
 import {PRAYER_SKY} from '@/ui/scene/sky'
 import {Shell} from '@/ui/Shell'
@@ -24,7 +25,7 @@ export default function PrayersPage() {
           })}
         </ul>
       </div>
-      {duas.length > 0 && <DuaStrip />}
+      <div className="strips"><QiblaStrip />{duas.length > 0 && <DuaStrip />}</div>
       <div className="rug" aria-hidden="true" />
     </Shell>
   )

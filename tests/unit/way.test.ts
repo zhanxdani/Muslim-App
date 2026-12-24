@@ -30,6 +30,12 @@ describe('куда едет экран', () => {
     expect(wayOf('/dua/chetki/', '/dua/')).toBe('out')
     expect(wayOf('/namaz/fajr/', '/dua/after/')).toBe('right')
   })
+  it('«Кибла» лежит внутри «Намаза»', () => {
+    expect(wayOf('/namaz/', '/kibla/')).toBe('right')
+    expect(wayOf('/kibla/', '/namaz/')).toBe('left')
+    expect(wayOf('/vremya/', '/kibla/')).toBe('left')
+    expect(wayOf('/', '/kibla/')).toBe('right')
+  })
   it('из урока в аят едет вправо, обратно влево', () => {
     expect(wayOf('/urok/faith-01/', '/koran/sura/?s=2&iz=urok/faith-01')).toBe('right')
     expect(wayOf('/koran/sura/', '/urok/faith-01/')).toBe('left')

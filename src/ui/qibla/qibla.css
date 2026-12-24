@@ -1,0 +1,46 @@
+/* кибла: круг. --h: градус, куда смотрит верх экрана, без компаса ноль */
+.qib-top .wrap{gap:4px}.where{min-height:3.4em}.qib-aim{font-weight:800;font-size:1.15rem}[data-look=calm] .qib-aim{font-weight:650}
+/* на низком экране круг меньше: подсказка и кнопка должны быть видны без прокрутки, над нижним меню */
+.dial-box{position:relative;width:min(100%,370px);width:min(100%,370px,max(190px,100svh - 360px));aspect-ratio:1;margin:2px auto 0;border-radius:50%}
+.dial-box::before{content:"";position:absolute;inset:16% 9% -3%;border-radius:50%;background:#04222c;opacity:.42;filter:blur(20px)}.qib-top .orb{display:none}
+.dial{--h:0;position:relative;z-index:1}.dial svg{width:100%;overflow:visible}
+.rose{transform:rotate(calc(var(--h)*-1deg))}.qib-up{transform:rotate(calc(var(--h)*1deg))}.dial[data-live] :is(.rose,.qib-up){will-change:transform}
+.letter{fill:var(--gilt);font:400 30px/1 var(--display)}.letter[data-main]{fill:#fff}[data-look=calm] .letter{font-weight:600;font-size:25px}
+.way{opacity:.55;transition:opacity .3s}.steps{opacity:0;transition:opacity .3s}
+[data-side=here] .way{opacity:1}[data-side=here] .steps{opacity:.95}
+.dial-box::after{content:"";position:absolute;inset:5.5%;border-radius:50%;pointer-events:none;box-shadow:0 0 0 5px var(--star),0 0 60px 14px var(--star);opacity:0;transition:opacity .35s}.dial-box[data-side=here]::after{opacity:.9}
+@media(prefers-reduced-motion:no-preference){[data-side=here] .steps{animation:walk .9s linear infinite}}
+@keyframes walk{to{stroke-dashoffset:-14.1}}
+/* плашка своего цвета: на улице и на закате надпись под кругом должна читаться сразу */
+.tells{display:grid;justify-items:center;align-content:center;justify-self:center;text-align:center;gap:2px;width:fit-content;max-width:100%;min-height:84px;margin-top:14px;padding:12px 22px;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:0 14px 30px -20px #06323ecc;position:relative;z-index:1;transition:box-shadow .3s}.tells .btn{justify-self:center;margin-top:8px}.tells>p{text-wrap:balance}
+.dial-box[data-side=here]+.tells{box-shadow:inset 0 0 0 3px var(--gilt),0 14px 30px -20px #06323ecc}
+.turn-to{font:400 1.25rem/1.2 var(--display)}[data-look=calm] .turn-to{font-weight:600}.dial-box[data-side]+.tells .turn-to{font-size:1.75rem}.dial-box:is([data-side=tilt],[data-side=rough])+.tells .turn-to{font-size:1.2rem}.left-to{font-weight:700;font-variant-numeric:tabular-nums;min-height:1.5em}.left-to:empty{display:none}
+.qib-top{padding-bottom:150px}
+
+.qib-ways{display:grid;gap:30px;margin-top:-84px;position:relative;z-index:1}.qib-ways>.card{padding:22px 20px;gap:12px;align-content:start;box-shadow:0 18px 40px -26px #06323e99}
+:is(.qib-ways,.qib-road,.qib-asks) h2{font:400 clamp(1.7rem,1.45rem + 1vw,2.15rem)/1.1 var(--display)}[data-look=calm] :is(.qib-ways,.qib-road,.qib-asks) h2{font-weight:600;letter-spacing:-.015em}
+.qib-ways ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}.qib-ways li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.qib-ways li::before{content:counter(n);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lapis);color:#fff;font:400 1.15rem/1 var(--display);box-shadow:inset 0 0 0 2px var(--gilt)}
+.qib-sun{display:grid;gap:28px;align-content:start}.qib-sun section{display:grid;gap:8px;align-content:start;max-width:60ch}
+
+.qib-road{display:grid;gap:18px;padding-block:44px}.qib-road>div{display:grid;gap:12px;align-content:start;max-width:60ch}
+.qib-map{width:100%;height:clamp(340px,96vw,460px);border-radius:var(--r);background:#a9dcec;font:700 15px/1 var(--font)}
+.qib-map .soil{fill:#f2e2b6;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}.qib-map .rings{fill:none;stroke:#0b7a84;stroke-opacity:.3;stroke-width:1.2}
+.qib-map text{fill:#0e3440;font-size:21px;stroke:#fffdf4;stroke-width:5;paint-order:stroke;stroke-linejoin:round}.qib-home{fill:#d3502f;stroke:#fff;stroke-width:4}
+.route{fill:none;stroke:#d3502f;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 12}.route-glow{fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round;stroke-opacity:.75}
+[data-look=calm] .qib-map{background:#0a2230}[data-look=calm] .qib-map .soil{fill:#1f4a52;stroke:#3d7079}[data-look=calm] .qib-map .rings{stroke:#7fe0dc}[data-look=calm] .qib-map text{fill:#e2f0f0;stroke:#0c2831}[data-look=calm] .route{stroke:#ffd673}[data-look=calm] .route-glow{stroke:#0c2831}[data-look=calm] .qib-home{fill:#ffd673;stroke:#0c2831}
+.qib-asks{display:grid;gap:44px;padding-block:8px 56px}.qib-asks section{display:grid;gap:14px;align-content:start}
+
+.qib-sign{flex:none;width:62px;height:62px;overflow:visible}[data-look=calm] .qib-sign{filter:saturate(.8) brightness(.95)}.tools>.qib-strip{width:100%;margin:0}
+/* телефон боком: круг рядом с подсказкой, как на компьютере, но не выше экрана */
+@media(min-width:900px),(min-width:600px) and (max-height:560px){
+  .qib-top .wrap{grid-template-columns:1fr minmax(0,500px);column-gap:56px;grid-template-rows:auto auto 1fr}.qib-top :is(h1,.where,.tells){grid-column:1}.dial-box{grid-area:1/2/4/3;justify-self:end;width:100%;width:min(100%,max(190px,100svh - 120px));margin:-12px 0 0}
+  .tells{justify-self:start;justify-items:start;text-align:start;margin-top:18px;align-self:start}.tells .btn{justify-self:start}.tells>p{max-width:30ch}
+}
+@media(min-width:900px){
+  .qib-top{padding-bottom:170px}.dial-box{margin-top:-24px}.tells{margin-top:26px;padding:18px 26px}.turn-to{font-size:1.6rem}.dial-box[data-side]+.tells .turn-to{font-size:2.6rem}
+  .qib-aim{font-size:1.5rem}
+  .qib-ways{grid-template-columns:7fr 5fr;gap:56px;margin-top:-120px;align-items:start}.qib-ways>.card{padding:30px}.qib-ways>.card:only-child{grid-column:1/-1}.qib-sun{padding-top:150px}
+  .qib-road{grid-template-columns:5fr 7fr;gap:56px;align-items:center;padding-block:64px}.qib-map{height:520px}
+  .qib-asks{grid-template-columns:7fr 5fr;gap:56px;padding-bottom:88px}.tools>.qib-strip{grid-column:1/-1}
+}
