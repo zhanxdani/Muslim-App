@@ -14,7 +14,7 @@ export function AccountState() {
 /** Карточка в профиле. */
 export function AccountCard() {
   const account = useAccount(), ready = useReady()
-  if (!ready) return <section className="card holder" aria-hidden="true" style={{minHeight: 96}} />
+  if (!ready) return <section className="card holder" aria-hidden="true" data-wait="yes" />
   return account ? (
     <section className="card holder" data-in="" aria-labelledby="account"><div><h2 id="account">{account.name}</h2><AccountState /></div><Link href="/akkaunt/" className="btn quiet">{t.account.title}</Link></section>
   ) : (

@@ -15,8 +15,9 @@ const words = (s: string) => s.toLowerCase().split(/[^\p{L}\d]+/u).filter(Boolea
 
 /** Каждое слово запроса должно найтись. Выше стоят статьи, где оно в названии, потом в близких словах, потом в кратком ответе. */
 export function findArticles<T extends Row>(query: string, all: T[]): T[] {
-  const typed = words(query), asked = typed.filter(w => !SMALL.has(w)), need = (asked.length ? asked : typed).map(w => fold(stem(w)))
-  if (!need.length) return all
+  const typed = words(query), asked = typed.filter(w => !SMALL.has(w)), need = (asked.length ? asked : typed).map(w => fold(stem(w))).filter(Boolean)
+  // одни знаки или буквы, которых поиск не знает: искать нечего
+  if (!need.length) return query.trim() ? [] : all
   const place = (a: Row) => {
     const places = [a.title, a.also.join(' '), a.lead].map(s => words(s).map(fold))
     return Math.max(...need.map(q => { const i = places.findIndex(ws => ws.some(w => w.startsWith(q))); return i < 0 ? 9 : i }))

@@ -29,7 +29,7 @@ export function RamadanStrip({times, always = false}: {times: Times; always?: bo
   return (
     <Link href="/ramadan/" className="ram-strip" data-sky="isha">
       <Moon date={!state || now?.kind === 'before' || now?.kind === 'over' ? CRESCENT : state.date} seas />
-      <span><b>{title}</b><span>{text}</span></span>
+      <span data-wait={state ? 'no' : 'yes'}><b>{title}</b><span>{text}</span></span>
       <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </Link>
   )

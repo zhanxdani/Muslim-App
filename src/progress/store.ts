@@ -80,7 +80,9 @@ export const xpEarned = (p: Progress) => earned(p, () => true)
 const startOf = (n: number) => 5 * (n - 1) * (n + 4)
 /** Уровень по опыту: 0, 30, 70, 120, 180… Каждый следующий на десять опыта дальше предыдущего. */
 export function levelOf(xp: number): {n: number; from: number; to: number; part: number} {
-  let n = 1
+  // сразу по формуле: в чужом файле опыт бывает огромным, и счёт по одному уровню подвешивал экран
+  let n = Math.max(1, Math.floor((Math.sqrt(25 + 0.8 * xp) - 3) / 2))
+  while (n > 1 && startOf(n) > xp) n--
   while (startOf(n + 1) <= xp) n++
   const from = startOf(n), to = startOf(n + 1)
   return {n, from, to, part: (xp - from) / (to - from)}
@@ -121,7 +123,7 @@ export function importProgress(s: string): Progress | null {
 export function sift(raw: Raw): {p: Progress; lost: Raw} {
   const p: Raw = {...emptyProgress}, lost: Raw = {}
   for (const [key, value] of Object.entries(raw)) {
-    const field = key in emptyProgress ? Progress.shape[key as keyof Progress] : null
+    const field = Object.hasOwn(emptyProgress, key) ? Progress.shape[key as keyof Progress] : null
     const good = (x: unknown) => field!.safeParse(x).success
     if (field && good(value)) p[key] = value
     else if (field && Array.isArray(value) && Array.isArray(p[key])) { p[key] = value.filter(x => good([x])); lost[key] = value.filter(x => !good([x])) }
@@ -190,3 +192,5 @@ export const useProgress = (): [Progress, typeof updateProgress] => [useSyncExte
 
 /** false, пока страница собрана заранее и прогресс человека ещё не прочитан. */
 export const useReady = () => useSyncExternalStore(() => () => {}, () => true, () => false)
+/** Для data-wait: страница собрана заранее и о человеке не знает, поэтому личное не видно, пока прогресс не прочитан. Правило стоит в looks.css. */
+export const useWait = () => (useReady() ? 'no' : 'yes')

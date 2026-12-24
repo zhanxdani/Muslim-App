@@ -141,3 +141,9 @@ test('файл, сохранённый до появления новых пол
   const {scale: _, fix: __, ...old} = {...p0, xp: 20, done: {a: d}}
   expect(importProgress(JSON.stringify(old))).toEqual({...p0, xp: 20, done: {a: d}})
 })
+test('поле с именем вроде toString не выдаёт весь прогресс за испорченный', async () => {
+  localStorage.setItem('put.v1', JSON.stringify({...p0, xp: 70, done: {'purity-02': d}, met: true, toString: 1, constructor: {a: 1}}))
+  const {result} = renderHook(await fresh())
+  expect(result.current[0]).toMatchObject({xp: 70, done: {'purity-02': d}, met: true})
+  expect(localStorage.getItem('put.broken')).toBeNull()
+})

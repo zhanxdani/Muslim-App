@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto'
-import {readdirSync} from 'node:fs'
+import {readdirSync, readFileSync} from 'node:fs'
 import {expect, test} from '@playwright/test'
 const code = process.env.GATE_CODE!
 
@@ -55,4 +55,10 @@ test('аккаунты закрыты тем же входом, а внутри 
   expect(await ask({op: 'load', id, auth})).toEqual({status: 200, rev: 2, box: 'BBBB'})
   expect(await ask({op: 'remove', id, auth})).toEqual({status: 200})
   expect(await ask({op: 'load', id, auth})).toEqual({status: 401, error: 'denied'})
+})
+test('косая черта в конце добавляется только к своим адресам', () => {
+  const {routes} = JSON.parse(readFileSync('.vercel/output/config.json', 'utf8')) as {routes: {src?: string; status?: number}[]}
+  const slash = new RegExp(routes.find(r => r.status === 308)!.src!)
+  for (const path of ['/koran', '/urok/purity-01']) expect(path).toMatch(slash)
+  for (const path of ['//evil.example/x', '/\\evil/x', '/\\\\evil/x', '/koran/']) expect(path).not.toMatch(slash)
 })

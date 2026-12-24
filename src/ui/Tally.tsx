@@ -1,7 +1,7 @@
 'use client'
 import Link from './Go'
 import {t} from '@/i18n/ru'
-import {levelOf, xpToday, type Progress} from '@/progress/store'
+import {levelOf, useWait, xpToday, type Progress} from '@/progress/store'
 import {streak, week} from '@/progress/streak'
 import {Meter} from './Meter'
 
@@ -25,7 +25,7 @@ const Star = () => <svg className="star" viewBox="0 0 100 100" aria-hidden="true
 export function Stats({p, today}: {p: Progress; today: string | null}) {
   const days = today ? streak(p.days, today) : 0, {n} = levelOf(p.xp)
   return (
-    <Link href="/profil/" className="stats playful-only">
+    <Link href="/profil/" className="stats playful-only" data-wait={useWait()}>
       <span><Lantern lit={days > 0 && p.days.includes(today!)} /><b>{t.progress.days(days)}<i className="sr"> {t.progress.inRow}, </i></b></span>
       <span><Star /><b>{p.xp}<i className="sr"> {t.progress.xpWord}, </i></b></span>
       <span className="lvl"><b>{t.progress.level(n)}</b></span>

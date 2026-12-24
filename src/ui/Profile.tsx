@@ -3,7 +3,7 @@ import Link from './Go'
 import {useId} from 'react'
 import {t} from '@/i18n/ru'
 import {AWARDS, awardsOf} from '@/progress/awards'
-import {level, owed, useProgress, type Progress} from '@/progress/store'
+import {level, owed, useProgress, useWait, type Progress} from '@/progress/store'
 import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {SexSwitch} from './BySexText'
@@ -37,7 +37,7 @@ const CLIMB = 'M12 126C50 122 90 124 96 112S58 98 74 88s52 6 54-8-22-14-14-26 14
 function Level({p}: {p: Progress}) {
   const done = Object.keys(p.done).length, now = level(done), next = NEXT[now]
   return (
-    <section className="level" aria-labelledby="level">
+    <section className="level" data-wait={useWait()} aria-labelledby="level">
       <Climb part={next ? done / next[1] : 1} />
       <div>
       <h2 id="level">{t.levels[now]}</h2>
@@ -50,7 +50,7 @@ function Level({p}: {p: Progress}) {
 function Study({p, today}: {p: Progress; today: string | null}) {
   const [, update] = useProgress(), days = today ? streak(p.days, today) : 0
   return (
-    <section className="card study" aria-labelledby="study">
+    <section className="card study" data-wait={useWait()} aria-labelledby="study">
       <h2 id="study">{days ? t.home.streak(days) : t.progress.thisWeek}</h2>
       <WeekRow days={p.days} today={today} />
       <p className="small soft">{days ? t.progress.streakText : t.progress.noStreak}</p>
@@ -63,7 +63,7 @@ function Study({p, today}: {p: Progress; today: string | null}) {
 function Awards({p}: {p: Progress}) {
   const has = awardsOf(p)
   return (
-    <section className="card awards" aria-labelledby="awards">
+    <section className="card awards" data-wait={useWait()} aria-labelledby="awards">
       <div className="row"><h2 id="awards">{t.awards.title}</h2><p className="soft">{t.awards.count(has.length, AWARDS.length)}</p></div>
       <Medals ids={AWARDS} has={has} />
       <p className="small soft">{t.awards.text}</p>
@@ -75,11 +75,11 @@ function SizeSwitch() {
   return <Choice name="scale" legend={t.size.title} value={String(scale)} options={[['1', t.size.normal], ['1.15', t.size.large], ['1.3', t.size.huge]]} onChange={v => update(p => ({...p, scale: Number(v) as Progress['scale']}))} />
 }
 export function Profile() {
-  const [p] = useProgress(), today = useToday()
+  const [p] = useProgress(), today = useToday(), wait = useWait()
   return (
     <>
       <SkyBand shared className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} /></div></SkyBand>
-      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><div className="card looks"><LookSwitch /><SizeSwitch /><SexSwitch /></div><Transfer /></div></div>
+      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><div className="card looks" data-wait={wait}><LookSwitch /><SizeSwitch /><SexSwitch /></div><Transfer /></div></div>
     </>
   )
 }

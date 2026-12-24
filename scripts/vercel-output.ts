@@ -18,7 +18,8 @@ writeFileSync(`${OUT}/config.json`, JSON.stringify({
   routes: [
     {src: '/.*', middlewarePath: '_middleware', continue: true},
     {src: '^/api/account/?$', dest: '/api/account'},
-    {src: '^/((?:[^/]+/)*[^/.]+)$', headers: {Location: '/$1/'}, status: 308},
+    // обратная косая в адресе для браузера то же, что //: с ней отсюда можно было бы увести на чужой сайт
+    {src: '^/((?:[^/\\\\]+/)*[^/\\\\.]+)$', headers: {Location: '/$1/'}, status: 308},
     {handle: 'filesystem'},
     {src: '/.*', dest: '/404.html', status: 404},
   ],

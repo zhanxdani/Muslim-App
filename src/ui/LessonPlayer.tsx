@@ -4,7 +4,7 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, Lesson} from '@/content/schema'
 import {t} from '@/i18n/ru'
-import {completeLesson, saveSpot, useProgress, type Progress} from '@/progress/store'
+import {completeLesson, saveSpot, useProgress, useWait, type Progress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 import {mushaf} from '@/quran/mushaf'
 import {articleUrl, type Ref} from '@/wiki/links'
@@ -24,7 +24,7 @@ import {QuranLink, Sources} from './Sources'
 const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
 
 export function LessonPlayer({lesson, books, art, quran = false, articles = []}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean; articles?: Ref[]}) {
-  const [p, update] = useProgress()
+  const [p, update] = useProgress(), wait = useWait()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
   const [end, setEnd] = useState<{was: Progress} | null>(null)
@@ -67,7 +67,7 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
         </Finish>
       ) : card ? (
         <>
-          <article className="card two" key={card.id} ref={sheet}>
+          <article className="card two" key={card.id} ref={sheet} data-wait={wait}>
             <div className={card.pose ? 'view floor' : 'view'}>
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
             {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}

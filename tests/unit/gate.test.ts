@@ -58,3 +58,9 @@ test('значок и описание приложения открыты: бр
 test('адрес с двумя косыми чертами не уводит на чужой сайт', async () => {
   expect((await ask('//evil.example/?kod=4821739056')).headers.get('location')).toMatch(/^https:\/\/put\.example\//)
 })
+test('сайт нельзя встроить в чужую страницу, а файл выдать за другой', async () => {
+  for (const r of [await ask('/'), await ask('/', {cookie: await enter()})]) {
+    expect(r.headers.get('x-frame-options')).toBe('DENY')
+    expect(r.headers.get('x-content-type-options')).toBe('nosniff')
+  }
+})

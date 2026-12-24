@@ -5,7 +5,7 @@ import {useEffect, type CSSProperties} from 'react'
 import {STAGES, type Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import {nextLesson} from '@/progress/next-lesson'
-import {useProgress, useReady} from '@/progress/store'
+import {useProgress, useReady, useWait} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
 import {Picture} from './Pose'
 import {RamadanStrip} from './RamadanStrip'
@@ -19,7 +19,7 @@ import {useTimes} from './useTimes'
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number; steps: number}
 
 export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage[]; cub?: string}) {
-  const [p] = useProgress(), ready = useReady(), router = useRouter(), times = useTimes(), today = useToday()
+  const [p] = useProgress(), ready = useReady(), wait = useWait(), router = useRouter(), times = useTimes(), today = useToday()
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
   const next = nextLesson(lessons, p), learned = lessons.some(l => p.done[l.id])
@@ -31,7 +31,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
       <SkyBand shared className="hero" view={<><div className="playful-only"><Land /></div><div className="calm-only"><Hills /></div></>}>
         <div className="wrap">
           <header className="playful-only hello">
-            <p className="greeting">{p.start === 'curious' ? t.home.helloCurious : t.home.hello}</p>
+            <p className="greeting" data-wait={wait}>{p.start === 'curious' ? t.home.helloCurious : t.home.hello}</p>
             <TimesChip times={times} />
             <Stats p={p} today={today} />
           </header>
@@ -41,7 +41,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
         {cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}
       </SkyBand>
       <div className="wrap">
-        <section className="card next">
+        <section className="card next" data-wait={wait}>
           {next ? (
             <>
               <p className="small soft">{t.stages[next.stage]}, {t.home.minutes(next.minutes)}</p>
@@ -49,7 +49,7 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
               <Link href={`/urok/${next.id}/`} className="btn">{p.at[next.id] ? t.home.resume : t.home.begin}</Link>
             </>
           ) : lessons.length ? <><h2>{t.home.allDone}</h2><p>{t.home.allDoneText}</p></> : <><h2>{t.home.none}</h2><p>{t.home.noneText}</p></>}
-          {learned && <Link href="/povtorenie/" className={next ? 'again' : 'btn'}>{next && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4" /></svg>}{t.home.review}</Link>}
+          {(learned || !ready) && <Link href="/povtorenie/" className={next ? 'again' : 'btn'}>{next && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4" /></svg>}{t.home.review}</Link>}
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
@@ -60,17 +60,17 @@ export function Home({lessons, tests, cub}: {lessons: LessonLink[]; tests: Stage
           <section key={stage} aria-labelledby={`s-${stage}`} className="world" data-stage={stage}>
             <Edge />
             <div className="wrap">
-              <div className="stage-head"><h2 id={`s-${stage}`}>{t.stages[stage]}</h2><p>{t.home.lessonsDone(done, own.length)}</p></div>
+              <div className="stage-head"><h2 id={`s-${stage}`}>{t.stages[stage]}</h2><p data-wait={wait}>{t.home.lessonsDone(done, own.length)}</p></div>
               <TrailMap bed={BEDS[stage]}
                 stops={own.map((l, i) => (
                   <Link key={l.id} href={`/urok/${l.id}/`} data-state={going(l.id)}>
-                    <span className="dot" aria-hidden="true" style={{'--part': `${((p.at[l.id] ?? 0) / l.steps) * 100}%`} as CSSProperties}>{p.done[l.id] ? '✓' : i + 1}{l.id === next?.id && <i className="tag">{p.at[l.id] ? t.home.goOn : t.home.go}</i>}</span>
+                    <span className="dot" aria-hidden="true" data-wait={wait} style={{'--part': `${((p.at[l.id] ?? 0) / l.steps) * 100}%`} as CSSProperties}>{p.done[l.id] ? '✓' : i + 1}{l.id === next?.id && <i className="tag">{p.at[l.id] ? t.home.goOn : t.home.go}</i>}</span>
                     <span>{l.title}{p.done[l.id] && <span className="sr">, {t.home.passed}</span>}</span>
                   </Link>
                 ))}
                 goal={tests.includes(stage) && (
                   <Link href={`/stupen/${stage}/proverka/`} data-state={p.tests[stage] ? 'done' : undefined}>
-                    <span className="dot" aria-hidden="true">{p.tests[stage] ? '✓' : <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.500 7 .9-5.100 4.900 1.300 7L12 17.900 5.800 21.300l1.300-7L2 9.400l7-.9z" /></svg>}</span>
+                    <span className="dot" aria-hidden="true" data-wait={wait}>{p.tests[stage] ? '✓' : <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.500 7 .9-5.100 4.900 1.300 7L12 17.900 5.800 21.300l1.300-7L2 9.400l7-.9z" /></svg>}</span>
                     <span>{p.tests[stage] ? t.home.testPassed : t.home.test}</span>
                   </Link>
                 )} />

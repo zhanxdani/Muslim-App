@@ -78,7 +78,7 @@ function useSpot(sura: SuraInfo, here: number | null, on: boolean, keep: boolean
 
 export function Reader({suras, about, basmala, approved, review}: {suras: SuraInfo[]; about: About[]; basmala: string; approved: boolean; review: Review}) {
   const query = useSearchParams(), from = query.get('iz'), back = backTo(from)
-  const place = parsePlace(placeText(Number(query.get('s') ?? 1), Number(query.get('a') ?? 1))), sura = suras[(place?.s ?? 1) - 1]!
+  const s = Number(query.get('s') ?? 1), place = parsePlace(placeText(s, Number(query.get('a') ?? 1))) ?? parsePlace(placeText(s, 1)), sura = suras[(place?.s ?? 1) - 1]!
   // в общем переводе аят 29 стоит вместе с 28 и 30: показываем весь кусок
   const asked = place && query.get('a') && place.a <= sura.ayahs ? place.a : null
   const [{marks, reading, ayahSize}, update] = useProgress()

@@ -34,3 +34,7 @@ test('начало слова находит статью, пока челове
   expect(ids('омов')).toEqual(['omovenie', 'narushaet'])
   expect(ids('раам')).toEqual(['post'])
 })
+test('запрос из одних знаков ничего не находит, а не показывает всё подряд', () => {
+  for (const q of ['?', '...', 'ь', '🙂', '漢字']) expect(ids(q), q).toEqual([])
+  expect(ids('ь намаз')).toEqual(['namaz', 'omovenie'])
+})

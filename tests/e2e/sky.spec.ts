@@ -23,6 +23,7 @@ for (const look of LOOKS)
           await page.goto(path)
           await expect(page.locator('html')).toHaveAttribute('data-sky', sky)
           await expect(page.locator('h1')).toBeAttached()
+          await expect(page.locator('[data-wait=yes]')).toHaveCount(0) // иначе надпись успеет переехать между замером и снимком
           await page.evaluate(() => document.fonts.ready)
           // облака плывут: ставим копии каждого по всей его полосе, худший случай для надписи
           if (cloudy) await page.evaluate(() => { for (const c of document.querySelectorAll<HTMLElement>('.clouds span')) for (let x = -10; x < 100; x += 7) { const copy = c.cloneNode(true) as HTMLElement; copy.setAttribute('style', `top:${getComputedStyle(c).top};translate:${x}% 0;--c-w:${c.querySelector('svg')!.getBoundingClientRect().width}px!important`); c.parentElement!.prepend(copy) } })

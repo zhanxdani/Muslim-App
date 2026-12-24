@@ -43,3 +43,10 @@ it('ошибка в уроке запоминается для повторен�
   expect(p.xp).toBe(30)
   expect(completeLesson({...p, weak: []}, 'intro-02', day, ['intro-02/q2', 'intro-02/q2']).weak).toEqual(['intro-02/q2'])
 })
+it('огромный опыт из чужого файла не подвешивает экран', () => {
+  const t = performance.now(), big = levelOf(Number.MAX_SAFE_INTEGER)
+  expect(performance.now() - t).toBeLessThan(20)
+  expect(big.from).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER)
+  expect(big.to).toBeGreaterThan(Number.MAX_SAFE_INTEGER)
+  for (let xp = 0; xp < 3000; xp++) { const {from, to} = levelOf(xp); expect(from <= xp && xp < to, String(xp)).toBe(true) }
+})

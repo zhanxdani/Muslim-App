@@ -3,7 +3,7 @@ import {useDeferredValue, useId, useState} from 'react'
 import type {About, SuraInfo} from '@/content/quran'
 import type {Review} from '@/content/schema'
 import {t} from '@/i18n/ru'
-import {useProgress, useReady} from '@/progress/store'
+import {useProgress, useWait} from '@/progress/store'
 import {parsePlace} from '@/quran/place'
 import {findSura} from '@/quran/search'
 import {DraftBadge} from './DraftBadge'
@@ -14,9 +14,9 @@ import {SuraLink} from './SuraLink'
 const known = (text: string | null, suras: SuraInfo[]) => { const p = parsePlace(text), sura = p && suras[p.s - 1]; return p && sura && p.a <= sura.ayahs ? {...p, sura} : null }
 
 function Continue({suras}: {suras: SuraInfo[]}) {
-  const [{reading}] = useProgress(), ready = useReady(), at = known(reading, suras), sura = at?.sura ?? suras[0]!
+  const [{reading}] = useProgress(), wait = useWait(), at = known(reading, suras), sura = at?.sura ?? suras[0]!
   return (
-    <section className="unwan go-on" style={ready ? undefined : {visibility: 'hidden'}}>
+    <section className="unwan go-on" data-wait={wait}>
       <div className="names">
         <div>
           <h2>{sura.name}</h2>
@@ -31,7 +31,7 @@ function Continue({suras}: {suras: SuraInfo[]}) {
 function Marks({suras}: {suras: SuraInfo[]}) {
   const [{marks}] = useProgress(), list = marks.flatMap(m => known(m, suras) ?? [])
   return (
-    <section className="card saved">
+    <section className="card saved" data-wait={useWait()}>
       <h2>{t.quran.marks}</h2>
       {list.length ? <ul className="often">{list.map(m => <li key={`${m.s}:${m.a}`}><SuraLink s={m.s} a={m.a}>{m.sura.name}, {m.a}</SuraLink></li>)}</ul> : <p className="soft">{t.quran.noMarks}</p>}
     </section>

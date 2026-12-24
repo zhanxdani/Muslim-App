@@ -1,4 +1,4 @@
-import {door} from './door'
+import {door, SAFE} from './door'
 
 /** Вход на закрытый показ: без кода не отдаётся ни одна страница. На Vercel стоит перед каждым запросом. */
 export default async function gate(request: Request, _context?: unknown, given = process.env.CODE): Promise<Response> {
@@ -14,7 +14,7 @@ export default async function gate(request: Request, _context?: unknown, given =
   const inside = (request.headers.get('cookie') ?? '').split(/;\s*/).includes(`vhod=${key}`)
   if (!inside && !OPEN.test(url.pathname)) return door(401, 'Сайт пока открыт только для приглашённых.')
   // так Vercel понимает «пропустить дальше»
-  return new Response(null, {headers: {'x-middleware-next': '1', 'x-robots-tag': 'noindex, nofollow'}})
+  return new Response(null, {headers: {'x-middleware-next': '1', 'x-robots-tag': 'noindex, nofollow', ...SAFE}})
 }
 
 /** Религиозных текстов здесь нет, а браузер просит эти файлы без отметки о входе. */

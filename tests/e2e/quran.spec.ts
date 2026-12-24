@@ -99,7 +99,7 @@ test('странный адрес открывает начало, а не ош�
   await seed(page, {})
   const broken: string[] = []
   page.on('pageerror', e => broken.push(e.message))
-  for (const [q, name] of [['', 'Аль-Фатиха'], ['?s=999', 'Аль-Фатиха'], ['?s=abc&a=x', 'Аль-Фатиха'], ['?s=112&a=99&iz=//evil.example', 'Аль-Ихляс']]) {
+  for (const [q, name] of [['', 'Аль-Фатиха'], ['?s=999', 'Аль-Фатиха'], ['?s=abc&a=x', 'Аль-Фатиха'], ['?s=112&a=99&iz=//evil.example', 'Аль-Ихляс'], ['?s=112&a=abc', 'Аль-Ихляс'], ['?s=112&a=1000', 'Аль-Ихляс']]) {
     await page.goto(`/koran/sura/${q}`)
     await expect(page.getByRole('heading', {level: 1, name})).toBeVisible()
     await expect(ayah(page, 'Аят 1')).toBeVisible()
