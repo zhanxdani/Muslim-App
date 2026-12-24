@@ -28,8 +28,9 @@ test('после первого открытия без сети работаю�
   await page.getByRole('link', {name: 'Намаз'}).click()
   await page.getByRole('link', {name: /Фаджр/}).click()
   await expect(page.getByRole('img', {name: 'Начальный такбир, для мужчин'})).toBeVisible()
-  await page.goto('/enciklopediya/')
-  await page.getByRole('searchbox').fill('кибла')
+  // адрес с запросом остаётся в истории браузера, по нему возвращаются
+  await page.goto('/enciklopediya/?q=кибла')
+  await expect(page.getByRole('searchbox')).toHaveValue('кибла')
   await page.getByRole('main').getByRole('link').first().click()
   await expect(page.getByRole('heading', {level: 1, name: 'Кибла'})).toBeVisible()
   await page.goto('/urok/purity-02/')

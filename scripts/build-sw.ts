@@ -12,7 +12,7 @@ const {count, size, warnings} = await generateSW({
   sourcemap: false,
   // имена файлов сборки уже содержат отпечаток
   dontCacheBustURLsMatching: /_next\/static\//,
-  ignoreURLParametersMatching: [/^_rsc$/, /^(s|a|iz)$/],
+  ignoreURLParametersMatching: [/^_rsc$/, /^(s|a|iz|q)$/],
   cleanupOutdatedCaches: true,
   clientsClaim: true,
   // новая версия ждёт, пока человек сам нажмёт «Обновить»
