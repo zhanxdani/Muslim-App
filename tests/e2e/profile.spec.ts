@@ -50,7 +50,7 @@ test('вкладка пролежала ночь: «сегодня» это уж
 test('прогресс сохраняется в файл и загружается в чистом браузере', async ({page, browser, baseURL}) => {
   await seed(page, {look: 'calm', xp: 120, done: lessons(12), days: ['2026-12-22'], cityId: 72})
   await page.goto('/profil/')
-  await expect(page.getByText(/очистите данные браузера/)).toBeVisible()
+  await expect(page.getByText(/Без аккаунта прогресс хранится только в этом браузере/)).toBeVisible()
   const wait = page.waitForEvent('download')
   await page.getByRole('button', {name: 'Сохранить в файл'}).click()
   const file = await wait

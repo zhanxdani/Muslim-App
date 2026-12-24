@@ -7,6 +7,8 @@ import {KEY} from './boot'
 
 export type Look = 'playful' | 'calm'
 const BROKEN = 'put.broken'
+/** Каким прогресс был при последней встрече с аккаунтом. */
+export const BASE = 'put.base'
 export const TIMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
 export type TimeId = (typeof TIMES)[number]
 
@@ -102,8 +104,8 @@ export function markFast(p: Progress, date: string, was: 'kept' | 'missed' | nul
 export const level = (done: number) => (done >= 30 ? 'knows' : done >= 7 ? 'student' : 'curious')
 
 export const exportProgress = (p: Progress) => JSON.stringify(p)
-type Raw = Record<string, unknown>
-const isRaw = (x: unknown): x is Raw => typeof x === 'object' && x !== null && !Array.isArray(x)
+export type Raw = Record<string, unknown>
+export const isRaw = (x: unknown): x is Raw => typeof x === 'object' && x !== null && !Array.isArray(x)
 /** Чужой или повреждённый файл не принимается целиком. Полей, которых ещё не было, когда его сохраняли, может не быть. */
 export function importProgress(s: string): Progress | null {
   try {
@@ -116,7 +118,7 @@ export function importProgress(s: string): Progress | null {
  * Разбирает запись по полям. Непонятное не прячет остальное: оно ложится в lost и при сохранении возвращается на место.
  * Так старая вкладка не портит запись, которую сделала новая версия.
  */
-function sift(raw: Raw): {p: Progress; lost: Raw} {
+export function sift(raw: Raw): {p: Progress; lost: Raw} {
   const p: Raw = {...emptyProgress}, lost: Raw = {}
   for (const [key, value] of Object.entries(raw)) {
     const field = key in emptyProgress ? Progress.shape[key as keyof Progress] : null
@@ -131,7 +133,7 @@ function sift(raw: Raw): {p: Progress; lost: Raw} {
   }
   return {p: p as Progress, lost}
 }
-function join(p: Progress, was: Progress, lost: Raw): Raw {
+export function join(p: Progress, was: Progress, lost: Raw): Raw {
   const now: Raw = {...p}
   for (const [key, value] of Object.entries(lost)) {
     if (!(key in now)) now[key] = value
@@ -146,15 +148,18 @@ function join(p: Progress, was: Progress, lost: Raw): Raw {
 let state: Progress | null = null
 const listeners = new Set<() => void>()
 
+/** Записи нет или она испорчена. Без этого пустота на устройстве выглядела бы как «человек всё удалил» и ушла бы в аккаунт. */
+function dropBase() { try { localStorage.removeItem(BASE) } catch { /* хранилища нет */ } }
 function read(): {p: Progress; lost: Raw} {
   const mine = {p: state ?? emptyProgress, lost: {}}
   let text: string | null
   try { text = localStorage.getItem(KEY) } catch { return mine }
-  if (text === null) return mine
+  if (text === null) { if (!state) dropBase(); return mine }
   try {
     const raw: unknown = JSON.parse(text)
     if (isRaw(raw)) return sift(raw)
   } catch { /* оборванная запись */ }
+  dropBase()
   try { localStorage.setItem(BROKEN, text) } catch { /* места нет: старая запись остаётся до первого сохранения */ }
   return mine
 }
@@ -166,14 +171,17 @@ function show(p: Progress) {
   listeners.forEach(f => f())
 }
 const snapshot = () => (state ??= read().p)
-export function updateProgress(f: (p: Progress) => Progress) {
-  const {p: was, lost} = read(), p = f(was)
+/** Вся запись целиком, вместе с тем, чего эта версия не понимает. */
+export const readAll = read
+/** more: непонятные поля, которые пришли вместе с прогрессом из аккаунта. */
+export function updateProgress(f: (p: Progress) => Progress, more: Raw = {}) {
+  const {p: was, lost: own} = read(), p = f(was), lost = {...more, ...own}
   try { localStorage.setItem(KEY, JSON.stringify(join(p, was, lost))) } catch { /* см. выше */ }
   show(p)
 }
 /** Прогресс изменили в соседней вкладке. */
 const other = (e: StorageEvent) => { if (e.key === KEY) show(read().p) }
-function subscribe(f: () => void) {
+export function subscribe(f: () => void) {
   if (!listeners.size) addEventListener('storage', other)
   listeners.add(f)
   return () => { listeners.delete(f); if (!listeners.size) removeEventListener('storage', other) }

@@ -4,6 +4,7 @@ import {useEffect, useRef, useState, type ReactNode} from 'react'
 import {t} from '@/i18n/ru'
 import {updateProgress, type Progress} from '@/progress/store'
 import {CityPicker} from './CityPicker'
+import Link from './Go'
 import {SkyBand} from './scene/Land'
 import {SkyClock} from './scene/useSky'
 
@@ -35,7 +36,7 @@ export function Start() {
       <h1 ref={head} tabIndex={-1}>{step.title}</h1>
       <p className="soft">{step.text}</p>
       <div className="options" key={at}>{step.body(next)}</div>
-      <button type="button" className="link" onClick={() => next()}>{t.start.skip}</button>
+      <div className="row"><button type="button" className="link" onClick={() => next()}>{t.start.skip}</button>{at === 0 && <Link href="/akkaunt/#voyti" className="link">{t.start.have}</Link>}</div>
       </div>
     </main>
   )

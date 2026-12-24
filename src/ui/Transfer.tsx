@@ -4,7 +4,7 @@ import {t} from '@/i18n/ru'
 import {exportProgress, importProgress, updateProgress, useProgress, type Progress} from '@/progress/store'
 import {localDay} from '@/progress/streak'
 
-/** Перенос прогресса файлом: учётных записей нет, другой копии у нас тоже нет. */
+/** Перенос прогресса файлом: для тех, кто не хочет аккаунт. */
 export function Transfer() {
   const [p] = useProgress(), [found, setFound] = useState<Progress | null>(null), [said, setSaid] = useState('')
   const save = () => {

@@ -83,6 +83,7 @@ test('итоги урока: опыт, новый уровень, неделя �
   await expect(page.getByRole('heading', {name: 'Новая награда'})).toBeVisible()
   await expect(page.locator('.fresh').getByRole('listitem')).toHaveText('Первый урок: есть')
   await expect(page.getByRole('link', {name: 'Готово'})).toBeInViewport()
+  await expect(page.getByRole('link', {name: 'Создать аккаунт'})).toBeAttached() // приглашение только после первого урока
 })
 test('урок повторно: ни опыта, ни награды второй раз', async ({page}) => {
   const l = byId.get('intro-01')!

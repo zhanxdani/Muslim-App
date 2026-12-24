@@ -1,3 +1,4 @@
+import {randomBytes} from 'node:crypto'
 import {readdirSync} from 'node:fs'
 import {expect, test} from '@playwright/test'
 const code = process.env.GATE_CODE!
@@ -38,4 +39,20 @@ test('несуществующая страница после входа: по�
   const r = await page.goto('/takoy-net/')
   expect(r!.status()).toBe(404)
   await expect(page.getByText('Закрытый показ')).toHaveCount(0)
+})
+test('аккаунты закрыты тем же входом, а внутри работают', async ({page, request}) => {
+  const hex = () => randomBytes(32).toString('hex'), id = hex(), auth = hex()
+  const outside = await request.post('/api/account', {data: {op: 'load', id, auth}})
+  expect(outside.status()).toBe(401)
+  expect(await outside.text()).toContain('Закрытый показ')
+  await page.goto(`/?kod=${code}`)
+  const ask = (body: object) => page.evaluate(async body => { const r = await fetch('/api/account', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); return {status: r.status, ...(await r.json()) as object} }, body)
+  expect(await ask({op: 'create', id, auth, box: 'AAAA'})).toEqual({status: 201, rev: 1})
+  expect(await ask({op: 'create', id, auth, box: 'CCCC'})).toEqual({status: 409, error: 'taken'})
+  expect(await ask({op: 'save', id, auth, rev: 1, box: 'BBBB'})).toEqual({status: 200, rev: 2})
+  expect(await ask({op: 'save', id, auth, rev: 1, box: 'CCCC'})).toEqual({status: 409, error: 'stale', rev: 2, box: 'BBBB'})
+  expect(await ask({op: 'load', id, auth: hex()})).toEqual({status: 401, error: 'denied'})
+  expect(await ask({op: 'load', id, auth})).toEqual({status: 200, rev: 2, box: 'BBBB'})
+  expect(await ask({op: 'remove', id, auth})).toEqual({status: 200})
+  expect(await ask({op: 'load', id, auth})).toEqual({status: 401, error: 'denied'})
 })

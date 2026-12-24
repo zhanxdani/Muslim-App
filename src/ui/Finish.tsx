@@ -4,6 +4,7 @@ import {t} from '@/i18n/ru'
 import {freshAwards} from '@/progress/awards'
 import {levelOf, useProgress, type Progress} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
+import {AccountHint} from './AccountCard'
 import Link from './Go'
 import {Medals} from './Medal'
 import {Picture} from './Pose'
@@ -28,6 +29,7 @@ export function Finish({title, text, was, cub, action = t.lesson.finish, more, c
         {fresh.length > 0 && <section className="fresh"><h3>{fresh.length > 1 ? t.awards.many : t.awards.one}</h3><Medals ids={fresh} has={fresh} /></section>}
       </div>
       <div className="pager sticky">{more}<Link href="/" className="btn">{action}</Link></div>
+      {Object.keys(was.done).length === 0 && Object.keys(p.done).length === 1 && <AccountHint />}
       {children}
     </section>
   )

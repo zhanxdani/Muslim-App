@@ -13,6 +13,7 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['энциклопедия', '/enciklopediya/'], ['поиск статьи', '/enciklopediya/', async p => { await p.getByRole('searchbox').fill('намаз'); await p.getByText(/^Нашлось/).waitFor() }],
   ['статья с мнениями', '/enciklopediya/omovenie/'], ['статья с позами', '/enciklopediya/rakaat/'],
   ['ответ листом внизу', '/povtorenie/', async p => { await p.locator('.opt').first().click(); await p.locator('.tell[data-mark]').waitFor() }],
+  ['новый аккаунт', '/akkaunt/', p => p.getByRole('button', {name: 'Создать аккаунт'}).click()], ['вход', '/akkaunt/#voyti'],
   ['рамадан', '/ramadan/', async p => { await p.getByText('Забыл о посте и поел').click(); await p.getByRole('button', {name: '5 марта', exact: true}).click() }],
   ['рамадан, поиск', '/ramadan/', async p => { await p.getByRole('searchbox').fill('капли'); await p.getByText('Капли в глаза').click() }],
   ['не найдено', '/net-takoy/'],
