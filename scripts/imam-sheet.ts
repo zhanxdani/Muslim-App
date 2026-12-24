@@ -102,7 +102,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const ar = (s: string) => `<p class="ar" lang="ar" dir="rtl">${esc(s)}</p>`
 const p = (label: string, s?: string) => (s ? `<p>${label && `<b>${label}</b> `}${esc(s)}</p>` : '')
 const sex = (x?: {male: string; female: string}) => (x ? p('Мужчинам:', x.male) + p('Женщинам:', x.female) : '')
-const proof = (list: Source[]) => `<ul>${list.map(s => `<li>${esc(sourceText(s, books))}${'quote' in s && s.quote ? ar(s.quote) : ''}</li>`).join('')}</ul>`
+const said = (q: string) => (/[\u0600-\u06ff]/.test(q) ? ar(q) : `<p class="says">${esc(q)}</p>`)
+const proof = (list: Source[]) => `<ul>${list.map(s => `<li>${s.kind === 'fatwa' ? `<a href="${esc(s.url)}">${esc(sourceText(s, books))}</a>` : esc(sourceText(s, books))}${'quote' in s && s.quote ? said(s.quote) : ''}</li>`).join('')}</ul>`
 const row = (n: string, title: string, body: string, sources: Source[]) => `<article><div><h3>${n}. ${esc(title)}</h3>${body}</div>${proof(sources)}</article>`
 const card = (c: Card, i: number) => row(`Карточка ${i + 1}`, c.title, p('', c.body) + (c.ayah ? ar(mushaf(c.ayah.arabic)) + p('', c.ayah.translation) : '') + sex(c.bySex) + p('Почему так?', c.why), c.sources)
 const question = (q: Question, i: number) => row(`Вопрос ${i + 1}`, q.prompt, `<ol>${q.options.map((o, k) => `<li${k === q.answer ? ' class="ok"' : ''}>${esc(o)}${k === q.answer ? ' (верный ответ)' : ''}</li>`).join('')}</ol>${p('Пояснение:', q.explain)}`, q.sources)
@@ -166,14 +167,14 @@ article{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px 4
 article ul{margin:0;padding:0;list-style:none;font-size:14px}article ul li{margin-bottom:10px}article ol{margin:0 0 8px;padding-left:22px}
 .wide{overflow-x:auto}table{border-collapse:collapse;width:100%;max-width:900px}th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}td.ar{font-size:22px;line-height:1.5;margin:0;text-align:right}
 .ok{color:var(--ok);font-weight:700}.same{border-top:1px solid var(--line);padding:10px 0;margin:0}
-.ar{font:500 24px/1.9 "Scheherazade New",serif;white-space:pre-line;margin:0 0 6px}ul .ar{font-size:20px;line-height:1.8;margin:2px 0 0}article p{white-space:pre-line}
+.ar{font:500 24px/1.9 "Scheherazade New",serif;white-space:pre-line;margin:0 0 6px}ul .ar{font-size:20px;line-height:1.8;margin:2px 0 0}article p{white-space:pre-line}.says{margin:2px 0 0;padding-left:12px;border-left:2px solid var(--line)}
 @media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}}
 @media print{article{break-inside:avoid}header{color:#000}}
 article ul.in{padding-left:22px;list-style:disc;font-size:inherit;margin:0 0 8px}article ul.in li{margin:0}.niche{fill:#d5efe9}.niche-in{fill:#e3f6f1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="p-round"><stop offset="0" stop-color="#fff" stop-opacity=".06" /><stop offset=".3" stop-color="#fff" stop-opacity=".34" /><stop offset=".56" stop-color="#fff" stop-opacity="0" /><stop offset=".6" stop-color="#0b2340" stop-opacity="0" /><stop offset="1" stop-color="#0b2340" stop-opacity=".26" /></linearGradient><radialGradient id="p-glow"><stop offset="0" stop-color="#ffd673" stop-opacity=".6" /><stop offset="1" stop-color="#ffd673" stop-opacity="0" /></radialGradient></defs></svg>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: ${lessons.length} уроков, ${stageTests.length} проверки, ${prayers.length} намазов по шагам, ${articles.length} статьи энциклопедии, ${answers.length} ответов о посте, ${duas.length} дуа и ${pictures.length} рисунков. Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${answers.length}), дуа рамадана (${duas.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
 <p>Просьба к имаму: ответить на вопросы (их ${ASK.length}) и отметить ошибки. Начать просим с раздела <a href="#post-food">«Что можно в пост»</a>: рамадан уже скоро. Удобно называть место, например «Намаз 5, карточка 3» или «статья Закят, часть 2». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>
