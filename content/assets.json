@@ -304,5 +304,119 @@
     "kind": "art",
     "file": "art/mazhab-tree.svg",
     "review": null
+  },
+  {
+    "id": "wiki-beads",
+    "kind": "art",
+    "file": "art/wiki-beads.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-clothes",
+    "kind": "art",
+    "file": "art/wiki-clothes.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-cycle",
+    "kind": "art",
+    "file": "art/wiki-cycle.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-eid",
+    "kind": "art",
+    "file": "art/wiki-eid.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-fix",
+    "kind": "art",
+    "file": "art/wiki-fix.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-home",
+    "kind": "art",
+    "file": "art/wiki-home.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-makeup",
+    "kind": "art",
+    "file": "art/wiki-makeup.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-missed",
+    "kind": "art",
+    "file": "art/wiki-missed.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-night-mosque",
+    "kind": "art",
+    "file": "art/wiki-night-mosque.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-palms",
+    "kind": "art",
+    "file": "art/wiki-palms.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-qadr",
+    "kind": "art",
+    "file": "art/wiki-qadr.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-qurban",
+    "kind": "art",
+    "file": "art/wiki-qurban.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-renew",
+    "kind": "art",
+    "file": "art/wiki-renew.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-sadaqa",
+    "kind": "art",
+    "file": "art/wiki-sadaqa.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-seven",
+    "kind": "art",
+    "file": "art/wiki-seven.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-sign",
+    "kind": "art",
+    "file": "art/wiki-sign.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-sky",
+    "kind": "art",
+    "file": "art/wiki-sky.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-street",
+    "kind": "art",
+    "file": "art/wiki-street.svg",
+    "review": null
+  },
+  {
+    "id": "wiki-travel",
+    "kind": "art",
+    "file": "art/wiki-travel.svg",
+    "review": null
   }
 ]

@@ -69,3 +69,9 @@ test('номер статьи не совпадает с другим текст
   expect(() => loadContent('preview', contentDir(files({...article(), id: 'koran'})))).toThrow(/koran/)
   expect(() => loadContent('preview', contentDir(files({...article(), id: 'purity-02'})))).toThrow(/purity-02/)
 })
+
+test('в настоящих статьях почти везде есть рисунок: без него только статья об Исе, пророков не рисуем', () => {
+  const {articles} = loadContent('preview')
+  const bare = articles.filter(a => ![a.what, a.how, a.why].some(p => p.assetId || p.pose)).map(a => a.id)
+  expect(bare.sort()).toEqual(['dzhuma', 'isa'])
+})

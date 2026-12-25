@@ -9,6 +9,7 @@ async function open(page: Page, url: string, w = 1920, h = 1080) {
   await seed(page, {cityId: 72, xp: 50, done: {'intro-01': '2026-12-22'}, at: {'purity-02': 99}})
   await page.goto(url)
   await expect(page.locator('[data-wait=yes]')).toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready) // под нагрузкой шрифт приходит позже и сдвигает строки
 }
 const size = (page: Page, sel: string) => page.locator(sel).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))
 
@@ -25,6 +26,7 @@ test('карточка урока на большом экране крупна�
 })
 test('вопрос на большом экране: крупные ответы, карточка не прижата к верху', async ({page}) => {
   await open(page, '/urok/purity-02/')
+  await page.locator('.ask').evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)))
   const ask = (await page.locator('.ask').boundingBox())!
   expect(ask.width).toBeGreaterThanOrEqual(900)
   expect(ask.y).toBeGreaterThanOrEqual(200)
@@ -32,9 +34,8 @@ test('вопрос на большом экране: крупные ответы
   // после ответа карточка стоит на месте, лист с ответом её не закрывает
   await page.locator('.opt').first().click()
   await expect(page.locator('.tell[data-mark]')).toBeVisible()
-  const then = (await page.locator('.ask').boundingBox())!, tell = (await page.locator('.tell').boundingBox())!
-  expect(Math.abs(then.y - ask.y)).toBeLessThan(2)
-  expect(then.y + then.height).toBeLessThanOrEqual(tell.y)
+  const gap = async () => { const then = (await page.locator('.ask').boundingBox())!, tell = (await page.locator('.tell').boundingBox())!; return {moved: Math.abs(then.y - ask.y) < 2, clear: then.y + then.height <= tell.y} }
+  await expect.poll(gap).toEqual({moved: true, clear: true})
 })
 for (const [w, h] of [[1536, 864], [1920, 1080], [2560, 1440]] as const)
   test(`на экране ${w} страницы не едут вбок и текст растёт вместе с экраном`, async ({page}) => {
