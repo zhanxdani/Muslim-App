@@ -1,8 +1,14 @@
 export type City = {id: number; title: string; region: string; lat: string; lng: string; tz: number}
 type Row = [number, string, string, string, string, number]
 
+/** Места Кыргызстана идут с номерами от 20001: это номер места в расписании муфтията плюс 20000. С номерами Казахстана они не пересекаются. */
+const KG = 20000
+export const countryOf = (c: {id: number}): 'kg' | 'kz' => (c.id > KG ? 'kg' : 'kz')
+
 /** Русские названия городов. Первое показываем, по остальным тоже находим. */
 const RU: Record<number, string[]> = {
+  20001: ['Бишкек', 'Фрунзе'], 20006: ['Балыкчы', 'Балыкчи', 'Рыбачье'], 20007: ['Каракол', 'Пржевальск'], 20009: ['Боконбаево', 'Бокомбаево'], 20022: ['Токмок', 'Токмак'], 20042: ['Манас', 'Джалал-Абад', 'Жалал-Абад'],
+  20045: ['Узген', 'Озгон'], 20059: ['Раззаков', 'Исфана'], 20060: ['Сулюкта', 'Сулукту'], 20061: ['Кызыл-Кия', 'Кызыл-Кыя'], 20087: ['Массы', 'Маасы', 'Ноокен'], 20129: ['Тюп', 'Туп'],
   2: ['Конаев', 'Капчагай', 'Капшагай'], 3: ['Астана', 'Нур-Султан', 'Целиноград', 'Акмола'], 7: ['Уральск'], 17: ['Кокшетау'], 18: ['Атырау', 'Гурьев'], 20: ['Актобе', 'Актюбинск'],
   22: ['Ушарал'], 24: ['Кандыагаш'], 27: ['Кульсары'], 29: ['Аягоз', 'Аягуз'], 30: ['Усть-Каменогорск'], 32: ['Семей', 'Семипалатинск'], 33: ['Жанатас'], 34: ['Каратау'], 35: ['Тараз', 'Джамбул'],
   36: ['Балхаш'], 38: ['Жезказган', 'Джезказган'], 39: ['Караганда'], 40: ['Сатпаев'], 41: ['Аркалык'], 42: ['Костанай', 'Кустанай'], 44: ['Байконур', 'Ленинск'], 46: ['Кызылорда', 'Кзыл-Орда'], 47: ['Актау', 'Шевченко'],
@@ -13,8 +19,8 @@ const RU: Record<number, string[]> = {
 const TOWN = / қаласы$/
 export const cityName = (c: City) => RU[c.id]?.[0] ?? c.title.replace(TOWN, '')
 
-/** Кого показать сразу, чтобы не печатать: Алматы, Астана, Шымкент, Актобе, Караганда, Тараз, Усть-Каменогорск, Атырау. */
-const BIG = [72, 3, 57, 20, 39, 35, 30, 18]
+/** Кого показать сразу, чтобы не печатать. Первым Бишкек: сайт делается прежде всего для него. Дальше Ош, Манас (Джалал-Абад), Каракол, Алматы, Астана, Шымкент, Караганда. */
+const BIG = [20001, 20002, 20042, 20007, 72, 3, 57, 39]
 export const bigCities = (cities: City[]) => BIG.flatMap(id => cities.find(c => c.id === id) ?? [])
 
 const SAME: Record<string, string> = {қ: 'к', ғ: 'г', ә: 'а', ө: 'о', ұ: 'у', ү: 'у', і: 'и', ң: 'н', һ: 'х', ё: 'е', э: 'е', ы: 'и', й: 'и'}
@@ -22,14 +28,14 @@ const plain = (s: string) => s.toLowerCase().replace(/[қғәөұүіңһёэы�
 
 let all: Promise<City[]> | null = null
 /** Список большой, поэтому загружается только при выборе города. */
-export const loadCities = () => (all ??= import('@/data/cities.kz.json').then(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]) => ({id, title, region, lat, lng, tz})), e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
+export const loadCities = () => (all ??= Promise.all([import('@/data/cities.kg.json'), import('@/data/cities.kz.json')]).then(lists => lists.flatMap(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]) => ({id, title, region, lat, lng, tz}))), e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
 
 export function searchCity(q: string, cities: City[]): City[] {
   const want = plain(q)
   if (!want) return []
   const found: {c: City; rank: number}[] = []
   for (const c of cities) {
-    const town = TOWN.test(c.title), names = [c.title.replace(TOWN, ''), ...(RU[c.id] ?? [])].map(plain)
+    const town = TOWN.test(c.title) || countryOf(c) === 'kg', names = [c.title.replace(TOWN, ''), ...(RU[c.id] ?? [])].map(plain)
     const how = names.includes(want) ? 0 : names.some(n => n.startsWith(want)) ? 2 : names.some(n => n.includes(want)) ? 4 : -1
     if (how >= 0) found.push({c, rank: how + (town ? 0 : 1)})
   }

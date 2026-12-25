@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {expect, test} from 'vitest'
-import {calcDay} from '@/times/calc'
-import {cityName, loadCities, searchCity} from '@/times/cities'
+import {calcDay, howFor} from '@/times/calc'
+import {bigCities, cityName, countryOf, loadCities, searchCity} from '@/times/cities'
 import {parseYear} from '@/times/muftyat'
 import {nextPrayer, applyFix, cityNow, type DayTimes} from '@/times/next'
 
@@ -52,7 +52,7 @@ test('расчёт для Алматы весь год не дальше 2 ми�
 
 test('город находится по-русски, по-казахски и с опечаткой в букве', async () => {
   const cities = await loadCities(), first = (q: string) => searchCity(q, cities)[0]?.title
-  expect(cities).toHaveLength(5694)
+  expect(cities).toHaveLength(5694 + 48)
   expect(first('Усть-Каменогорск')).toContain('Өскемен')
   expect(first('усть каменогорск')).toContain('Өскемен')
   expect(first('костанай')).toContain('Қостанай')
@@ -80,4 +80,44 @@ test('название на русском', async () => {
   expect(await by(30)).toBe('Усть-Каменогорск')
   expect(await by(72)).toBe('Алматы')
   expect(await by(11256)).toBe('Шоқпар (ст.)')
+})
+
+/** Официальное расписание муфтията Кыргызстана (muftiyat.kg, запрос 25.12.2026): номер места у муфтията, день, шесть времён. */
+const kgOfficial = JSON.parse(readFileSync('tests/fixtures/kg-official.json', 'utf8')) as [number, string, string][]
+
+test('города Кыргызстана есть в списке, Бишкек стоит первым', async () => {
+  const cities = await loadCities(), first = (q: string) => searchCity(q, cities)[0]
+  expect(bigCities(cities).slice(0, 2).map(cityName)).toEqual(['Бишкек', 'Ош'])
+  expect(cityName(first('бишкек')!)).toBe('Бишкек')
+  expect(cityName(first('Джалал-Абад')!)).toBe('Манас')
+  expect(cityName(first('токмак')!)).toBe('Токмок')
+  expect(first('Бишкек')).toMatchObject({tz: 6, region: 'Бишкек'})
+  expect(countryOf(first('Каракол')!)).toBe('kg')
+  expect(countryOf(first('Алматы')!)).toBe('kz')
+  expect(new Set(cities.map(c => c.id)).size).toBe(cities.length)
+})
+test('расчёт для Кыргызстана рядом с расписанием муфтията: 48 мест, до 2 минут', async () => {
+  const cities = await loadCities()
+  expect(new Set(kgOfficial.map(r => r[0])).size).toBe(48)
+  for (const [id, date, times] of kgOfficial) {
+    const c = cities.find(x => x.id === 20000 + id)!, [fajr, sunrise, dhuhr, asr, maghrib, isha] = times.split(' ')
+    near(calcDay(Number(c.lat), Number(c.lng), c.tz, date, {method: 'kg', asr: 'hanafi'}), {fajr, sunrise, dhuhr, asr, maghrib, isha}, 2)
+  }
+})
+test('способ расчёта по умолчанию идёт за страной города, выбранный человеком важнее', async () => {
+  const cities = await loadCities(), bishkek = searchCity('Бишкек', cities)[0]!, almatyCity = searchCity('Алматы', cities)[0]!
+  expect(howFor(bishkek, 'auto', 'hanafi')).toEqual({method: 'kg', asr: 'hanafi'})
+  expect(howFor(almatyCity, 'auto', 'hanafi')).toEqual({method: 'kz', asr: 'hanafi'})
+  expect(howFor(almatyCity, 'mwl', 'other')).toEqual({method: 'mwl', asr: 'other'})
+})
+test('без указания способа расчёт остаётся прежним, казахстанским', () => {
+  expect(calcDay(...almaty, '2026-12-21')).toEqual(calcDay(...almaty, '2026-12-21', {method: 'kz', asr: 'hanafi'}))
+})
+test('выбор способа меняет только то, за что отвечает', () => {
+  const b = [42.87, 74.59, 6] as const, kg = calcDay(...b, '2026-09-22', {method: 'kg', asr: 'hanafi'})
+  const other = calcDay(...b, '2026-09-22', {method: 'kg', asr: 'other'}), mwl = calcDay(...b, '2026-09-22', {method: 'mwl', asr: 'hanafi'})
+  expect(minutes(kg.asr) - minutes(other.asr)).toBeGreaterThan(40)
+  expect({...other, asr: kg.asr}).toEqual(kg)
+  expect(minutes(mwl.isha)).toBeGreaterThan(minutes(kg.isha))
+  expect(mwl.fajr).toBe(kg.fajr)
 })

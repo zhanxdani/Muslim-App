@@ -3,6 +3,7 @@
    Все цвета берутся из неба (см. scene.css), поэтому одна картинка живёт и на рассвете, и ночью.
    Пейзаж собран из слоёв: дальние едут медленнее ближних, когда страницу листают. */
 import {useId, useLayoutEffect, useRef, ViewTransition, type ReactNode} from 'react'
+import {useDepth} from './depth'
 import {Fade, mix} from './Fade'
 import {land, type P} from './shape'
 
@@ -109,6 +110,7 @@ const LOOPS = ['drift', 'breathe', 'twinkle', 'glint']
  */
 export function SkyBand({land = 'hills', className = '', sky, shared = false, view, children}: {land?: 'land' | 'hills' | 'river'; className?: string; sky?: string; shared?: boolean; view?: ReactNode; children?: ReactNode}) {
   const k = useId(), back = useRef<HTMLDivElement>(null)
+  useDepth()
   useLayoutEffect(() => { if (shared) for (const a of back.current?.getAnimations?.({subtree: true}) ?? []) if (LOOPS.includes((a as CSSAnimation).animationName)) a.startTime = 0 }, [shared])
   const scene = (
     <div className="back" ref={back}>

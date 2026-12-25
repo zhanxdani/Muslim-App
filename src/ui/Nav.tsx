@@ -1,5 +1,5 @@
 'use client'
-import {useLayoutEffect, useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import Link from './Go'
 import {t} from '@/i18n/ru'
 
@@ -12,6 +12,32 @@ const TABS: {id: Tab; href: string; icon: string}[] = [
   {id: 'wiki', href: '/enciklopediya/', icon: 'M4 4h4v16H4zM8 4h4v16H8zM13.6 5l3.8-1 4 15.300-3.800 1z'},
   {id: 'profile', href: '/profil/', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6'},
 ]
+/** Программа соседних вкладок подгружается заранее, один раз за посещение: иначе по нажатию прежняя страница стоит, пока она не придёт. */
+let warmed = false
+async function warm(now: string) {
+  const have = new Set<string | null>([...document.scripts].map(s => s.getAttribute('src')))
+  for (const {href} of TABS) {
+    if (href === now) continue
+    try {
+      const page = await (await fetch(href, {credentials: 'same-origin'})).text()
+      for (const [, src] of page.matchAll(/<script[^>]+src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)) {
+        if (have.has(src!)) continue
+        have.add(src!)
+        // только загрузка: выполнит кусок сама программа, когда вкладку откроют
+        document.head.append(Object.assign(document.createElement('link'), {rel: 'preload', as: 'script', href: src}))
+      }
+    } catch { /* нет сети: вкладка подгрузит своё по нажатию, как раньше */ }
+  }
+  document.documentElement.dataset.warm = ''
+}
+/** По нажатию прежнее содержимое сразу уходит, на экране остаются небо и меню. Метку снимает новая страница. */
+let stuck = 0
+function goAway() {
+  document.documentElement.dataset.leaving = ''
+  clearTimeout(stuck)
+  stuck = window.setTimeout(arrived, 4000) // переход не состоялся: вернём страницу
+}
+function arrived() { clearTimeout(stuck); delete document.documentElement.dataset.leaving }
 /** Где была метка, когда прежнее меню исчезло. Новое меню продолжает её путь с этого места. */
 let was: DOMRect | null = null
 /** Едет ли метка до вкладки. Движение считает видеочип, поэтому оно не замирает, пока собирается новый экран. */
@@ -31,15 +57,23 @@ function seat(link: Element, mark: HTMLElement) {
 export function Nav({active}: {active?: Tab}) {
   const mark = useRef<HTMLElement>(null), [to, setTo] = useState<Tab | null>(null)
   useLayoutEffect(() => {
+    arrived()
     const el = mark.current
     if (!el) return
     if (was) fly(el, was, el.getBoundingClientRect(), true)
     was = null
     return () => { was = el.getBoundingClientRect() }
   }, [])
+  useEffect(() => {
+    if (warmed) return
+    warmed = true
+    const now = TABS.find(x => x.id === active)?.href ?? '', idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200))
+    idle(() => { void warm(now) })
+  }, [active])
   const press = (id: Tab, link: Element) => {
     if (id === active) return
     setTo(id)
+    goAway()
     if (mark.current) fly(mark.current, mark.current.getBoundingClientRect(), seat(link, mark.current))
   }
   return (

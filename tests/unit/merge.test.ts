@@ -59,6 +59,6 @@ test('первый вход на новом устройстве: побежда
 })
 test('город, минуты мечети и размер букв остаются на устройстве', () => {
   const keys = Object.keys(shared({...p0, cityId: 72, fix: {fajr: 2}, scale: 1.3, ayahSize: 3}))
-  for (const k of ['cityId', 'fix', 'scale', 'ayahSize']) expect(keys).not.toContain(k)
+  for (const k of ['cityId', 'fix', 'method', 'asr', 'scale', 'ayahSize']) expect(keys).not.toContain(k)
 })
 test('лишний опыт из старой записи не пропадает', () => expect(join(null, {...base, xp: 45}, base).xp).toBe(45))

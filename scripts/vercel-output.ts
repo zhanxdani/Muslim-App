@@ -23,6 +23,9 @@ writeFileSync(`${OUT}/config.json`, JSON.stringify({
     {src: '^/api/(account|price)/?$', dest: '/api/$1'},
     // обратная косая в адресе для браузера то же, что //: с ней отсюда можно было бы увести на чужой сайт
     {src: '^/((?:[^/\\\\]+/)*[^/\\\\.]+)$', headers: {Location: '/$1/'}, status: 308},
+    // файлы программы носят в имени отпечаток содержимого и не меняются: браузер держит их у себя и не спрашивает заново при каждом переходе.
+    // private: общим хранилищам по пути их отдавать нельзя, сайт закрыт кодом
+    {src: '^/_next/static/.*', headers: {'Cache-Control': 'private, max-age=31536000, immutable'}, continue: true},
     {handle: 'filesystem'},
     {src: '/.*', dest: '/404.html', status: 404},
   ],

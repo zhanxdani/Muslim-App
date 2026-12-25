@@ -3,14 +3,19 @@ import Link from './Go'
 import {useState} from 'react'
 import {t} from '@/i18n/ru'
 import {TIMES, useProgress, type TimeId} from '@/progress/store'
+import {ASRS, METHODS, angles, howFor, type Asr, type Method} from '@/times/calc'
 import {cityName} from '@/times/cities'
+import {Choice} from './Choice'
 import {CityPicker} from './CityPicker'
 import {DayArc} from './DayArc'
 import {QiblaStrip} from './qibla/QiblaStrip'
 import {RamadanStrip} from './RamadanStrip'
 import {SkyBand} from './scene/Land'
 import {useSky} from './scene/useSky'
-import {useTimes, type Times} from './useTimes'
+import {useTimes, type Ready, type Times} from './useTimes'
+
+/** Откуда время: готовое расписание или расчёт, и чьим способом. */
+export const sourceText = (times: Ready, source = times.source) => (times.official ? t.times.source[source] : t.times.by[times.how.method])
 
 /** Одна строка для лёгкого вида. */
 export function TimesChip({times}: {times: Times}) {
@@ -22,14 +27,14 @@ export function TimesChip({times}: {times: Times}) {
 export function TimesBoard({times}: {times: Times}) {
   if (times.state === 'no-city') return <Link href="/vremya/" className="btn quiet">{t.times.choose}</Link>
   if (times.state === 'wait') return <p className="soft board-wait">{t.times.loading}</p>
-  const {city, clock, today, next, source} = times
+  const {city, clock, today, next} = times
   return (
     <section className="board">
       <div className="left">
         <p>{cityName(city)}, {clock}</p>
         <p className="big">{t.times.left(next.inMinutes)}</p>
         <p className="until">{t.times.until(t.prayers[next.id])}</p>
-        <p className="small" role="status">{t.times.source[source]}</p>
+        <p className="small" role="status">{sourceText(times)}</p>
       </div>
       <DayArc day={today} clock={clock} next={next} />
       <ul className="times-list" aria-label={t.times.title}>
@@ -60,6 +65,21 @@ function Fixes() {
     </details>
   )
 }
+/** Чьим способом считать и как считать аср. Выбор остаётся на устройстве. */
+function How({times}: {times: Times}) {
+  const [{method, asr}, update] = useProgress(), h = t.times.how
+  const name = (m: Exclude<Method, 'auto'>) => `${h.names[m]} (${h.angles(angles(m).fajr, angles(m).isha)})`
+  const auto = times.state === 'ready' ? howFor(times.city, 'auto', asr).method : null
+  return (
+    <details className="card how">
+      <summary>{h.title}</summary>
+      <p className="small soft">{h.text}</p>
+      <Choice<Method> name="method" legend={h.method} value={method} onChange={method => update(p => ({...p, method}))} options={METHODS.map(m => [m, m === 'auto' ? (auto ? h.auto(h.names[auto]) : h.auto('')) : name(m)])} />
+      <Choice<Asr> name="asr" legend={h.asr} value={asr} onChange={asr => update(p => ({...p, asr}))} options={ASRS.map(a => [a, h.asrs[a]])} />
+      {auto === 'kz' && <p className="small soft">{h.ready}</p>}
+    </details>
+  )
+}
 export function TimesPage() {
   const times = useTimes(), [choosing, setChoosing] = useState(false)
   useSky(times)
@@ -69,7 +89,7 @@ export function TimesPage() {
       <SkyBand shared land={picking ? 'land' : 'hills'} className={picking ? 'top pick' : 'top clock'}>
         <div className="wrap"><h1>{t.times.title}</h1>{picking ? <><p>{t.city.text}</p><CityPicker focus={choosing} onPick={() => setChoosing(false)} /></> : <TimesBoard times={times} />}</div>
       </SkyBand>
-      {!picking && <div className="wrap tools"><RamadanStrip times={times} always /><QiblaStrip /><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><Fixes /></div>}
+      {!picking && <div className="wrap tools"><RamadanStrip times={times} always /><QiblaStrip /><button type="button" className="btn quiet" onClick={() => setChoosing(true)}>{t.times.change}</button><How times={times} /><Fixes /></div>}
     </>
   )
 }

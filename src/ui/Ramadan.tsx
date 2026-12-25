@@ -1,4 +1,5 @@
 'use client'
+import {sourceText} from './Times'
 import Link from './Go'
 import {useRef, useState, type CSSProperties} from 'react'
 import {config} from '@/config'
@@ -84,7 +85,7 @@ function Day({date, month, times, today, articles}: {date: string; month: Month;
     <section className="card ram-day" aria-label={r.chosen}>
       <h2>{dayMonth(date)}, {day(date, {weekday: 'long'})}</h2>
       {holiday && <p>{r.feastText} {link('oraza-ayt', r.feastName)}.</p>}
-      {ready && at && <><dl><div><dt>{r.suhur}</dt><dd>{at.fajr}</dd></div><div><dt>{r.iftarAt}</dt><dd>{at.maghrib}</dd></div></dl><p className="small soft">{t.times.source[ready.from(date)]}</p><p className="small soft">{r.words}</p></>}
+      {ready && at && <><dl><div><dt>{r.suhur}</dt><dd>{at.fajr}</dd></div><div><dt>{r.iftarAt}</dt><dd>{at.maghrib}</dd></div></dl><p className="small soft">{sourceText(ready, ready.from(date))}</p><p className="small soft">{r.words}</p></>}
       {times.state === 'no-city' && (picking ? <CityPicker focus onPick={() => setPicking(false)} /> : <><p>{r.noCity}</p><button type="button" className="btn quiet" onClick={() => setPicking(true)}>{t.times.choose}</button></>)}
       {date === month.kadyr && <p className="kadyr">{r.kadyr} {link('noch-kadyr', r.kadyrName)}.</p>}
       {!holiday && today && date <= today && (

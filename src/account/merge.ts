@@ -2,9 +2,9 @@ import {emptyProgress, xpEarned, type Progress} from '@/progress/store'
 import {sortPlaces} from '@/quran/place'
 
 /** Это остаётся на устройстве и в аккаунт не попадает: город обещано не передавать, а размер букв у каждого экрана свой. */
-export const DEVICE = ['cityId', 'fix', 'scale', 'ayahSize'] as const
+export const DEVICE = ['cityId', 'fix', 'method', 'asr', 'scale', 'ayahSize'] as const
 export type Shared = Omit<Progress, (typeof DEVICE)[number]>
-export const shared = (p: Progress): Shared => { const {cityId: _c, fix: _f, scale: _s, ayahSize: _a, ...rest} = p; return rest }
+export const shared = (p: Progress): Shared => { const {cityId: _c, fix: _f, method: _m, asr: _h, scale: _s, ayahSize: _a, ...rest} = p; return rest }
 
 const sorted = (_: string, x: unknown) => (typeof x === 'object' && x !== null && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x)
 export const same = (a: unknown, b: unknown) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted)

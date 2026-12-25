@@ -1,4 +1,5 @@
 'use client'
+import {ASRS, METHODS} from '@/times/calc'
 import {useSyncExternalStore} from 'react'
 import * as z from 'zod/mini'
 import type {PrayerId, Stage} from '@/content/schema'
@@ -33,6 +34,9 @@ const Progress = z.object({
   met: z.boolean(),
   cityId: z.nullable(z.int()),
   fix: z.partialRecord(z.enum(TIMES), z.int().check(z.minimum(-60), z.maximum(60))),
+  /** Чьим способом считать время намаза (auto: по стране города) и как считать аср. */
+  method: z.enum(METHODS),
+  asr: z.enum(ASRS),
   scale: z.union([z.literal(1), z.literal(1.15), z.literal(1.3)]),
   /** Коран: где остановились, закладки и размер букв от 0 до 4. */
   reading: z.nullable(place),
@@ -52,7 +56,7 @@ const Progress = z.object({
   reviews: z.record(day, whole),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, method: 'auto', asr: 'hanafi', scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
 
 /** Опыт даётся только за знания. */
 export const XP = {lesson: 10, test: 30, review: 10, reviewsADay: 3} as const

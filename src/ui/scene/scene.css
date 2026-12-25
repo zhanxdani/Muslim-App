@@ -67,3 +67,11 @@
 }}
 @keyframes sink{to{transform:translateY(var(--sink,0px))}}
 .shapes{position:absolute}
+/* глубина за мышью и за наклоном телефона: число --lean от −1 до 1 ставит depth.ts. Ближние слои идут дальше дальних.
+   Шаг не больше 16 точек: у пейзажа за краем экрана запас в 20, край не оголится. Двигаем translate: transform занят прокруткой */
+@media(prefers-reduced-motion:no-preference){
+  .back{--step:calc(var(--lean,0)*min(1.1vw,16px))}
+  .back :is(.land,.clouds,.orb){translate:calc(var(--step)*var(--deep,0)) 0;transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+  .back .orb{--deep:-.12}.back .clouds{--deep:-.3}.back .l1{--deep:.16}.back .l2{--deep:.38}.back .l3{--deep:.64}.back .l4{--deep:1}
+  .back :is(.glint,.hills){translate:none;transition:none}
+}

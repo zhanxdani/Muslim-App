@@ -156,7 +156,7 @@ export const signOut = (anyway = false) => alone(async (): Promise<Result> => {
   const r = await met()
   if (r !== 'ok' && !anyway && unsaved()) return r
   remember(null, null)
-  updateProgress(({look, cityId, fix, scale, ayahSize}): Progress => ({...emptyProgress, met: true, look, cityId, fix, scale, ayahSize}))
+  updateProgress(({look, cityId, fix, method, asr, scale, ayahSize}): Progress => ({...emptyProgress, met: true, look, cityId, fix, method, asr, scale, ayahSize}))
   return 'ok'
 })
 export const changePassword = (password: string) => alone(async (): Promise<Result> => {
