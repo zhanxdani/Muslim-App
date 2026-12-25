@@ -1,9 +1,10 @@
 'use client'
-import {useLayoutEffect, useRef, useState} from 'react'
+import {type CSSProperties, useLayoutEffect, useRef, useState} from 'react'
 import type {Question} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {slide} from './slide'
 
+const PIPS = [0, 1, 2, 3, 4]
 type Props = {questions: Question[]; repeatWrong: boolean; cub?: string; onStep?: (n: number, total: number) => void; onFinish: (firsts: boolean[]) => void}
 
 /** Вопросы по одному. repeatWrong: вопрос с ошибкой приходит ещё раз в конце. firsts: верен ли первый ответ на каждый вопрос. */
@@ -16,7 +17,7 @@ export function QuestionRun({questions, repeatWrong, cub, onStep, onFinish}: Pro
   const head = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => { head.current?.focus(); slide(head.current?.parentElement ?? null, 1) }, [at])
 
-  const q = questions[queue[at]!]!, ok = picked === q.answer
+  const q = questions[queue[at]!]!, ok = picked === q.answer, streak = run === 3 || (run > 0 && run % 5 === 0)
   const answer = (i: number) => {
     if (picked !== null) return
     const right = i === q.answer
@@ -50,14 +51,20 @@ export function QuestionRun({questions, repeatWrong, cub, onStep, onFinish}: Pro
               <p className="tell-head">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ok ? 'M6 12.500l4 4 8-9' : 'M12 6v7M12 17.500v.1'} /></svg>
                 <b>{ok ? t.question.right : t.question.wrong}</b>
-                {ok && (run === 3 || (run > 0 && run % 5 === 0)) && <span className="run">{t.question.run(run)}</span>}
+                {ok && streak && <span className="run">{t.question.run(run)}</span>}
               </p>
               <p>{q.explain}{!ok && repeatWrong && ` ${t.question.again}`}</p>
             </>
           )}
         </div>
         {picked !== null && <button type="button" className="btn" onClick={go}>{t.next}</button>}
-        {picked !== null && cub && <div className="peek playful-only" aria-hidden="true" dangerouslySetInnerHTML={{__html: cub}} />}
+        {/* Барс рядом с первого вопроса: смотрит, радуется верному ответу, на ошибку думает вместе с человеком. Не торопит и не стыдит. */}
+        {cub && (
+          <div className="peek playful-only" aria-hidden="true" data-mood={picked === null ? undefined : ok ? 'glad' : 'kind'} data-big={ok && streak ? '' : undefined}>
+            <div dangerouslySetInnerHTML={{__html: cub}} />
+            {ok && PIPS.map(i => <i className="pip" key={`${at}-${i}`} style={{'--i': i} as CSSProperties} />)}
+          </div>
+        )}
       </div>
     </>
   )
