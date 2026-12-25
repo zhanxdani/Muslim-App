@@ -39,7 +39,7 @@ export const Review = z.strictObject({by: text, date: z.iso.date(), hash: z.stri
 
 export const Lesson = z.strictObject({
   id, stage: z.enum(STAGES), order: z.number().int().positive(), title: text, minutes: z.number().int().min(3).max(5),
-  madhhab: z.literal('hanafi'), lang: z.literal('ru'), cards: z.array(Card).min(4).max(8), questions: z.array(Question).min(3).max(5), review: Review,
+  madhhab: z.literal('hanafi'), lang: z.enum(['ru', 'ky']), cards: z.array(Card).min(4).max(8), questions: z.array(Question).min(3).max(5), review: Review,
 })
 export const StageTest = z.strictObject({id, stage: z.enum(STAGES), questions: z.array(Question).length(10), review: Review})
 export const PrayerStep = z.strictObject({

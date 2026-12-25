@@ -34,16 +34,17 @@ for (const s of ky.suras) {
 }
 console.log(`Кыргызский перевод: совпало ${kyAyahs} аятов`)
 
-const aya = (sura: number, n: number) => real[sura]![n - 1]!
-const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i)) }
+const span = (sura: number, range: string, from = real) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => from[sura]![a! + i - 1]!) }
 let bad = 0, good = 0
 const {articles, duas, guides, lessons} = loadContent('preview')
-const quoted = [...lessons.flatMap(l => l.cards.map(({id, ayah}) => ({place: `${l.id}, ${id}`, ayah}))), ...articles.map(a => ({place: `статья ${a.id}`, ayah: a.proof.ayah}))]
-for (const {place, ayah} of quoted) {
+const quoted = [...lessons.flatMap(l => l.cards.map(({id, ayah}) => ({place: `${l.id}, ${id}`, ayah, from: real}))), ...articles.map(a => ({place: `статья ${a.id}`, ayah: a.proof.ayah, from: real})),
+  // в кыргызских уроках стоят слова кыргызского перевода
+  ...loadContent('preview', undefined, 'ky').lessons.flatMap(l => l.cards.map(({id, ayah}) => ({place: `кыргызский урок ${l.id}, ${id}`, ayah, from: kyReal})))]
+for (const {place, ayah, from} of quoted) {
   if (!ayah) continue
-  const own = span(ayah.sura, ayah.aya)
+  const own = span(ayah.sura, ayah.aya, from)
   // сноски переводчика идут следом: слова перевода и его пояснения показываем без изменений
-  const notes = own.map(a => a.footnotes.trim()).filter(Boolean)
+  const notes = own.map(a => (a.footnotes ?? '').trim()).filter(Boolean)
   const text = [own.map(a => a.translation).join('\n'), ...(notes.length ? [notes.join('\n')] : [])].join('\n\n').trim() // пробел в конце строки загрузчик отрезает
   if (ayah.arabic === own.map(a => a.arabic_text).join('\n') && ayah.translation === text) good++
   else { bad++; console.error(`НЕ СОВПАДАЕТ: ${place}`) }

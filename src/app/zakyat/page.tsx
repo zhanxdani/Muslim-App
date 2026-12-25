@@ -1,6 +1,6 @@
 import type {Metadata} from 'next'
 import {config} from '@/config'
-import {loadContent} from '@/content/load'
+import {siteContent} from '@/content/site'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
 import {zakatParts} from '@/content/schema'
@@ -21,7 +21,7 @@ export const metadata: Metadata = {title: z.title, description: z.text}
 const bare = <T extends {sources: unknown}>({sources: _, ...rest}: T) => rest
 
 export default function Page() {
-  const all = loadContent(config.mode), from = loadQuran(config.mode) ? 'zakyat' : undefined, rules = all.zakat
+  const all = siteContent(), from = loadQuran(config.mode) ? 'zakyat' : undefined, rules = all.zakat
   const answers = all.answers.filter(a => a.group === 'zakat').map(a => ({...a, sources: plain(a.sources)}))
   const lesson = all.lessons.find(l => l.id === LESSON), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id))
   const calc: Rules | undefined = rules && {nisab: bare(rules.nisab), fields: rules.fields.map(bare), skip: bare(rules.skip), year: rules.year.text, herd: bare(rules.herd)}

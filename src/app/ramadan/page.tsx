@@ -1,7 +1,7 @@
 import type {Metadata} from 'next'
 import Link from '@/ui/Go'
 import {config} from '@/config'
-import {loadContent} from '@/content/load'
+import {siteContent} from '@/content/site'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
 import {aboutFast} from '@/content/schema'
@@ -20,7 +20,7 @@ const r = t.ramadan, LESSON = 'life-01', MORE = ['post', 'vospolnenie-posta', 't
 export const metadata: Metadata = {title: r.title, description: r.text}
 
 export default function RamadanPage() {
-  const all = loadContent(config.mode), from = loadQuran(config.mode) ? 'ramadan' : undefined
+  const all = siteContent(), from = loadQuran(config.mode) ? 'ramadan' : undefined
   const duas = shelf(all.duas, 'ramadan')
   const answers = aboutFast(all.answers).map(a => ({...a, sources: plain(a.sources)})), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id).map(({id, title}) => ({id, title})))
   const lesson = all.lessons.find(l => l.id === LESSON), books = all.books.filter(b => answers.some(a => a.sources.some(s => s.kind === 'book' && s.bookId === b.id)))

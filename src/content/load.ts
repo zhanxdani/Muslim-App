@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto'
 import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join, relative} from 'node:path'
 import {z} from 'zod'
+import type {Lang} from '@/i18n/lang'
 import {contentHash, isApproved} from './review'
 import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, Zakat, zakatParts, type Source} from './schema'
 
@@ -25,8 +26,17 @@ function jsonFiles(dir: string): string[] {
 }
 const byStage = (a: {stage: string}, b: {stage: string}) => STAGES.indexOf(a.stage as never) - STAGES.indexOf(b.stage as never)
 
-export function loadContent(mode: Mode, root = ROOT) {
+/**
+ * lang: на каком языке уроки и проверки ступеней. Перевод лежит в своей папке (content/ky) под теми же номерами
+ * и ждёт своей отметки имама. Статьи, намазы, ответы и дуа пока одни на все языки.
+ */
+export function loadContent(mode: Mode, root = ROOT, lang: Lang = 'ru') {
+  return build(mode, root, lang, lang === 'ru' ? null : build('preview', root, 'ru', null).hashes)
+}
+/** written: отпечатки русских уроков. Статьи написаны по ним, и их отметка считается по ним на любом языке. */
+function build(mode: Mode, root: string, lang: Lang, written: Map<string, string> | null) {
   const skipped: string[] = [], entries: Entry[] = []
+  const own = (folder: string) => (lang === 'ru' ? folder : `${lang}/${folder}`)
   /** Рисунки вставляются прямо в страницу: так они берут цвета вида. */
   const art: Record<string, string> = {}
   const books = new Map(read(z.array(Book), root, join(root, 'books.json')).map(b => [b.id, b]))
@@ -51,9 +61,9 @@ export function loadContent(mode: Mode, root = ROOT) {
       for (const b of usedBooks) if (!books.has(b)) throw new Error(`${where}: нет книги «${b}» в books.json`)
       const used = assetIds(x)
       for (const a of used) if (!assetById.has(a)) throw new Error(`${where}: нет рисунка или звука «${a}» в assets.json`)
-      for (const l of basis(x)) if (!hashes.has(l)) throw new Error(`${where}: нет урока «${l}»`)
+      for (const l of basis(x)) if (!(written ?? hashes).has(l)) throw new Error(`${where}: нет урока «${l}»`)
       hashes.set(x.id, contentHash(x, [...books.values()]))
-      const text = isApproved(x, [...books.values()], basis(x).map(l => hashes.get(l)!)) && usedBooks.every(b => books.get(b)!.status === 'approved')
+      const text = isApproved(x, [...books.values()], basis(x).map(l => (written ?? hashes).get(l)!)) && usedBooks.every(b => books.get(b)!.status === 'approved')
       // отметка на экране относится и к рисункам: имя имама стоит только над тем, что он видел целиком
       const approved = text && used.every(a => assetById.get(a)!.approved)
       entries.push({id: x.id, file: where, approved: text})
@@ -62,9 +72,10 @@ export function loadContent(mode: Mode, root = ROOT) {
     })
   }
 
-  const lessons = take(Lesson, 'lessons', l => [...l.cards, ...l.questions], l => l.cards.flatMap(cardArt))
+  const lessons = take(Lesson, own('lessons'), l => [...l.cards, ...l.questions], l => l.cards.flatMap(cardArt))
     .sort((a, b) => byStage(a, b) || a.order - b.order)
-  const tests = take(StageTest, 'tests', t => t.questions, () => []).sort(byStage)
+  for (const l of lessons) if (l.lang !== lang) throw new Error(`урок ${l.id}: язык «${l.lang}», а нужен «${lang}»`)
+  const tests = take(StageTest, own('tests'), t => t.questions, () => []).sort(byStage)
   const guides = take(PrayerGuide, 'prayers', g => g.steps, g => [...new Set(g.steps.flatMap(s => [...poseArt(s.pose), ...(s.audioId ? [s.audioId] : [])]))])
     .sort((a, b) => PRAYERS.indexOf(a.id) - PRAYERS.indexOf(b.id))
   const articles = take(Article, 'articles', a => [{sources: articleSources(a)}], a => [a.what, a.how, a.why].flatMap(cardArt), a => a.lessons)
@@ -75,7 +86,7 @@ export function loadContent(mode: Mode, root = ROOT) {
   const duas = take(Dua, 'duas', d => [d], () => [])
   const [zakat] = take(Zakat, 'zakat', zakatParts, () => [])
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
-  return {lessons, tests, guides, articles, answers, duas, zakat, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
+  return {lessons, tests, guides, articles, answers, duas, zakat, hashes: written ?? hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}

@@ -1,6 +1,6 @@
 import type {Metadata} from 'next'
 import {config} from '@/config'
-import {loadContent} from '@/content/load'
+import {siteContent} from '@/content/site'
 import {loadQuran} from '@/content/quran'
 import {t} from '@/i18n/ru'
 import Link from '@/ui/Go'
@@ -14,7 +14,7 @@ const s = t.stage
 export const metadata: Metadata = {title: s.title, description: s.text}
 
 export default function Page() {
-  const {articles} = loadContent(config.mode), quran = !!loadQuran(config.mode), links: NearLinks = {}
+  const {articles} = siteContent(), quran = !!loadQuran(config.mode), links: NearLinks = {}
   const models = shown(config.mode)
   for (const m of models) {
     const more = MORE[m]

@@ -3,6 +3,7 @@ import {expect, test} from '@playwright/test'
 import {config} from '../../src/config'
 import {loadQuran} from '../../src/content/quran'
 import {isApproved} from '../../src/content/review'
+import {t as ky} from '../../src/i18n/ky'
 import {t} from '../../src/i18n/ru'
 import {mushaf} from '../../src/quran/mushaf'
 import {seed} from './helpers'
@@ -15,14 +16,14 @@ const pieces = (x: unknown, skip = ['review']): string[] =>
   : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
 /** Цитаты из книг нужны только имаму: на сайт они не уходят. */
 const shown = (item: unknown) => pieces(item, ['review', 'quote'])
-const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
+const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas,ky}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')
   const open = files('out-public'), closed = files('out')
   expect(open.length).toBeGreaterThan(20)
   // названия мазхабов и другие слова самого сайта есть и в текстах, и в открытой сборке
-  const own = pieces(t)
+  const own = [...pieces(t), ...pieces(ky)]
   for (const [name, item] of secret) {
     const seen = [...new Set(shown(item))], all = [...new Set([...pieces(item), ...seen])]
     // короткий ответ о посте и дуа в одно слово: хотя бы повод, пояснение и название источника
@@ -43,6 +44,7 @@ test('в открытой сборке нет ни строки без отме�
   }
 })
 test('в открытой сборке нет Корана, пока перевод не проверен', async ({page}) => {
+  test.setTimeout(90_000) // два перевода по шесть тысяч строк
   test.skip(!!loadQuran('public'), 'перевод проверен')
   const [open, closed] = ['out-public', 'out'].map(dir => files(dir).map(([, text]) => text).join('\n'))
   for (const lang of ['ru', 'ky'] as const) for (const [, pack] of loadQuran('preview', undefined, lang)!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [mushaf(arabic), sense].flatMap(x => pieces(x)))) {

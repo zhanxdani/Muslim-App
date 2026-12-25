@@ -1,7 +1,6 @@
 import type {Metadata} from 'next'
 import Link from '@/ui/Go'
-import {config} from '@/config'
-import {loadContent} from '@/content/load'
+import {siteContent} from '@/content/site'
 import {PRAYERS} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {DuaStrip} from '@/ui/DuaStrip'
@@ -13,7 +12,7 @@ import {Shell} from '@/ui/Shell'
 export const metadata: Metadata = {title: t.prayer.title}
 /** Шесть окон: в каждом небо того времени, когда читают этот намаз. */
 export default function PrayersPage() {
-  const {guides, duas} = loadContent(config.mode)
+  const {guides, duas} = siteContent()
   return (
     <Shell active="prayer">
       <SkyBand shared className="top"><div className="wrap"><h1>{t.prayer.title}</h1><p>{t.prayer.text}</p></div></SkyBand>

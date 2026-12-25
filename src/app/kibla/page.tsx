@@ -1,6 +1,6 @@
 import type {Metadata} from 'next'
 import {config} from '@/config'
-import {loadContent} from '@/content/load'
+import {siteContent} from '@/content/site'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
 import {t} from '@/i18n/ru'
@@ -14,7 +14,7 @@ const q = t.qibla, LESSON = 'prayer-04', ARTICLE = 'kibla'
 export const metadata: Metadata = {title: q.title, description: q.text}
 
 export default function Page() {
-  const all = loadContent(config.mode), from = loadQuran(config.mode) ? 'kibla' : undefined
+  const all = siteContent(), from = loadQuran(config.mode) ? 'kibla' : undefined
   const answers = all.answers.filter(a => a.group === 'qibla').map(a => ({...a, sources: plain(a.sources)}))
   const lesson = all.lessons.find(l => l.id === LESSON), article = all.articles.find(a => a.id === ARTICLE)
   return (
