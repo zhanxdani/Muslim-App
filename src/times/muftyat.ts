@@ -1,5 +1,5 @@
 import {addDays} from '@/progress/streak'
-import type {City} from './cities'
+import {countryOf, type City} from './cities'
 import type {DayTimes} from './next'
 
 const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
@@ -45,7 +45,9 @@ export async function loadYear(city: City, year: number, onSaved?: (days: DayTim
   if (old?.fresh) return old.days
   if (old) onSaved?.(old.days)
   try {
-    const r = await fetch(`https://api.muftyat.kz/prayer-times/${year}/${city.lat}/${city.lng}`, {signal: AbortSignal.timeout(10_000), referrerPolicy: 'no-referrer'})
+    // Казахстан: служба ДУМК отвечает браузеру напрямую. Кыргызстан: муфтият браузеру чужого сайта не отвечает, спрашиваем через свой сервер
+    const url = countryOf(city) === 'kg' ? `/api/times-kg?id=${city.id - 20000}&year=${year}` : `https://api.muftyat.kz/prayer-times/${year}/${city.lat}/${city.lng}`
+    const r = await fetch(url, {signal: AbortSignal.timeout(15_000), referrerPolicy: 'no-referrer'})
     if (!r.ok) throw new Error(String(r.status))
     const days = parseYear(await r.json(), year)
     save(city, year, days)

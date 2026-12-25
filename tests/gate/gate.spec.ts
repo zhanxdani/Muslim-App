@@ -56,6 +56,15 @@ test('аккаунты закрыты тем же входом, а внутри 
   expect(await ask({op: 'remove', id, auth})).toEqual({status: 200})
   expect(await ask({op: 'load', id, auth})).toEqual({status: 401, error: 'denied'})
 })
+test('расписание муфтията закрыто тем же входом, а внутри отдаёт год', async ({page, request}) => {
+  expect((await request.get('/api/times-kg?id=1&year=2026')).status()).toBe(401)
+  await page.goto(`/?kod=${code}`)
+  const got = await page.evaluate(async () => { const r = await fetch('/api/times-kg?id=1&year=2026'); return {status: r.status, days: ((await r.json()) as {result: {Date: string; maghrib: string}[]}).result} })
+  expect(got.status).toBe(200)
+  expect(got.days).toHaveLength(365)
+  expect(got.days.find(d => d.Date === '2026-09-22')!.maghrib).toBe('19:07')
+  expect(await page.evaluate(async () => (await fetch('/api/times-kg?id=1&year=1999')).status)).toBe(400)
+})
 test('косая черта в конце добавляется только к своим адресам', () => {
   const {routes} = JSON.parse(readFileSync('.vercel/output/config.json', 'utf8')) as {routes: {src?: string; status?: number}[]}
   const slash = new RegExp(routes.find(r => r.status === 308)!.src!)

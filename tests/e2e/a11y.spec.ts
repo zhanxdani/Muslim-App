@@ -39,6 +39,8 @@ for (const look of LOOKS) for (const [name, url, act] of SCREENS)
     await act?.(page)
     // пока страница не вспомнила прогресс, место под него пустое: смотрим на готовую
     await expect(page.locator('[data-wait=yes]')).toHaveCount(0)
+    // вспомненное проявляется за долю секунды: посреди проявления цвет текста ещё бледный, и контраст мерился бы не тот, что видит человек
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a instanceof CSSTransition && a.transitionProperty === 'opacity' && a.playState === 'running').length)).toBe(0)
     const {violations} = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
     expect(violations.map(v => `${v.impact} ${v.id}: ${v.nodes.map(n => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).slice(0, 3).join(' | ')}`)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)

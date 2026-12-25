@@ -3,7 +3,7 @@ import {useLayoutEffect, useState} from 'react'
 import {useProgress} from '@/progress/store'
 import {addDays} from '@/progress/streak'
 import {calcDay, howFor, type How} from '@/times/calc'
-import {countryOf, loadCities, type City} from '@/times/cities'
+import {loadCities, type City} from '@/times/cities'
 import {loadYear} from '@/times/muftyat'
 import {applyFix, cityNow, nextPrayer, type DayTimes, type NextPrayer} from '@/times/next'
 
@@ -55,8 +55,8 @@ export function useTimes(ahead?: number): Times {
 
   const date = now && here ? cityNow(now, here.tz).date : null
   const year = date ? Number(date.slice(0, 4)) : 0, soon = date?.slice(5, 7) === '12' ? year + 1 : ahead && ahead > year ? ahead : 0
-  // готовое расписание есть только у ДУМК и только ханафитское: при своём способе расчёта и для Кыргызстана считаем сами
-  const official = !!here && countryOf(here) === 'kz' && method === 'auto' && asr === 'hanafi'
+  // готовые расписания ДУМК и муфтията Кыргызстана ханафитские: при своём способе расчёта считаем сами
+  const official = !!here && method === 'auto' && asr === 'hanafi'
   useLayoutEffect(() => {
     if (!here || !year || !official) return
     let left = false

@@ -3,8 +3,8 @@ import Link from './Go'
 import {useState} from 'react'
 import {t} from '@/i18n/ru'
 import {TIMES, useProgress, type TimeId} from '@/progress/store'
-import {ASRS, METHODS, angles, howFor, type Asr, type Method} from '@/times/calc'
-import {cityName} from '@/times/cities'
+import {ASRS, METHODS, angles, type Asr, type Method} from '@/times/calc'
+import {cityName, countryOf} from '@/times/cities'
 import {Choice} from './Choice'
 import {CityPicker} from './CityPicker'
 import {DayArc} from './DayArc'
@@ -15,7 +15,7 @@ import {useSky} from './scene/useSky'
 import {useTimes, type Ready, type Times} from './useTimes'
 
 /** Откуда время: готовое расписание или расчёт, и чьим способом. */
-export const sourceText = (times: Ready, source = times.source) => (times.official ? t.times.source[source] : t.times.by[times.how.method])
+export const sourceText = (times: Ready, source = times.source) => (!times.official ? t.times.by[times.how.method] : countryOf(times.city) === 'kg' ? t.times.sourceKg[source] : t.times.source[source])
 
 /** Одна строка для лёгкого вида. */
 export function TimesChip({times}: {times: Times}) {
@@ -69,14 +69,14 @@ function Fixes() {
 function How({times}: {times: Times}) {
   const [{method, asr}, update] = useProgress(), h = t.times.how
   const name = (m: Exclude<Method, 'auto'>) => `${h.names[m]} (${h.angles(angles(m).fajr, angles(m).isha)})`
-  const auto = times.state === 'ready' ? howFor(times.city, 'auto', asr).method : null
+  const auto = times.state === 'ready' ? countryOf(times.city) : null
   return (
     <details className="card how">
       <summary>{h.title}</summary>
       <p className="small soft">{h.text}</p>
       <Choice<Method> name="method" legend={h.method} value={method} onChange={method => update(p => ({...p, method}))} options={METHODS.map(m => [m, m === 'auto' ? (auto ? h.auto(h.names[auto]) : h.auto('')) : name(m)])} />
       <Choice<Asr> name="asr" legend={h.asr} value={asr} onChange={asr => update(p => ({...p, asr}))} options={ASRS.map(a => [a, h.asrs[a]])} />
-      {auto === 'kz' && <p className="small soft">{h.ready}</p>}
+      {auto && <p className="small soft">{h.ready[auto]}</p>}
     </details>
   )
 }
