@@ -18,6 +18,6 @@ export default async function gate(request: Request, _context?: unknown, given =
 }
 
 /** Религиозных текстов здесь нет, а браузер просит эти файлы без отметки о входе. */
-const OPEN = /^\/(manifest\.webmanifest|robots\.txt|(apple-)?icon(-\w+)?\.(png|svg))$/
+const OPEN = /^\/(ky\/)?(manifest\.webmanifest|robots\.txt|(apple-)?icon(-\w+)?\.(png|svg))$/
 const digits = (s: string | null | undefined) => (s ?? '').replace(/\D/g, '')
 const hash = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`put:${s}`)))].map(b => b.toString(16).padStart(2, '0')).join('')

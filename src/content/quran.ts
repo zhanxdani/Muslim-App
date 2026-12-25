@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {z} from 'zod'
+import type {Lang} from '@/i18n/lang'
 import type {Ayah} from '@/quran/blocks'
 import type {Mode} from './load'
 import {contentHash} from './review'
@@ -20,16 +21,18 @@ export type Quran = {approved: boolean; review: z.infer<typeof Review>; hash: st
 
 /** Соседние короткие суры едут одним файлом: их обычно читают подряд, а телефону проще скачать запас. */
 const PACK = 88_000
-function read(root: string): Quran {
-  const json = (file: string) => JSON.parse(readFileSync(join(root, 'quran', file), 'utf8')) as unknown
+/** Папка перевода: у каждого языка свои названия, пояснения, перевод и своя отметка имама. */
+export const quranDir = (lang: Lang) => (lang === 'ky' ? 'quran-ky' : 'quran')
+function read(root: string, lang: Lang): Quran {
+  const dir = quranDir(lang), json = (file: string) => JSON.parse(readFileSync(join(root, dir, file), 'utf8')) as unknown
   const parsed = Quran.safeParse(json('suras.json'))
-  if (!parsed.success) throw new Error(`quran/suras.json:\n${z.prettifyError(parsed.error)}`)
+  if (!parsed.success) throw new Error(`${dir}/suras.json:\n${z.prettifyError(parsed.error)}`)
   const {review, ...own} = parsed.data, packs: Quran['packs'] = new Map(), all: Ayah[][] = []
   let pack = 0, size = Infinity
   const suras = own.suras.map((s, i) => {
-    if (s.n !== i + 1) throw new Error(`quran/suras.json: на месте ${i + 1} стоит сура ${s.n}`)
+    if (s.n !== i + 1) throw new Error(`${dir}/suras.json: на месте ${i + 1} стоит сура ${s.n}`)
     const r = Ayahs.safeParse(json(`text/${s.n}.json`))
-    if (!r.success) throw new Error(`quran/text/${s.n}.json:\n${z.prettifyError(r.error)}`)
+    if (!r.success) throw new Error(`${dir}/text/${s.n}.json:\n${z.prettifyError(r.error)}`)
     const length = JSON.stringify(r.data).length
     if (size + length > PACK) { pack = s.n; size = 0; packs.set(pack, {}) }
     size += length
@@ -42,10 +45,10 @@ function read(root: string): Quran {
   return {approved: review?.hash === hash, review, hash, about: own.about, suras, packs}
 }
 const ROOT = join(process.cwd(), 'content')
-let own: Quran | undefined
+const own: Partial<Record<Lang, Quran>> = {}
 /** null: открытая сборка, а перевод имам ещё не подтвердил. */
-export function loadQuran(mode: Mode, root = ROOT): Quran | null {
+export function loadQuran(mode: Mode, root = ROOT, lang: Lang = 'ru'): Quran | null {
   // четыре мегабайта: за сборку читаем один раз
-  const q = root === ROOT ? (own ??= read(root)) : read(root)
+  const q = root === ROOT ? (own[lang] ??= read(root, lang)) : read(root, lang)
   return mode === 'public' && !q.approved ? null : q
 }

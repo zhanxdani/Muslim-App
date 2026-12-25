@@ -2,6 +2,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import Link from './Go'
 import {t} from '@/i18n/ru'
+import {BASE} from '@/i18n/lang'
 
 export type Tab = 'path' | 'prayer' | 'quran' | 'times' | 'wiki' | 'profile'
 const TABS: {id: Tab; href: string; icon: string}[] = [
@@ -19,8 +20,8 @@ async function warm(now: string) {
   for (const {href} of TABS) {
     if (href === now) continue
     try {
-      const page = await (await fetch(href, {credentials: 'same-origin'})).text()
-      for (const [, src] of page.matchAll(/<script[^>]+src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)) {
+      const page = await (await fetch(BASE + href, {credentials: 'same-origin'})).text()
+      for (const [, src] of page.matchAll(/<script[^>]+src="((?:\/ky)?\/_next\/static\/chunks\/[^"]+\.js)"/g)) {
         if (have.has(src!)) continue
         have.add(src!)
         // только загрузка: выполнит кусок сама программа, когда вкладку откроют

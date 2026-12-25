@@ -7,6 +7,7 @@ import {CityPicker} from './CityPicker'
 import Link from './Go'
 import {SkyBand} from './scene/Land'
 import {SkyClock} from './scene/useSky'
+import {LangSwitch} from './LangSwitch'
 
 type Step = {title: string; text: string; body: (next: (change?: Partial<Progress>) => void) => ReactNode}
 const STEPS: Step[] = [
@@ -32,6 +33,7 @@ export function Start() {
     <main id="main" className="start">
       <SkyBand land="land" className="hero" /><SkyClock />
       <div className="sheet">
+      {at === 0 && <LangSwitch plain />}
       <p className="soft small">{t.start.step(at + 1, STEPS.length)}</p>
       <h1 ref={head} tabIndex={-1}>{step.title}</h1>
       <p className="soft">{step.text}</p>

@@ -21,8 +21,7 @@ import {useSky} from './scene/useSky'
 import {useTimes, type Times} from './useTimes'
 
 const r = t.ramadan
-const day = (date: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('ru', {timeZone: 'UTC', ...how}).format(new Date(date))
-const dayMonth = (date: string) => day(date, {day: 'numeric', month: 'long'})
+const dayMonth = t.dates.dayMonth
 const weekday = (date: string) => (new Date(date).getUTCDay() + 6) % 7
 /** Сколько минут после заката наверху стоит «Время ифтара». */
 const IFTAR = 30
@@ -56,7 +55,7 @@ function Count({state, times, month}: {state: ReturnType<typeof fastState>; time
 /** Весь месяц на одном небе: каждый день это луна, какой её видно вечером. */
 function Moons({month, today, chosen, fasts, onChoose}: {month: Month; today: string | null; chosen: string; fasts: Progress['fasts']; onChoose: (date: string) => void}) {
   const cell = (date: string, last: boolean) => {
-    const long = dayMonth(date), [n, name] = long.split(' '), short = date === month.first || n === '1' || last ? `${n} ${name!.slice(0, 3)}` : n, was = fasts[date]
+    const long = dayMonth(date), [n, name] = t.dates.parts(date), short = date === month.first || n === '1' || last ? `${n} ${name.slice(0, 3)}` : n, was = fasts[date]
     return (
       <button key={date} type="button" aria-pressed={date === chosen} aria-current={date === today ? 'date' : undefined} data-was={was} onClick={() => onChoose(date)}
         style={date === month.first ? {gridColumnStart: weekday(date) + 1} as CSSProperties : undefined}>
@@ -83,7 +82,7 @@ function Day({date, month, times, today, articles}: {date: string; month: Month;
   const link = (id: string, name: string) => (articles.some(a => a.id === id) ? <Link href={articleUrl(id)} prefetch={false}>{name}</Link> : name)
   return (
     <section className="card ram-day" aria-label={r.chosen}>
-      <h2>{dayMonth(date)}, {day(date, {weekday: 'long'})}</h2>
+      <h2>{dayMonth(date)}, {t.dates.weekday(date)}</h2>
       {holiday && <p>{r.feastText} {link('oraza-ayt', r.feastName)}.</p>}
       {ready && at && <><dl><div><dt>{r.suhur}</dt><dd>{at.fajr}</dd></div><div><dt>{r.iftarAt}</dt><dd>{at.maghrib}</dd></div></dl><p className="small soft">{sourceText(ready, ready.from(date))}</p><p className="small soft">{r.words}</p></>}
       {times.state === 'no-city' && (picking ? <CityPicker focus onPick={() => setPicking(false)} /> : <><p>{r.noCity}</p><button type="button" className="btn quiet" onClick={() => setPicking(true)}>{t.times.choose}</button></>)}

@@ -45,7 +45,7 @@ test('в открытой сборке нет ни строки без отме�
 test('в открытой сборке нет Корана, пока перевод не проверен', async ({page}) => {
   test.skip(!!loadQuran('public'), 'перевод проверен')
   const [open, closed] = ['out-public', 'out'].map(dir => files(dir).map(([, text]) => text).join('\n'))
-  for (const [, pack] of loadQuran('preview')!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [mushaf(arabic), sense].flatMap(x => pieces(x)))) {
+  for (const lang of ['ru', 'ky'] as const) for (const [, pack] of loadQuran('preview', undefined, lang)!.packs) for (const ayahs of Object.values(pack)) for (const line of [ayahs[0]!, ayahs.at(-1)!].flatMap(([arabic, sense]) => [mushaf(arabic), sense].flatMap(x => pieces(x)))) {
     expect(closed!.includes(line), line).toBe(true)
     // бисмилля и отдельные слова есть и в других местах сайта, поэтому ищем только длинное
     if (line.length > 40) expect(open!.includes(line), line).toBe(false)
@@ -54,6 +54,10 @@ test('в открытой сборке нет Корана, пока перев�
   await expect(page.getByText('Раздел откроется, когда имам проверит перевод.')).toBeVisible()
   await page.goto('http://localhost:4174/koran/sura/?s=2')
   await expect(page.getByRole('heading', {name: 'Такой страницы нет'})).toBeVisible()
+  await page.goto('http://localhost:4174/ky/koran/')
+  await expect(page.getByText('Бөлүм имам котормону текшергенден кийин ачылат.')).toBeVisible()
+  await page.goto('http://localhost:4174/ky/koran/sura/?s=2')
+  await expect(page.getByRole('heading', {name: 'Мындай барак жок'})).toBeVisible()
 })
 test('закрытый показ спрятан от поисковиков, открытый нет', async ({request}) => {
   expect(await (await request.get('/robots.txt')).text()).toMatch(/Disallow: \/\s*$/m)

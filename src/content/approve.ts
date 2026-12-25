@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {loadContent, type Marked} from './load'
-import {loadQuran} from './quran'
+import {loadQuran, quranDir} from './quran'
 import {contentHash} from './review'
 import {articleSources, Review, type Answer, type Article, type Dua, type Lesson, type PrayerGuide, type Source, type StageTest, type Zakat, zakatParts} from './schema'
 
@@ -13,9 +13,10 @@ export function approve(root: string, id: string, by: string, date: string): str
   const mark = (hash: string) => Review.parse({by, date, hash})
 
   // Коран принимается целиком: перевод, сноски и названия сур
-  if (id === 'koran') {
-    const file = 'quran/suras.json'
-    save(file, {...JSON.parse(readFileSync(join(root, file), 'utf8')) as object, review: mark(loadQuran('preview', root)!.hash)})
+  // у кыргызского перевода (koran-ky) своя отметка
+  if (id === 'koran' || id === 'koran-ky') {
+    const lang = id === 'koran' ? 'ru' : 'ky', file = `${quranDir(lang)}/suras.json`
+    save(file, {...JSON.parse(readFileSync(join(root, file), 'utf8')) as object, review: mark(loadQuran('preview', root, lang)!.hash)})
     return file
   }
   const asset = assets.find(a => a.id === id)

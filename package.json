@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && tsx scripts/build-sw.ts out",
+    "build": "next build && tsx scripts/build-sw.ts out && SITE_LANG=ky OUT_DIR=out-ky next build && tsx scripts/build-sw.ts out-ky && rm -rf out/ky && cp -r out-ky out/ky",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check-content": "tsx scripts/check-content.ts",
@@ -16,7 +16,7 @@
     "deploy": "npm run -s build && tsx scripts/vercel-output.ts && npx --yes vercel@68.7.0 deploy --prebuilt --prod --yes --project put-pokaz",
     "check-quran": "tsx scripts/check-quran.ts",
     "fetch-cities": "tsx scripts/fetch-cities.ts",
-    "build:public": "SITE_MODE=public OUT_DIR=out-public next build && tsx scripts/build-sw.ts out-public"
+    "build:public": "SITE_MODE=public OUT_DIR=out-public next build && tsx scripts/build-sw.ts out-public && SITE_MODE=public SITE_LANG=ky OUT_DIR=out-ky-public next build && tsx scripts/build-sw.ts out-ky-public && rm -rf out-public/ky && cp -r out-ky-public out-public/ky"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

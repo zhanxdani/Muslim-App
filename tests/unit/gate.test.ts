@@ -53,7 +53,7 @@ test('поисковики не запоминают ни вход, ни стр�
   expect(door.headers.get('cache-control')).toBe('no-store')
 })
 test('значок и описание приложения открыты: браузер просит их без отметки о входе', async () => {
-  for (const path of ['/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png']) expect(passed(await ask(path)), path).toBe(true)
+  for (const path of ['/ky/manifest.webmanifest', '/ky/icon-192.png', '/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png']) expect(passed(await ask(path)), path).toBe(true)
 })
 test('адрес с двумя косыми чертами не уводит на чужой сайт', async () => {
   expect((await ask('//evil.example/?kod=4821739056')).headers.get('location')).toMatch(/^https:\/\/put\.example\//)

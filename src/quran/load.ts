@@ -1,3 +1,4 @@
+import {BASE} from '@/i18n/lang'
 import type {Ayah} from './blocks'
 
 type Pack = Record<number, Ayah[]>
@@ -10,7 +11,7 @@ const font = () => Promise.race([document.fonts?.load('500 2rem "Scheherazade Ne
 
 export async function loadSura(s: number, pack: number): Promise<Ayah[]> {
   if (!got.has(pack)) {
-    const [r] = await Promise.all([fetch(`/koran/text/${pack}.json`), font()])
+    const [r] = await Promise.all([fetch(`${BASE}/koran/text/${pack}.json`), font()])
     if (!r.ok) throw new Error(String(r.status))
     got.set(pack, await r.json() as Pack)
   }

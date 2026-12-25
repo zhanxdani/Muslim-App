@@ -43,6 +43,9 @@
   ],
   "exclude": [
     "node_modules",
-    "out"
+    "out",
+    "out-public",
+    "out-ky",
+    "out-ky-public"
   ]
 }

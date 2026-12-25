@@ -2,6 +2,8 @@ node_modules/
 .next/
 out/
 out-public/
+out-ky/
+out-ky-public/
 .superpowers/
 test-results/
 playwright-report/

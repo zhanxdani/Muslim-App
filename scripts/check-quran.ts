@@ -1,12 +1,12 @@
 // Сверяет с QuranEnc буква в букву весь раздел «Коран» и каждый аят в уроках, статьях, дуа и шагах намаза. Нужен интернет.
-import {config} from '../src/config'
+import {QURANS} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
 import {quranErrors} from '../src/dua/ayat'
 
 type Aya = {aya: string; arabic_text: string; translation: string; footnotes: string}
-const get = async (n: number): Promise<Aya[]> => {
-  const url = `https://quranenc.com/api/v1/translation/sura/${config.quran.key}/${n}`, r = await fetch(url)
+const get = async (n: number, key = QURANS.ru.key): Promise<Aya[]> => {
+  const url = `https://quranenc.com/api/v1/translation/sura/${key}/${n}`, r = await fetch(url)
   if (!r.ok) throw new Error(`${url}: ${r.status}`)
   return ((await r.json()) as {result: Aya[]}).result
 }
@@ -21,6 +21,18 @@ for (const s of quran.suras) {
   src.forEach((a, i) => { if (JSON.stringify(own[i]) === JSON.stringify([a.arabic_text, a.translation, a.footnotes ?? ''])) ayahs++; else { wrong++; console.error(`НЕ СОВПАДАЕТ: ${s.n}:${i + 1}`) } })
 }
 console.log(`Раздел «Коран»: совпало ${ayahs} аятов, не совпало ${wrong}`)
+
+// кыргызский перевод: тот же источник, другой переводчик
+const kyReal: Aya[][] = [], kyLeft = Array.from({length: 114}, (_, i) => i + 1)
+await Promise.all(Array.from({length: 4}, async () => { for (let n = kyLeft.shift(); n; n = kyLeft.shift()) kyReal[n] = await get(n, QURANS.ky.key) }))
+const ky = loadQuran('preview', undefined, 'ky')!
+let kyAyahs = 0
+for (const s of ky.suras) {
+  const own = ky.packs.get(s.pack)![s.n]!, src = kyReal[s.n]!
+  if (own.length !== src.length) { wrong++; console.error(`НЕ СОВПАДАЕТ число аятов в кыргызском переводе: сура ${s.n}`) }
+  src.forEach((a, i) => { if (JSON.stringify(own[i]) === JSON.stringify([a.arabic_text, a.translation, a.footnotes ?? ''])) kyAyahs++; else { wrong++; console.error(`НЕ СОВПАДАЕТ кыргызский перевод: ${s.n}:${i + 1}`) } })
+}
+console.log(`Кыргызский перевод: совпало ${kyAyahs} аятов`)
 
 const aya = (sura: number, n: number) => real[sura]![n - 1]!
 const span = (sura: number, range: string) => { const [a, b = a] = range.split('-').map(Number); return Array.from({length: b! - a! + 1}, (_, i) => aya(sura, a! + i)) }

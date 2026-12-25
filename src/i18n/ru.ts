@@ -8,11 +8,22 @@ const SIDES = {n: 'север', ne: 'северо-восток', e: 'восто�
 /** «запад, ближе к югу»: так понятнее, чем «запад-юго-запад». */
 const side = (w: Wind) => (w in SIDES ? SIDES[w as keyof typeof SIDES] : `${SIDES[w[0] as keyof typeof SIDES]}, ближе к ${NEAR[(w[1] === w[0] ? w[2] : w[1]) as keyof typeof NEAR]}`)
 
+const ruDate = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('ru', {timeZone: 'UTC', ...how})
+
 /** Все надписи интерфейса. Религиозных текстов здесь нет: они лежат в content/ и проверяются имамом. */
 export const t = {
   nav: {label: 'Главное меню', path: 'Путь', prayer: 'Намаз', quran: 'Коран', times: 'Время', wiki: 'Статьи', profile: 'Профиль'},
   skip: 'К содержанию',
+  /** Даты и числа словами этого языка. parts: число и месяц порознь. */
+  dates: {
+    dayMonth: (day: string) => ruDate(day, {day: 'numeric', month: 'long'}).format(new Date(day)),
+    parts: (day: string): [string, string] => { const parts = ruDate(day, {day: 'numeric', month: 'long'}).formatToParts(new Date(day)), of = (type: string) => parts.find(p => p.type === type)!.value; return [of('day'), of('month')] },
+    weekday: (day: string) => ruDate(day, {weekday: 'long'}).format(new Date(day)),
+    number: (n: number) => n.toLocaleString('ru'),
+  },
   look: {title: 'Вид', playful: 'Лёгкий', calm: 'Спокойный'},
+  /** note: что на этом языке пока не переведено; в русской сборке пусто. */
+  lang: {title: 'Язык / Тил', ru: 'Русский', ky: 'Кыргызча', note: ''},
   update: {text: 'Есть новая версия', button: 'Обновить'},
   notFound: {title: 'Такой страницы нет', text: 'Возможно, адрес набран с ошибкой или страница ещё не готова.', home: 'На главную'},
   home: {

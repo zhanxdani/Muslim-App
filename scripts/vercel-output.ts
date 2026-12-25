@@ -4,7 +4,7 @@ import {cpSync, existsSync, mkdirSync, rmSync, writeFileSync} from 'node:fs'
 import {buildSync} from 'esbuild'
 
 const OUT = '.vercel/output', GATE = `${OUT}/functions/_middleware.func`, APIS = {account: 'gate/api.ts', price: 'gate/api-price.ts', 'times-kg': 'gate/api-times-kg.ts'}
-if (!existsSync('out/index.html')) throw new Error('Сначала npm run build')
+if (!existsSync('out/index.html') || !existsSync('out/ky/index.html')) throw new Error('Сначала npm run build')
 rmSync(OUT, {recursive: true, force: true})
 mkdirSync(GATE, {recursive: true})
 cpSync('out', `${OUT}/static`, {recursive: true})
@@ -25,8 +25,10 @@ writeFileSync(`${OUT}/config.json`, JSON.stringify({
     {src: '^/((?:[^/\\\\]+/)*[^/\\\\.]+)$', headers: {Location: '/$1/'}, status: 308},
     // файлы программы носят в имени отпечаток содержимого и не меняются: браузер держит их у себя и не спрашивает заново при каждом переходе.
     // private: общим хранилищам по пути их отдавать нельзя, сайт закрыт кодом
-    {src: '^/_next/static/.*', headers: {'Cache-Control': 'private, max-age=31536000, immutable'}, continue: true},
+    {src: '^/(ky/)?_next/static/.*', headers: {'Cache-Control': 'private, max-age=31536000, immutable'}, continue: true},
     {handle: 'filesystem'},
+    // у кыргызской сборки своя страница «не найдено»
+    {src: '^/ky(/.*)?$', dest: '/ky/404.html', status: 404},
     {src: '/.*', dest: '/404.html', status: 404},
   ],
 }, null, 2))

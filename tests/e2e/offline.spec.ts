@@ -104,3 +104,16 @@ test('новая версия: «Обновить» на экранах с ме�
     await expect(page.getByText('Есть новая версия')).toHaveCount(0)
   } finally { server.close() }
 })
+
+test('кыргызская сборка тоже работает без сети: свой запас, свой Коран', async ({page, context}) => {
+  await seed(page, {lang: 'ky'})
+  await page.goto('/ky/')
+  await expect(page.getByRole('navigation', {name: 'Башкы меню'})).toBeVisible()
+  await stored(page)
+  expect(await page.evaluate(() => navigator.serviceWorker.ready.then(r => new URL(r.scope).pathname))).toBe('/ky/')
+  await context.setOffline(true)
+  await page.goto('/ky/koran/sura/?s=1')
+  await expect(page.getByText('Ырайымдуу, Мээримдүү Аллахтын аты менен (баштаймын).', {exact: true})).toBeVisible()
+  await page.goto('/ky/urok/intro-01/')
+  await expect(page.getByRole('button', {name: 'Андан ары'})).toBeVisible()
+})

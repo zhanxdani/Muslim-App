@@ -57,6 +57,7 @@ export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[];
         </section>
       </div>
       <div className="strips">{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
+      {t.lang.note && <div className="wrap lang-note"><p className="note">{t.lang.note}</p></div>}
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage), done = own.filter(l => p.done[l.id]).length
         return (

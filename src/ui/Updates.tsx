@@ -1,5 +1,6 @@
 'use client'
 import {useSyncExternalStore} from 'react'
+import {BASE} from '@/i18n/lang'
 import {t} from '@/i18n/ru'
 
 /* Работа без сети. Новая версия ставится рядом и ждёт: сама страница никогда не перезагружается. */
@@ -10,7 +11,7 @@ const tell = (w: ServiceWorker | null) => { waiting = w; listeners.forEach(f => 
 export function startOffline() {
   if (started || process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return
   started = true
-  navigator.serviceWorker.register('/sw.js').then(reg => {
+  navigator.serviceWorker.register(`${BASE}/sw.js`, {scope: `${BASE}/`}).then(reg => {
     if (!reg) return // некоторые браузеры с защитой от слежки подменяют эту возможность пустышкой
     const look = () => { if (reg.waiting && navigator.serviceWorker.controller) tell(reg.waiting) }
     look()

@@ -10,7 +10,9 @@ test('без кода не открывается ни один файл сай�
   for (let i = 0; i < files.length; i += 20) {
     await Promise.all(files.slice(i, i + 20).map(async f => { const r = await request.get(encodeURI(f)); if (r.ok()) seen.push(f) }))
   }
-  expect(seen.sort()).toEqual(['/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt'])
+  // значок и описание приложения, свои у каждого языка: браузер просит их без отметки о входе, религиозных текстов в них нет
+  const open = ['/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt']
+  expect(seen.sort()).toEqual([...open, ...open.map(f => `/ky${f}`)].sort())
 })
 test('ссылка из приглашения: вход, урок, потом работа без сети', async ({page, context}) => {
   await page.goto(`/?kod=${code}`)
@@ -64,6 +66,22 @@ test('расписание муфтията закрыто тем же вход�
   expect(got.days).toHaveLength(365)
   expect(got.days.find(d => d.Date === '2026-09-22')!.maghrib).toBe('19:07')
   expect(await page.evaluate(async () => (await fetch('/api/times-kg?id=1&year=1999')).status)).toBe(400)
+})
+test('кыргызская сборка закрыта тем же входом, а внутри отвечает по-кыргызски', async ({page, request}) => {
+  expect((await request.get('/ky/')).status()).toBe(401)
+  expect((await request.get('/ky/koran/text/1.json')).status()).toBe(401)
+  expect((await request.get('/ky/manifest.webmanifest')).status()).toBe(200)
+  await page.goto(`/?kod=${code}`)
+  await page.goto('/ky/')
+  await expect(page.getByRole('navigation', {name: 'Башкы меню'})).toBeVisible()
+  const lost = await page.goto('/ky/munday-jok/')
+  expect(lost!.status()).toBe(404)
+  await expect(page.getByRole('heading', {name: 'Мындай барак жок'})).toBeVisible()
+  const {routes} = JSON.parse(readFileSync('.vercel/output/config.json', 'utf8')) as {routes: {src?: string; dest?: string; status?: number}[]}
+  const own = routes.find(r => r.dest === '/ky/404.html')!
+  expect(routes.indexOf(own)).toBeLessThan(routes.findIndex(r => r.dest === '/404.html'))
+  for (const path of ['/ky', '/ky/', '/ky/munday-jok/']) expect(path).toMatch(new RegExp(own.src!))
+  for (const path of ['/kyrgyz/', '/koran/']) expect(path).not.toMatch(new RegExp(own.src!))
 })
 test('косая черта в конце добавляется только к своим адресам', () => {
   const {routes} = JSON.parse(readFileSync('.vercel/output/config.json', 'utf8')) as {routes: {src?: string; status?: number}[]}

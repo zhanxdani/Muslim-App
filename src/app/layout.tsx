@@ -10,6 +10,7 @@ import '@/ui/qibla/qibla.css'
 import '@/ui/zakat/zakat.css'
 import '@/ui/stage/stage.css'
 import {config} from '@/config'
+import {BASE, LANG} from '@/i18n/lang'
 import {bootScript} from '@/progress/boot'
 import {Offline} from '@/ui/Offline'
 import {Shapes} from '@/ui/scene/Shapes'
@@ -18,14 +19,15 @@ export const metadata: Metadata = {
   title: {default: config.name, template: `%s · ${config.name}`},
   description: config.description,
   appleWebApp: {capable: true, title: config.name, statusBarStyle: 'default'},
-  icons: {icon: [{url: '/icon.svg', type: 'image/svg+xml'}, {url: '/icon-192.png', sizes: '192x192'}], apple: '/apple-icon.png'},
+  icons: {icon: [{url: `${BASE}/icon.svg`, type: 'image/svg+xml'}, {url: `${BASE}/icon-192.png`, sizes: '192x192'}], apple: `${BASE}/apple-icon.png`},
+  manifest: `${BASE}/manifest.webmanifest`,
   robots: config.mode === 'preview' ? {index: false, follow: false} : undefined,
 }
 export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewportFit: 'cover'}
 
 export default function Layout({children}: {children: ReactNode}) {
   return (
-    <html lang="ru" data-look="playful" data-sky="day" suppressHydrationWarning>
+    <html lang={LANG} data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
       <body><Shapes />{children}<Offline /></body>
     </html>

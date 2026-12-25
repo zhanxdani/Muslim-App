@@ -29,6 +29,8 @@ const Progress = z.object({
   prayers: z.record(day, z.array(z.enum(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr']))),
   look: z.enum(['playful', 'calm']),
   sex: z.nullable(z.enum(['male', 'female'])),
+  /** Выбранный язык сайта. null: человек не выбирал, остаётся та сборка, которую он открыл. */
+  lang: z.nullable(z.enum(['ru', 'ky'])),
   start: z.nullable(z.enum(['curious', 'new', 'refresh'])),
   /** Первый запуск пройден или пропущен. */
   met: z.boolean(),
@@ -56,7 +58,7 @@ const Progress = z.object({
   reviews: z.record(day, whole),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, start: null, met: false, cityId: null, fix: {}, method: 'auto', asr: 'hanafi', scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, lang: null, start: null, met: false, cityId: null, fix: {}, method: 'auto', asr: 'hanafi', scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
 
 /** Опыт даётся только за знания. */
 export const XP = {lesson: 10, test: 30, review: 10, reviewsADay: 3} as const

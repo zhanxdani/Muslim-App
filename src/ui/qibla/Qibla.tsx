@@ -27,7 +27,7 @@ function useDay(city: City | null, date: string | null) {
     return {lat, lng, bearing, km, wind: windOf(bearing), extra: declination(lat, lng), meets: meets(start), again: meets(start + 864e5) !== null}
   }, [city, date])
 }
-const longDay = (date: string) => new Intl.DateTimeFormat('ru', {timeZone: 'UTC', day: 'numeric', month: 'long'}).format(new Date(date))
+const longDay = t.dates.dayMonth
 
 export function QiblaPage({children}: {children?: ReactNode}) {
   const times = useTimes(), [choosing, setChoosing] = useState(false)
@@ -90,7 +90,7 @@ export function QiblaPage({children}: {children?: ReactNode}) {
       </div>
       <section className="wrap qib-road" aria-labelledby="road" data-wait={wait}>
         {ready && day && <>
-          <div><h2 id="road">{q.road(Math.round(day.km).toLocaleString('ru'))}</h2><p>{q.roadText}</p><p className="soft">{q.city}</p><button type="button" className="btn quiet" onClick={() => { setChoosing(true); scrollTo(0, 0) }}>{t.times.change}</button></div>
+          <div><h2 id="road">{q.road(t.dates.number(Math.round(day.km)))}</h2><p>{q.roadText}</p><p className="soft">{q.city}</p><button type="button" className="btn quiet" onClick={() => { setChoosing(true); scrollTo(0, 0) }}>{t.times.change}</button></div>
           <QiblaMap lat={day.lat} lng={day.lng} city={cityName(ready.city)} />
         </>}
       </section>
