@@ -21,7 +21,7 @@ export function Stage({model, label, still, data, className = '', hint = true}: 
         const [{mount}, {default: make}] = await Promise.all([import('./engine'), LOAD[model]()])
         if (gone) return
         el.append(canvas)
-        off = mount(el, canvas, make, {quiet: matchMedia('(prefers-reduced-motion: reduce)').matches, data: JSON.parse(key) as Record<string, number>, ready: () => !gone && setLive(true), used: () => setUsed(true)})
+        off = mount(el, canvas, make, {quiet: matchMedia('(prefers-reduced-motion: reduce)').matches, data: JSON.parse(key) as Record<string, number>, ready: () => !gone && setLive(true), used: () => setUsed(true), lost: () => !gone && setLive(false)})
       } catch { canvas.remove() /* устройство не рисует объём или модель не загрузилась: остаётся рисунок */ }
     }
     const near = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { near.disconnect(); void start() } }, {rootMargin: '240px'})

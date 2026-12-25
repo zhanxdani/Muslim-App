@@ -134,3 +134,18 @@ test('открытая сборка: пока имам не посмотрел �
   await expect(page.getByRole('heading', {level: 1})).toBeVisible()
   await expect(page.getByRole('link', {name: /Рассмотреть вблизи/})).toHaveCount(0)
 })
+test('если устройство потеряло объём посреди работы, на месте модели снова рисунок, а потом модель возвращается', async ({page}) => {
+  await open(page, '/vblizi/')
+  await expect(live(page)).toHaveCount(1)
+  await page.evaluate(() => { const gl = document.querySelector<HTMLCanvasElement>('.stage canvas')!.getContext('webgl2')!; (window as unknown as {ext: WEBGL_lose_context}).ext = gl.getExtension('WEBGL_lose_context')!; (window as unknown as {ext: WEBGL_lose_context}).ext.loseContext() })
+  await expect(page.locator('.stage')).toHaveAttribute('data-state', 'still')
+  await expect(page.locator('.stage-still svg')).toBeVisible()
+  await page.evaluate(() => (window as unknown as {ext: WEBGL_lose_context}).ext.restoreContext())
+  await expect(live(page)).toHaveCount(1)
+})
+test('луна в рамадане сама не движется: кадры не рисуются, пока её не трогают', async ({page}) => {
+  await open(page, '/ramadan/')
+  await expect(live(page)).toHaveCount(1)
+  const frames = await page.evaluate(() => new Promise<number>(done => { const gl = document.querySelector<HTMLCanvasElement>('.stage canvas')!.getContext('webgl2')!; let n = 0; const draw = gl.drawElements.bind(gl); gl.drawElements = (...a: Parameters<typeof draw>) => { n++; draw(...a) }; setTimeout(() => done(n), 600) }))
+  expect(frames).toBe(0)
+})

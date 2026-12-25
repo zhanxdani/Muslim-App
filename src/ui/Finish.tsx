@@ -7,7 +7,8 @@ import {useToday} from '@/progress/useToday'
 import {AccountHint} from './AccountCard'
 import Link from './Go'
 import {Medals} from './Medal'
-import {Picture} from './Pose'
+import {Count} from './Count'
+import {Cub} from './Cub'
 import {SkyBand} from './scene/Land'
 import {Sparks} from './scene/Sparks'
 import {GoalBar, LevelBar, WeekRow} from './Tally'
@@ -18,11 +19,11 @@ export function Finish({title, text, was, cub, action = t.lesson.finish, more, c
   const gain = p.xp - was.xp, level = levelOf(p.xp).n, fresh = freshAwards(was, p)
   return (
     <section className="card finish">
-      <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}<Sparks /></SkyBand>
+      <SkyBand land="land" className="cheer">{cub && <Cub svg={cub} label={t.home.cub} />}<Sparks /></SkyBand>
       <h2 ref={el => { if (el && !el.dataset.met) { el.dataset.met = ''; el.focus() } }} tabIndex={-1}>{title}</h2>
       {text}
       <div className="gain playful-only">
-        {gain > 0 && <p className="won"><b className="xp">{t.lesson.xp(gain)}</b>{level > levelOf(was.xp).n && <b className="up">{t.progress.levelUp(level)}</b>}</p>}
+        {gain > 0 && <p className="won"><b className="xp"><Count to={gain} text={t.lesson.xp} /></b>{level > levelOf(was.xp).n && <b className="up">{t.progress.levelUp(level)}</b>}</p>}
         <LevelBar xp={p.xp} was={gain > 0 ? was.xp : undefined} />
         <GoalBar p={p} today={today} was={was} />
         <WeekRow days={p.days} today={today} fresh={!!today && !was.days.includes(today)} />

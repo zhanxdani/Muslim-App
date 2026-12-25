@@ -1,5 +1,5 @@
 /* Стенд для объёмной модели. Плоский рисунок стоит на месте, пока модель не готова, потом уступает ей. */
-.stage{position:relative;display:grid;place-items:center;aspect-ratio:1;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.stage{position:relative;display:grid;place-items:center;aspect-ratio:1;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
 .stage[data-state=live]{cursor:grab}.stage[data-state=live][data-held]{cursor:grabbing}
 .stage[data-state=live]>canvas{opacity:1}

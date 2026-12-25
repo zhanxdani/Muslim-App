@@ -10,7 +10,7 @@ export type Read = (name: string, spare: number) => number
 /** Готовая модель. size: радиус, в который она помещается; lift: высота её середины; lights: свой свет вместо обычного, он не поворачивается вместе с моделью; shade: ширина тени под ней; sway: размах покачивания; tick: движение по времени. */
 export type Made = {root: Object3D; size: number; lift?: number; rule: Rule; lights?: Object3D[]; shade?: number; sway?: number; view?: number; tick?: (time: number) => void}
 export type Make = (paint: Paint, read: Read, data: Record<string, number>) => Made
-type Opts = {quiet: boolean; data: Record<string, number>; ready: () => void; used: () => void}
+type Opts = {quiet: boolean; data: Record<string, number>; ready: () => void; used: () => void; lost: () => void}
 
 function scrap(o: Object3D) {
   o.traverse(x => {
@@ -35,7 +35,7 @@ function blob(width: number, color: Color) {
 }
 
 /** Ставит модель в рамку box и рисует её на canvas. Возвращает уборку. Бросает ошибку, если устройство не рисует объём. */
-export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {quiet, data, ready, used}: Opts) {
+export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {quiet, data, ready, used, lost: fell}: Opts) {
   const renderer = new WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'low-power'})
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   const scene = new Scene(), camera = new PerspectiveCamera(24, 1, 0.1, 60), pivot = new Group(), lights = new Group()
@@ -83,7 +83,9 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
 
   let raf = 0, last = 0, seen = true, held = false, first = true, gone = false, lost = false, x = 0, y = 0, at = 0
   const t0 = performance.now()
-  const moving = () => held || !resting(turn, rule) || !quiet
+  // сама по себе модель движется, только если ей есть чем: качанием или своим движением
+  const idle = () => !quiet && ((made.sway ?? 0.3) !== 0 || !!made.tick)
+  const moving = () => held || !resting(turn, rule) || idle()
   function frame(now: number) {
     raf = 0
     if (gone || lost) return
@@ -98,17 +100,18 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
   }
   function wake() { if (!raf && !gone && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame) } }
 
-  const down = (e: PointerEvent) => { if (e.button) return; held = true; x = e.clientX; y = e.clientY; at = e.timeStamp; box.setPointerCapture?.(e.pointerId); box.dataset.held = ''; used(); wake() }
+  const down = (e: PointerEvent) => { if (e.button) return; held = true; x = e.clientX; y = e.clientY; at = e.timeStamp; box.setPointerCapture?.(e.pointerId); box.dataset.held = ''; wake() }
   const move = (e: PointerEvent) => {
     if (!held) return
     const k = 3.6 / Math.max(box.clientWidth, 120)
     turn = push(turn, (e.clientX - x) * k, (e.clientY - y) * k, (e.timeStamp - at) / 1000, rule)
     x = e.clientX; y = e.clientY; at = e.timeStamp
-    wake()
+    used(); wake()
   }
   const up = () => { if (held) { held = false; delete box.dataset.held; wake() } }
-  const dead = (e: Event) => { e.preventDefault(); lost = true }
-  const alive = () => { lost = false; build(true) }
+  // объём пропал: на место модели возвращается рисунок, пока браузер его не вернёт
+  const dead = (e: Event) => { e.preventDefault(); lost = true; fell() }
+  const alive = () => { lost = false; first = true; build(true) }
   box.addEventListener('pointerdown', down); box.addEventListener('pointermove', move)
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) box.addEventListener(n, up)
   canvas.addEventListener('webglcontextlost', dead); canvas.addEventListener('webglcontextrestored', alive)
@@ -117,11 +120,7 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
   // небо и вид меняют цвета страницы: модель перекрашивается сразу и ещё раз, когда цвета дотекут
   let later = 0
   const looks = new MutationObserver(() => { build(true); clearTimeout(later); later = window.setTimeout(() => !gone && build(true), 1800) })
-  build()
-  size.observe(box); sight.observe(box)
-  looks.observe(document.documentElement, {attributes: true, attributeFilter: ['data-sky', 'data-look']})
-
-  return () => {
+  const off = () => {
     gone = true
     cancelAnimationFrame(raf); clearTimeout(later)
     size.disconnect(); sight.disconnect(); looks.disconnect()
@@ -131,4 +130,9 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
     document.removeEventListener('visibilitychange', wake)
     scrap(pivot); probe.remove(); renderer.dispose(); renderer.forceContextLoss()
   }
+  // если модель не собралась, за собой убираем всё и отдаём ошибку: на странице останется рисунок
+  try { build() } catch (e) { off(); throw e }
+  size.observe(box); sight.observe(box)
+  looks.observe(document.documentElement, {attributes: true, attributeFilter: ['data-sky', 'data-look']})
+  return off
 }

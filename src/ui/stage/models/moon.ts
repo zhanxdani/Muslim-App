@@ -36,6 +36,6 @@ const moon: Make = (paint, _read, {age = 3}) => {
   const body = put(ball(1, 64), skin)
   body.rotation.y = -Math.PI / 2
   root.add(body)
-  return {root, lights: [], size: 1.2, view: 14, rule: {free: false, reach: 0.55, tilt: [-0.3, 0.3], level: 0}, sway: 0.1}
+  return {root, lights: [], size: 1.2, view: 14, rule: {free: false, reach: 0.55, tilt: [-0.3, 0.3], level: 0}, sway: 0}
 }
 export default moon

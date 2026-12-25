@@ -9,7 +9,7 @@ import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady, useWait} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
 import {DuaStrip} from './DuaStrip'
-import {Picture} from './Pose'
+import {Cub} from './Cub'
 import {RamadanStrip} from './RamadanStrip'
 import {Hills, Land, SkyBand} from './scene/Land'
 import {TrailMap, type Bed} from './scene/Trail'
@@ -41,7 +41,7 @@ export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[];
           <div className="calm-only"><TimesBoard times={times} /></div>
         </div>
         {/* Герой лёгкого вида: детёныш снежного барса. Учится вместе с человеком и не совершает намаз. */}
-        {cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}
+        {cub && <Cub svg={cub} label={t.home.cub} />}
       </SkyBand>
       <div className="wrap">
         <section className="card next" data-wait={wait}>

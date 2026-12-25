@@ -102,6 +102,12 @@ body{transition:background-color .44s ease}body:has(.home){background:var(--wate
 .chip-wait{min-height:46px}
 .cub{position:absolute!important;right:3%;bottom:78px;width:clamp(136px,37vw,176px)}
 .cub svg{overflow:visible}
+/* барс отвечает на касание */
+.cub{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.cub>.art{transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){.cub{cursor:pointer}.cub[data-move=jump]>.art{animation:cub-jump .8s cubic-bezier(.3,.7,.3,1)}.cub[data-move=shake] .head{animation:cub-shake .8s ease-in-out}.cub[data-move=wag] .tail{animation:cub-wag .8s ease-in-out}}
+@keyframes cub-jump{0%,100%{translate:0 0;scale:1}16%{translate:0 3px;scale:1.07 .91}46%{translate:0 -24px;scale:.95 1.06}76%{translate:0 2px;scale:1.05 .95}}
+@keyframes cub-shake{0%,100%{rotate:0deg}20%{rotate:-10deg}45%{rotate:9deg}70%{rotate:-5deg}}
+@keyframes cub-wag{0%,100%{rotate:0deg}18%{rotate:16deg}42%{rotate:-13deg}66%{rotate:10deg}84%{rotate:-4deg}}
 @media(prefers-reduced-motion:no-preference){/* барс дышит, моргает и качает хвостом */
   .cub .tail{transform-box:view-box;transform-origin:172px 226px;animation:tail 5.2s ease-in-out infinite}.cub .head{transform-box:view-box;transform-origin:120px 140px;animation:nod 6.4s ease-in-out infinite}
   .cub .eyes{transform-box:fill-box;transform-origin:50% 55%;animation:blink 5.8s infinite}

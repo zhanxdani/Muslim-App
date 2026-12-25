@@ -7,7 +7,7 @@ import {useProgress, useReady, type Progress} from '@/progress/store'
 import {AccountState} from './AccountCard'
 import {Choice} from './Choice'
 import Link from './Go'
-import {Picture} from './Pose'
+import {Cub} from './Cub'
 import {SkyBand} from './scene/Land'
 import {Sparks} from './scene/Sparks'
 import {Solo} from './Solo'
@@ -132,7 +132,7 @@ export function AccountScreen({cub}: {cub?: string}) {
   useEffect(() => { if (done) head.current?.focus() }, [done])
   const card = (body: ReactNode) => (
     <section className="card finish account">
-      <SkyBand land="land" className="cheer">{cub && <div className="playful-only cub"><Picture svg={cub} label={t.home.cub} /></div>}{done && <Sparks />}</SkyBand>
+      <SkyBand land="land" className="cheer">{cub && <Cub svg={cub} label={t.home.cub} />}{done && <Sparks />}</SkyBand>
       {body}
     </section>
   )
