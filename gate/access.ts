@@ -100,12 +100,11 @@ export function access(shelf: Shelf, telegram: Telegram, key: string, {now = Dat
       return a?.op === 'ask' ? ask(request, a.name) : a?.op === 'state' ? state(request) : reply(400, {error: 'bad'})
     }),
     hook: (request: Request) => safely(async () => {
-      const setup = request.headers.get('x-setup')
-      if (setup !== null) {
-        if (!same(setup, await secret(key, 'setup'))) return reply(401, {})
+      if (request.method === 'GET') {
+        if (!same(new URL(request.url).searchParams.get('k') ?? '', await secret(key, 'setup'))) return reply(401, {})
         // адрес сайта могут сменить: берём тот, по которому пришла настройка
         await telegram('setWebhook', {url: `https://${request.headers.get('host')}/api/telegram`, secret_token: await secret(key, 'hook'), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true})
-        return reply(200, {bot: (await telegram('getMe', {})).username})
+        return new Response(null, {status: 303, headers: {location: `https://t.me/${(await telegram('getMe', {})).username}?start=${await secret(key, 'pair')}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer'}})
       }
       if (request.method !== 'POST' || !same(request.headers.get('x-telegram-bot-api-secret-token') ?? '', await secret(key, 'hook'))) return reply(401, {})
       const u = await request.json().catch(() => null) as Update | null

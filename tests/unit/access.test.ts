@@ -91,10 +91,13 @@ test('если сообщение не ушло, человеку не гово�
   expect(r.status).toBe(503)
   expect(r.headers.get('set-cookie')).toBeNull()
 })
-test('подключить бота к сайту может только тот, у кого есть ключ настройки', async () => {
-  const w = await world(), setup = (token: string) => w.a.hook(new Request('https://put.example/api/telegram', {method: 'POST', headers: {'x-setup': token, host: 'put.example'}}))
+test('личная ссылка владельца подключает бота к сайту и открывает его в Telegram, чужая не действует', async () => {
+  const w = await world(), setup = (token: string) => w.a.hook(new Request(`http://localhost/api/telegram?k=${token}`, {headers: {host: 'put.example'}}))
   expect((await setup('x')).status).toBe(401)
-  expect(await (await setup(await secret(KEY, 'setup'))).json()).toEqual({bot: 'put_bot'})
+  expect(w.sent).toHaveLength(0)
+  const r = await setup(await secret(KEY, 'setup'))
+  expect(r.status).toBe(303)
+  expect(r.headers.get('location')).toBe(`https://t.me/put_bot?start=${await secret(KEY, 'pair')}`)
   expect(w.sent.find(m => m.method === 'setWebhook')!.body).toMatchObject({url: 'https://put.example/api/telegram', secret_token: await secret(KEY, 'hook')})
 })
 test('на странице входа просьба о доступе есть, только когда бот подключён; код работает по-прежнему', async () => {
