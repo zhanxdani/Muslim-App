@@ -1,4 +1,4 @@
-import {randomBytes} from 'node:crypto'
+import {createHmac, randomBytes} from 'node:crypto'
 import {readdirSync, readFileSync} from 'node:fs'
 import {expect, test} from '@playwright/test'
 const code = process.env.GATE_CODE!
@@ -88,4 +88,23 @@ test('косая черта в конце добавляется только к
   const slash = new RegExp(routes.find(r => r.status === 308)!.src!)
   for (const path of ['/koran', '/urok/purity-01']) expect(path).toMatch(slash)
   for (const path of ['//evil.example/x', '/\\evil/x', '/\\\\evil/x', '/koran/']) expect(path).not.toMatch(slash)
+})
+test('просьба о доступе: ждёт, владелец разрешает в Telegram, сайт открывается сам', async ({page, context, request}) => {
+  test.skip(!!process.env.GATE_URL, 'на живом сайте запрос ушёл бы владельцу')
+  await page.goto('/koran/')
+  await page.getByLabel('Нет кода? Как вас зовут?').fill('Айбек')
+  await page.getByRole('button', {name: 'Попросить доступ'}).click()
+  await expect(page.getByText(/Запрос № \d{4} отправлен/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(/Запрос № \d{4} отправлен/)).toBeVisible()
+  expect((await page.request.get('/koran/')).status()).toBe(401)
+  const id = (await context.cookies()).find(c => c.name === 'zapros')!.value.split('.')[0]
+  const hook = createHmac('sha256', 'k'.repeat(64)).update('put-hook').digest('hex')
+  const press = (from: number) => request.post('/api/telegram', {headers: {'x-telegram-bot-api-secret-token': hook}, data: {callback_query: {id: 'q', data: `yes:${id}`, from: {id: from}}}})
+  await press(2)
+  await page.getByRole('button', {name: 'Проверить ответ'}).click()
+  await expect(page.getByText(/Запрос № \d{4} отправлен/)).toBeVisible()
+  await press(1)
+  await expect(page.getByRole('heading', {name: 'Закрытый показ'})).toHaveCount(0, {timeout: 15_000})
+  expect((await page.request.get('/koran/')).status()).toBe(200)
 })

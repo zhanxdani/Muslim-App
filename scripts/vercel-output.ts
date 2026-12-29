@@ -3,12 +3,12 @@
 import {cpSync, existsSync, mkdirSync, rmSync, writeFileSync} from 'node:fs'
 import {buildSync} from 'esbuild'
 
-const OUT = '.vercel/output', GATE = `${OUT}/functions/_middleware.func`, APIS = {account: 'gate/api.ts', price: 'gate/api-price.ts', 'times-kg': 'gate/api-times-kg.ts'}
+const OUT = '.vercel/output', GATE = `${OUT}/functions/_middleware.func`, APIS = {account: 'gate/api.ts', price: 'gate/api-price.ts', 'times-kg': 'gate/api-times-kg.ts', access: 'gate/api-access.ts', telegram: 'gate/api-telegram.ts'}
 if (!existsSync('out/index.html') || !existsSync('out/ky/index.html')) throw new Error('Сначала npm run build')
 rmSync(OUT, {recursive: true, force: true})
 mkdirSync(GATE, {recursive: true})
 cpSync('out', `${OUT}/static`, {recursive: true})
-buildSync({entryPoints: ['gate/middleware.ts'], outfile: `${GATE}/index.js`, bundle: true, format: 'esm', target: 'es2022', minify: true})
+buildSync({entryPoints: ['gate/middleware.ts'], outfile: `${GATE}/index.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true})
 for (const [name, entry] of Object.entries(APIS)) {
   const API = `${OUT}/functions/api/${name}.func`
   mkdirSync(API, {recursive: true})
@@ -20,7 +20,7 @@ writeFileSync(`${OUT}/config.json`, JSON.stringify({
   version: 3,
   routes: [
     {src: '/.*', middlewarePath: '_middleware', continue: true},
-    {src: '^/api/(account|price|times-kg)/?$', dest: '/api/$1'},
+    {src: '^/api/(account|price|times-kg|access|telegram)/?$', dest: '/api/$1'},
     // обратная косая в адресе для браузера то же, что //: с ней отсюда можно было бы увести на чужой сайт
     {src: '^/((?:[^/\\\\]+/)*[^/\\\\.]+)$', headers: {Location: '/$1/'}, status: 308},
     // файлы программы носят в имени отпечаток содержимого и не меняются: браузер держит их у себя и не спрашивает заново при каждом переходе.
