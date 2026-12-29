@@ -13,7 +13,7 @@ type Update = {
   callback_query?: {id: string; data?: string; from: {id: number}; message?: {message_id: number; chat: {id: number}}}
 }
 
-export const SITE = 'https://put-pokaz.vercel.app', DAY = 86_400_000
+export const DAY = 86_400_000
 const HOUR = 3_600_000, YEAR = 34_560_000
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b as ArrayBuffer)].map(x => x.toString(16).padStart(2, '0')).join('')
 const random = (n: number) => hex(crypto.getRandomValues(new Uint8Array(n)))
@@ -103,7 +103,8 @@ export function access(shelf: Shelf, telegram: Telegram, key: string, {now = Dat
       const setup = request.headers.get('x-setup')
       if (setup !== null) {
         if (!same(setup, await secret(key, 'setup'))) return reply(401, {})
-        await telegram('setWebhook', {url: `${SITE}/api/telegram`, secret_token: await secret(key, 'hook'), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true})
+        // адрес сайта могут сменить: берём тот, по которому пришла настройка
+        await telegram('setWebhook', {url: `https://${request.headers.get('host')}/api/telegram`, secret_token: await secret(key, 'hook'), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true})
         return reply(200, {bot: (await telegram('getMe', {})).username})
       }
       if (request.method !== 'POST' || !same(request.headers.get('x-telegram-bot-api-secret-token') ?? '', await secret(key, 'hook'))) return reply(401, {})

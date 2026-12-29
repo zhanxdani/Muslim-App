@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {expect, test} from 'vitest'
 import gate from '../../gate/middleware'
 
@@ -63,4 +64,7 @@ test('сайт нельзя встроить в чужую страницу, а 
     expect(r.headers.get('x-frame-options')).toBe('DENY')
     expect(r.headers.get('x-content-type-options')).toBe('nosniff')
   }
+})
+test('отправка кода на GitHub сама сайт не выкладывает: в такой сборке нет входа', () => {
+  expect(JSON.parse(readFileSync('vercel.json', 'utf8'))).toMatchObject({git: {deploymentEnabled: false}})
 })

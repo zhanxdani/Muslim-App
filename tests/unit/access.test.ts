@@ -92,10 +92,10 @@ test('если сообщение не ушло, человеку не гово�
   expect(r.headers.get('set-cookie')).toBeNull()
 })
 test('подключить бота к сайту может только тот, у кого есть ключ настройки', async () => {
-  const w = await world(), setup = (token: string) => w.a.hook(new Request('https://put.example/api/telegram', {method: 'POST', headers: {'x-setup': token}}))
+  const w = await world(), setup = (token: string) => w.a.hook(new Request('https://put.example/api/telegram', {method: 'POST', headers: {'x-setup': token, host: 'put.example'}}))
   expect((await setup('x')).status).toBe(401)
   expect(await (await setup(await secret(KEY, 'setup'))).json()).toEqual({bot: 'put_bot'})
-  expect(w.sent.find(m => m.method === 'setWebhook')!.body).toMatchObject({url: 'https://put-pokaz.vercel.app/api/telegram', secret_token: await secret(KEY, 'hook')})
+  expect(w.sent.find(m => m.method === 'setWebhook')!.body).toMatchObject({url: 'https://put.example/api/telegram', secret_token: await secret(KEY, 'hook')})
 })
 test('на странице входа просьба о доступе есть, только когда бот подключён; код работает по-прежнему', async () => {
   const at = async (ready: boolean) => (await gate(new Request('https://put.example/'), undefined, '4821739056', {key: KEY, ready, allowed: async () => false, now: Date.now})).text()
