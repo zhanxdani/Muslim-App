@@ -68,3 +68,30 @@ test('сайт нельзя встроить в чужую страницу, а 
 test('отправка кода на GitHub сама сайт не выкладывает: в такой сборке нет входа', () => {
   expect(JSON.parse(readFileSync('vercel.json', 'utf8'))).toMatchObject({git: {deploymentEnabled: false}})
 })
+
+const NOBODY = {key: '', ready: false, allowed: async () => false}
+const sign = (imya: string, parol: string, pair: string | undefined = 'gost:slovo:1') => gate(new Request('https://put.example/koran/', {method: 'POST', body: new URLSearchParams({imya, parol})}), undefined, CODE, NOBODY, pair)
+const see = (cookie: string, pair?: string) => gate(new Request('https://put.example/koran/', {headers: {cookie}}), undefined, CODE, NOBODY, pair)
+test('вход по имени и паролю: верная пара впускает, большая буква в имени не мешает', async () => {
+  for (const name of ['gost', ' Gost ']) {
+    const r = await sign(name, 'slovo:1'), cookie = r.headers.get('set-cookie')!
+    expect(r.status).toBe(303)
+    expect(r.headers.get('location')).toBe('https://put.example/koran/')
+    for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax']) expect(cookie).toContain(part)
+    expect(passed(await see(cookie.split(';')[0]!, 'gost:slovo:1'))).toBe(true)
+    // сменили или убрали пару: старая отметка не действует
+    expect((await see(cookie.split(';')[0]!, 'gost:drugoe')).status).toBe(401)
+    expect((await see(cookie.split(';')[0]!)).status).toBe(401)
+  }
+})
+test('неверная пара не впускает, а без настройки такого входа нет', async () => {
+  for (const [name, word] of [['gost', 'Slovo:1'], ['gost', ''], ['', 'slovo:1'], ['drugoi', 'slovo:1']] as const) {
+    const r = await sign(name, word)
+    expect(r.status).toBe(401)
+    expect(r.headers.get('set-cookie')).toBeNull()
+    expect(await r.text()).toContain('Имя или пароль не подошли')
+  }
+  const off = await gate(new Request('https://put.example/', {method: 'POST', body: new URLSearchParams({imya: '', parol: ''})}), undefined, CODE, NOBODY, '')
+  expect(off.status).toBe(401)
+  expect(await off.text()).not.toContain('Войти по имени и паролю')
+})

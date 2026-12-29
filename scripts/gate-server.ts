@@ -21,7 +21,9 @@ const visitor = node(guest.visitor), hook = node(guest.hook)
 process.env.CODE ??= readFileSync('.dev.vars', 'utf8').match(/CODE="?(\d+)/)![1]
 const {default: gate} = (await import(pathToFileURL('.vercel/output/functions/_middleware.func/index.js').href)) as typeof import('../gate/middleware')
 createServer(async (req, res) => {
-  const r = await gate(new Request(`http://localhost:${port}${req.url}`, {headers: {cookie: req.headers.cookie ?? ''}}), undefined, process.env.CODE, guests)
+  const type = req.headers['content-type'] ?? '', form = req.method === 'POST' && type.startsWith('application/x-www-form-urlencoded')
+  const body = form ? Buffer.concat(await req.toArray()).toString() : null
+  const r = await gate(new Request(`http://localhost:${port}${req.url}`, {method: form ? 'POST' : 'GET', headers: {cookie: req.headers.cookie ?? '', 'content-type': type}, body}), undefined, process.env.CODE, guests, 'proba:parol 1')
   r.headers.forEach((v, k) => { if (k !== 'x-middleware-next') res.setHeader(k, v) })
   if (r.headers.has('x-middleware-next')) return req.url === '/api/access' ? visitor(req, res) : req.url === '/api/telegram' ? hook(req, res) : req.url === '/api/account' ? api(req, res) : req.url === '/api/price' ? price(req, res) : req.url?.startsWith('/api/times-kg?') ? times(req, res) : handler(req, res, {public: underKy(req, res) ? '.vercel/output/static/ky' : '.vercel/output/static', trailingSlash: true, cleanUrls: true})
   res.writeHead(r.status).end(await r.text())

@@ -108,3 +108,15 @@ test('просьба о доступе: ждёт, владелец разреш�
   await expect(page.getByRole('heading', {name: 'Закрытый показ'})).toHaveCount(0, {timeout: 15_000})
   expect((await page.request.get('/koran/')).status()).toBe(200)
 })
+test('вход по имени и паролю открывает ту страницу, на которую пришли', async ({page}) => {
+  test.skip(!!process.env.GATE_URL, 'на живом сайте пара своя')
+  await page.goto('/koran/')
+  await page.getByText('Войти по имени и паролю').click()
+  const go = async (word: string) => { await page.getByLabel('Имя', {exact: true}).fill('Proba'); await page.getByLabel('Пароль').fill(word); await page.getByRole('button', {name: 'Войти с паролем'}).click() }
+  await go('ne tot')
+  await expect(page.getByText('Имя или пароль не подошли')).toBeVisible()
+  await page.getByText('Войти по имени и паролю').click()
+  await go('parol 1')
+  await expect(page.getByRole('heading', {name: 'Закрытый показ'})).toHaveCount(0)
+  expect((await page.request.get('/koran/')).status()).toBe(200)
+})
