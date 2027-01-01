@@ -50,6 +50,15 @@ const GATE: Partial<Record<keyof typeof ALONG, ReactNode>> = {
 }
 
 export type Bed = keyof typeof ALONG
+/** Что видно издалека: свёрнутая ступень показывает место, к которому ведёт её дорога. У реки это заводь с камышом. */
+export const Vista = ({bed}: {bed: Bed}) => (
+  <svg className="vista" data-sky="day" viewBox="-150 -206 300 212" aria-hidden="true">
+    {GATE[bed] ?? <>
+      <path fill="var(--river-bank)" d="M-152 8c6-44 60-62 118-64 70-3 100 10 142 34 22 12 40 20 44 30z" /><path fill="var(--river)" d="M-130 8c10-32 54-48 102-50 62-2 88 10 124 30 16 9 30 13 34 20z" /><path fill="none" stroke="var(--foam-line)" strokeWidth="4" strokeLinecap="round" opacity=".85" d="M-62-18h46M4-26h30M-14-4h64" />
+      {([['reeds', -146, -122, 1.1], ['stones', 30, -96, 1.02], ['reeds', 62, -112, .78], ['tulips', -52, -138, .66]] as const).map(([what, x, y, k]) => <g key={`${what}${x}`} transform={`translate(${x} ${y}) scale(${k})`}>{THINGS[what]}</g>)}
+    </>}
+  </svg>
+)
 /** Дорога уроков: степная тропа, горная тропа из камней, река, ковровая дорожка и мощёная улица. stops по порядку, goal последняя остановка. */
 export function TrailMap({bed, stops, goal}: {bed: Bed; stops: ReactNode[]; goal?: ReactNode}) {
   const n = stops.length + (goal ? 1 : 0), {narrow, wide} = trail(n)

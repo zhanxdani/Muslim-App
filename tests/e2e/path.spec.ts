@@ -45,13 +45,14 @@ test('спокойный вид: ни барса, ни серии, ни опыт
   await expect(page.getByRole('link', {name: /дня подряд|опыта/})).toHaveCount(0)
   await expect(page.getByRole('progressbar')).toHaveCount(0)
 })
-test('уроки всех пяти ступеней открыты сразу, пустого «Скоро» нет', async ({page}) => {
+test('уроки всех пяти ступеней открыты сразу, пустого «Скоро» нет: свёрнутая ступень раскрывается касанием', async ({page}) => {
   await seed(page, {})
   await page.goto('/')
   await expect(page.getByText('Скоро')).toHaveCount(0)
   await expect(page.getByRole('heading', {name: 'Остальные ступени'})).toHaveCount(0)
   for (const [name, bed] of [['Знакомство', 'path'], ['Вера', 'rocks'], ['Чистота', 'river'], ['Намаз', 'carpet'], ['Жизнь мусульманина', 'street']]) {
     const stage = page.getByRole('region', {name, exact: true})
+    if (name !== 'Знакомство') await stage.getByRole('button').click()
     await expect(stage.locator(`[data-bed=${bed}]`), `у ступени «${name}» своя дорога`).toBeVisible()
     await expect(stage.locator('.goal a')).toBeVisible()
   }
@@ -84,6 +85,7 @@ test('начатый урок предлагается продолжить, п�
   await expect(page.getByRole('link', {name: /Продолжить урок/})).toHaveAttribute('href', '/urok/purity-02/')
   await page.evaluate(done => localStorage.setItem('put.v1', JSON.stringify({met: true, done})), Object.fromEntries(lessons.map(id => [id, '2026-12-22'])))
   await page.reload()
+  await page.getByRole('region', {name: 'Чистота'}).getByRole('button').click()
   await expect(page.getByRole('region', {name: 'Чистота'}).getByRole('link', {name: /Четыре/})).toContainText('пройден')
   await expect(page.getByText('Все готовые уроки пройдены')).toBeVisible()
 })

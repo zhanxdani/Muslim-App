@@ -32,7 +32,7 @@ export const t: typeof ru = {
     title: 'Сиздин жолуңуз', hello: 'Ассалому алейкум!', helloCurious: 'Саламатсызбы!', cub: 'Илбирстин баласы',
     streak: (n: number) => `Катары менен ${count(n, 'күн')}`, xp: (n: number) => `${n} тажрыйба`,
     begin: 'Сабакты баштоо', resume: 'Сабакты улантуу', go: 'Баштоо', goOn: 'Улантуу', review: 'Өткөндү кайталоо', allDone: 'Даяр сабактардын баары өтүлдү', allDoneText: 'Аларды каалаган убакта кайталаса болот. Жаңы сабактар имам текшергенден кийин чыгат.',
-    minutes: (n: number) => `${n} мүн`, passed: 'өтүлдү', soon: 'Жакында', soonTitle: 'Калган баскычтар', test: 'Өзүңүздү текшериңиз', testPassed: 'Баскыч өтүлдү', lessonsDone: (n: number, of: number) => `${of} ичинен ${n}`,
+    minutes: (n: number) => `${n} мүн`, passed: 'өтүлдү', soon: 'Жакында', soonTitle: 'Калган баскычтар', test: 'Өзүңүздү текшериңиз', testPassed: 'Баскыч өтүлдү', stageDone: 'Өтүлдү', lessonsDone: (n: number, of: number) => `${of} ичинен ${n}`,
   },
   prayers: {fajr: 'Багымдат', sunrise: 'Күн чыгуу', dhuhr: 'Бешим', asr: 'Аср', maghrib: 'Шам', isha: 'Куптан', witr: 'Витр'},
   qibla: {

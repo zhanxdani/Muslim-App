@@ -8,7 +8,8 @@ const next = (page: Page) => page.getByRole('button', {name: 'Дальше'}).cl
 /** Дальше город не выбран: его ещё спросят. */
 const NO_CITY = {cityId: null}
 const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] = [
-  ['главная', '/'], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
+  ['главная', '/'], ['главная, раскрыты все ступени', '/', async p => { await p.locator('.world[data-open]').waitFor(); for (const b of await p.locator('.world:not([data-open]) h2 button').all().then(all => all.reverse())) await b.click(); await p.waitForTimeout(900) }],
+  ['главная, ступень ждёт проверки', '/', undefined, {done: Object.fromEntries(['01', '02', '03', '04', '05', '06'].map(n => [`intro-${n}`, '2026-12-20']))}], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
   ['время', '/vremya/', p => p.getByText('Поправить минуты').click()], ['профиль', '/profil/'], ['урок', '/urok/purity-02/'],
   ['вопрос', '/urok/purity-02/', async p => { while (!(await p.getByRole('group').or(p.locator('.options')).first().isVisible())) await next(p) }],
   ['выбор города', '/vremya/', async p => { await p.getByRole('button', {name: 'Сменить город'}).click(); await p.getByRole('searchbox').fill('абай'); await p.getByRole('listitem').first().waitFor() }],

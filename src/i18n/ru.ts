@@ -35,7 +35,7 @@ export const t = {
     title: 'Ваш путь', hello: 'Ассаляму алейкум!', helloCurious: 'Здравствуйте!', cub: 'Детёныш снежного барса',
     streak: (n: number) => `${count(n, 'день', 'дня', 'дней')} подряд`, xp: (n: number) => `${n} опыта`,
     begin: 'Начать урок', resume: 'Продолжить урок', go: 'Начать', goOn: 'Продолжить', review: 'Повторить пройденное', allDone: 'Все готовые уроки пройдены', allDoneText: 'Их можно повторить в любой момент. Новые уроки появятся после проверки имамом.',
-    minutes: (n: number) => `${n} мин`, passed: 'пройден', soon: 'Скоро', soonTitle: 'Остальные ступени', test: 'Проверить себя', testPassed: 'Ступень пройдена', lessonsDone: (n: number, of: number) => `${n} из ${of}`,
+    minutes: (n: number) => `${n} мин`, passed: 'пройден', soon: 'Скоро', soonTitle: 'Остальные ступени', test: 'Проверить себя', testPassed: 'Ступень пройдена', stageDone: 'Пройдена', lessonsDone: (n: number, of: number) => `${n} из ${of}`,
   },
   prayers: {fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша', witr: 'Витр'},
   qibla: {

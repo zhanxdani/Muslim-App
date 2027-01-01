@@ -116,7 +116,7 @@ body{transition:background-color .44s ease}body:has(.home){background:var(--wate
 }
 @keyframes tail{50%{rotate:-7deg}}@keyframes nod{0%,100%{rotate:-1.4deg}50%{rotate:1.8deg;translate:0 1.5px}}@keyframes blink{0%,94%,100%{scale:1}97%{scale:1 .06}}
 .next{position:relative;z-index:2;margin-top:-96px;padding:22px;box-shadow:0 18px 40px -26px #06323e99}
-.next h2{font:400 1.75rem/1.12 var(--display)}[data-look=calm] .next h2{font-weight:600}
+.next h2{font:400 min(1.75rem,9vw)/1.12 var(--display)}[data-look=calm] .next h2{font-weight:600}
 @media(min-width:900px){
   .hero{min-height:clamp(35rem,43vw,45rem)}[data-look=playful] .hero{min-height:clamp(39.5rem,46vw,46rem)}
   .hero .wrap{padding-top:120px}.hero{--orb-x:80%;--orb-y:27%;--orb-size:80px}[data-look=calm] .hero{--orb-x:62%;--orb-y:22%}
@@ -139,12 +139,21 @@ body{transition:background-color .44s ease}body:has(.home){background:var(--wate
 .edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(24px,4vw,56px)}.edge path{fill:var(--ground)}
 :is(.hero+.wrap,.hero+.wrap+.strips)+.world{padding-top:56px}
 :is(.hero+.wrap,.hero+.wrap+.strips)+.world>.edge{display:none}
-.stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:8px}
+.stage-head{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;margin-bottom:8px}
+/* ступень раскрывается касанием в любом месте полоски, а раскрытая сворачивается касанием заголовка */
+.stage-head h2 button{text-align:left;font:inherit;letter-spacing:inherit;color:inherit}.stage-head h2 button::after{content:"";position:absolute;inset:-12px 0}.world:not([data-open]) .stage-head h2 button::after{inset:-40px calc(var(--gut)*-1) -80px}
+.stage-head p{grid-column:1;display:flex;align-items:center;gap:10px}.turn-sign{grid-area:1/2/3/3;width:40px;height:40px;padding:9px;border-radius:50%;background:color-mix(in srgb,var(--card) 72%,transparent);transition:rotate .3s}.world[data-open] .turn-sign{rotate:180deg;align-self:start}
+.walked{flex:none;width:clamp(44px,14vw,76px);height:8px;border-radius:9px;background:linear-gradient(90deg,var(--brand) var(--part),color-mix(in srgb,var(--ink) 16%,transparent) 0)}[data-look=calm] .walked{height:4px}.tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font:900 .8rem/1 var(--font)}
+.world.world:not([data-open]){--edge-h:clamp(24px,4vw,56px);padding-block:24px calc(var(--edge-h)*.6 + 36px);overflow-x:clip}:is(.hero+.wrap,.hero+.wrap+.strips)+.world.world:not([data-open]){padding-top:38px}.world:not([data-open]) .wrap{position:relative}.world:not([data-open]) .stage-head{margin:0}.world:not([data-open]) .stage-head h2{font-size:clamp(1.4rem,1.15rem + 1.3vw,2.3rem);max-width:calc(100% - 92px)}
+.vista{position:absolute;z-index:-1;right:calc(var(--gut) + 50px);bottom:calc(var(--edge-h)*.3 - 36px);width:clamp(108px,34vw,132px);overflow:visible}@media(min-width:900px){.vista{width:150px;right:calc(var(--gut) + 64px)}}.to-test{grid-column:1;position:relative;z-index:1;min-height:46px;margin-top:8px}
+/* под кнопкой проверки рисунку тесно: на телефоне он уходит к правому краю, под стрелку */
+@media(max-width:899px){.stage-head:has(.to-test)~.vista{right:calc(var(--gut) - 10px)}.to-test{padding-inline:18px}}
+.world{scroll-margin-top:12px}.road[hidden]{display:none}
+/* дорога прорисовывается сверху вниз только в ответ на касание */
+.world[data-tapped] .road{animation:unroll .7s cubic-bezier(.3,.7,.3,1)}@keyframes unroll{from{clip-path:inset(-60px -100vw 100%);opacity:.2}to{clip-path:inset(-60px -100vw -240px)}}
 .stage-head h2,#soon{font:400 clamp(2.1rem,1.5rem + 2.6vw,3.4rem)/1 var(--display)}
 [data-look=calm] :is(.stage-head h2,#soon){font-weight:600;letter-spacing:-.02em}
 .stage-head p{font-weight:700}
-/* справа над первым уроком висит подсказка «Начать»: счётчик уходит под название, а не под неё */
-@media (max-width:600px){.stage-head p{flex-basis:100%}}
 .map{--row:7.25rem;--dot:64px;position:relative;container-type:inline-size;height:calc(var(--row)*var(--rows))}
 .map ol{list-style:none;margin:0;padding:0}
 .bed{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bed.wide{display:none}
@@ -191,7 +200,7 @@ body{transition:background-color .44s ease}body:has(.home){background:var(--wate
 .thing{position:absolute;width:58px;height:58px;overflow:visible;left:calc(var(--x)*1%);top:calc(var(--y)*var(--row));translate:-50% -62%;transform-origin:50% 94%}
 .gate{position:absolute;top:100%;left:calc(var(--x)*1%);width:min(160px,44cqw);translate:-50% 0;overflow:visible}
 .map:has(.gate){margin-bottom:130px}
-[data-look=calm] .map{--spruce:#2b6d64;--spruce-d:#20554f;--trunk:#48605f}
+[data-look=calm] :is(.map,.vista){--spruce:#2b6d64;--spruce-d:#20554f;--trunk:#48605f}
 @container (min-width:820px){
   .bed.narrow{display:none}.bed.wide{display:block}
   .stop{left:calc(var(--X)*1%);top:calc(var(--Y)*var(--Row))}
@@ -234,6 +243,8 @@ body{transition:background-color .44s ease}body:has(.home){background:var(--wate
 :root{--fg:#0e3440;--fg-soft:#456069;--fg-line:#c3dcdf}:root[data-look=calm]{--fg:#e2f0f0;--fg-soft:#9dbabf;--fg-line:#2d5561}
 .times-list li{display:flex;justify-content:space-between;min-height:48px;align-items:center;padding:0 16px;border-radius:calc(var(--r) - 6px);font-weight:600}
 .times-list [aria-current]{background:var(--star);color:#2b1d00;font-weight:var(--w)}[data-look=calm] .times-list [aria-current]{color:#0c2831}
+/* на главной шесть времён в два ряда: иначе на телефоне они вытесняют урок за первый экран. При крупном тексте ряда три */
+@media(max-width:899px){.home .times-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5.6rem,33% - 8px),1fr));gap:4px}.home .times-list li{flex-direction:column;justify-content:center;text-align:center;min-height:62px;padding:6px 4px;line-height:1.25}.home .times-list li span+span{font-size:1.2rem;font-weight:700}}
 .clock{padding-bottom:28px}
 .clock{--orb-y:9%}[data-sky=fajr] .clock{--orb-x:20%;--orb-y:87%}[data-sky=maghrib] .clock{--orb-x:84%;--orb-y:87%}
 .clock>.back,[data-look=calm] .hero>.back{background-image:linear-gradient(var(--s1),var(--s2) 70%,var(--s3) 104%)}
@@ -610,7 +621,7 @@ h2[tabindex]:focus{outline:none}
 :where([data-wait]:not(.card),.card[data-wait]>*){transition:opacity .22s}
 [data-wait=yes]:not(.card),.card[data-wait=yes]:not(.two)>*,[data-mid] .two[data-wait=yes]>*{opacity:0!important;visibility:hidden!important}
 .holder[data-wait]{min-height:239px}[data-acc] .holder[data-wait]{min-height:96px}
-@media(scripting:none){[data-wait=yes]:not(.card),.card[data-wait=yes]>*{opacity:1!important;visibility:visible!important}}
+@media(scripting:none){.road[hidden]{display:block}[data-wait=yes]:not(.card),.card[data-wait=yes]>*{opacity:1!important;visibility:visible!important}}
 
 /* дуа и зикр: чётки. b1 блик, b2 камень, b3 тень */
 :root{--b1:#ffd98a;--b2:#e8952c;--b3:#9a4f0d;--cut:#6b3206}
