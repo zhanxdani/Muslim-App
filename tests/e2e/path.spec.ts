@@ -9,13 +9,13 @@ const day = (back: number) => { const d = new Date(Date.now() - back * 864e5); r
 test('первый запуск: ответы запоминаются, потом открывается путь', async ({page}) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/start\/$/)
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Где вы живёте?')
+  await page.getByRole('button', {name: 'Пропустить'}).click()
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Что вам ближе?')
   await page.getByRole('button', {name: 'Хочу укрепить основы'}).click()
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Какой вид вам нравится?')
   await page.getByRole('button', {name: /Спокойный/}).click()
   await expect(page.locator('html')).toHaveAttribute('data-look', 'calm')
-  await expect(page.getByRole('heading', {level: 1})).toHaveText('Где вы живёте?')
-  await page.getByRole('button', {name: 'Пропустить'}).click()
   await expect(page).toHaveURL('/')
   expect(await saved(page)).toMatchObject({start: 'refresh', look: 'calm', met: true})
   await page.reload()
@@ -24,7 +24,7 @@ test('первый запуск: ответы запоминаются, пото
 })
 test('все вопросы первого запуска можно пропустить', async ({page}) => {
   await page.goto('/start/')
-  for (const title of ['Что вам ближе?', 'Какой вид вам нравится?', 'Где вы живёте?']) {
+  for (const title of ['Где вы живёте?', 'Что вам ближе?', 'Какой вид вам нравится?']) {
     await expect(page.getByRole('heading', {level: 1})).toHaveText(title)
     await page.getByRole('button', {name: 'Пропустить'}).click()
   }

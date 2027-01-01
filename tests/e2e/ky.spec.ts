@@ -36,7 +36,7 @@ test('язык можно выбрать на первом экране', async 
   await page.goto('/start/')
   await page.getByRole('link', {name: 'Кыргызча'}).click()
   await expect(page).toHaveURL('/ky/start/')
-  await expect(page.getByRole('heading', {name: 'Сизге кайсынысы жакын?'})).toBeVisible()
+  await expect(page.getByRole('heading', {name: 'Кайда жашайсыз?'})).toBeVisible()
 })
 test('Коран на кыргызском: перевод Хакимова буква в букву и подпись источника', async ({page}) => {
   await seed(page, {lang: 'ky'})

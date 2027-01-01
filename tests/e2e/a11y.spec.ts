@@ -2,8 +2,12 @@ import AxeBuilder from '@axe-core/playwright'
 import {expect, test, type Page} from '@playwright/test'
 import {LOOKS, seed} from './helpers'
 
+test.use({timezoneId: 'Asia/Bishkek'})
+
 const next = (page: Page) => page.getByRole('button', {name: 'Дальше'}).click()
-const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
+/** Дальше город не выбран: его ещё спросят. */
+const NO_CITY = {cityId: null}
+const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] = [
   ['главная', '/'], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
   ['время', '/vremya/', p => p.getByText('Поправить минуты').click()], ['профиль', '/profil/'], ['урок', '/urok/purity-02/'],
   ['вопрос', '/urok/purity-02/', async p => { while (!(await p.getByRole('group').or(p.locator('.options')).first().isVisible())) await next(p) }],
@@ -30,13 +34,16 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   }],
   ['закят, нисаба нет', '/zakyat/', async p => { await p.getByLabel('Деньги', {exact: true}).fill('900000'); await p.getByLabel('Сколько голов').fill('45') }],
   ['не найдено', '/net-takoy/'],
+  ['первый вопрос: город', '/start/', async p => { await p.locator('.guess').waitFor(); await p.getByText('Другие города и страны').click(); await p.getByText('Добавить своё место').click() }, NO_CITY],
+  ['второй вопрос, город выбран', '/start/', async p => { await p.getByRole('button', {name: 'Бишкек', exact: true}).click(); await p.locator('.picked').waitFor() }, NO_CITY],
+  ['главная спрашивает город', '/', p => p.locator('section.city-ask').waitFor(), NO_CITY], ['главная, город выбран', '/', p => p.locator('.city-ask .btn').click(), NO_CITY],
 ]
-for (const look of LOOKS) for (const [name, url, act] of SCREENS)
+for (const look of LOOKS) for (const [name, url, act, more] of SCREENS)
   test(`доступность: ${name}, ${look}`, async ({page}) => {
     await page.setViewportSize({width: 360, height: 780})
     await page.clock.setFixedTime(new Date('2026-12-21T08:29:00Z'))
     await page.route('https://api.muftyat.kz/**', r => r.abort())
-    await seed(page, {look, cityId: 72, xp: 20, done: {'intro-01': '2026-12-20'}, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}, reading: '2:255', marks: ['2:255', '80:28']})
+    await seed(page, {look, cityId: 72, xp: 20, done: {'intro-01': '2026-12-20'}, days: ['2026-12-21'], prayers: {'2026-12-21': ['fajr']}, reading: '2:255', marks: ['2:255', '80:28'], ...more})
     await page.goto(url)
     await act?.(page)
     // пока страница не вспомнила прогресс, место под него пустое: смотрим на готовую

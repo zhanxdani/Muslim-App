@@ -9,6 +9,7 @@ import {nextLesson} from '@/progress/next-lesson'
 import {useProgress, useReady, useWait} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
 import {DuaStrip} from './DuaStrip'
+import {CityAsk} from './CityAsk'
 import {Cub} from './Cub'
 import {RamadanStrip} from './RamadanStrip'
 import {Hills, Land, SkyBand} from './scene/Land'
@@ -56,7 +57,7 @@ export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[];
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
-      <div className="strips">{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
+      <div className="strips"><CityAsk times={times} />{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
       {open.map(stage => {
         const own = lessons.filter(l => l.stage === stage), done = own.filter(l => p.done[l.id]).length
         return (

@@ -107,11 +107,11 @@ test('город выбирается по русскому названию', a
 test('город задаётся при первом запуске', async ({page}) => {
   await at(page, '2026-12-21T08:29:00Z'); await service(page)
   await page.goto('/start/')
-  await page.getByRole('button', {name: 'Недавно в исламе'}).click()
-  await page.getByRole('button', {name: /Лёгкий/}).click()
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Где вы живёте?')
   await page.getByRole('searchbox').fill('алматы')
   await page.getByRole('button', {name: /^Алматы/}).first().click()
+  await page.getByRole('button', {name: 'Недавно в исламе'}).click()
+  await page.getByRole('button', {name: /Лёгкий/}).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', {name: 'Аср в 14:41, через 1 ч 12 мин'})).toBeVisible()
 })

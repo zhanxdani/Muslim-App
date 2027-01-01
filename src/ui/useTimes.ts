@@ -1,6 +1,6 @@
 'use client'
 import {useLayoutEffect, useState} from 'react'
-import {useProgress} from '@/progress/store'
+import {updateProgress, useProgress} from '@/progress/store'
 import {addDays} from '@/progress/streak'
 import {calcDay, howFor, type How} from '@/times/calc'
 import {countryOf, HERE, loadCities, tableOf, WORLD, type City} from '@/times/cities'
@@ -15,6 +15,8 @@ export function rememberCity({names: _, ...city}: City) {
   try { localStorage.setItem(CITY, JSON.stringify(city)) } catch { /* найдём по номеру в списке */ }
   dispatchEvent(new Event(CHANGED))
 }
+/** Человек выбрал город: он сразу годится для времени и киблы. */
+export const chooseCity = (one: City) => { rememberCity(one); updateProgress(p => ({...p, cityId: one.id})) }
 export const cityInMind = (): City | null => { try { return JSON.parse(localStorage.getItem(CITY) ?? 'null') as City | null } catch { return null } }
 /** Страна города сразу, не дожидаясь списка. null: города ещё нет. */
 export function landOf(id: number | null): string | null {

@@ -1,18 +1,19 @@
 'use client'
-import {useEffect, useId, useMemo, useRef, useState, type FormEvent} from 'react'
+import {useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent} from 'react'
 import {t} from '@/i18n/ru'
-import {updateProgress} from '@/progress/store'
-import {abroad, bigCities, capitals, cityName, europe, loadCities, searchCity, type City} from '@/times/cities'
+import {abroad, bigCities, capitals, cityName, europe, guessCity, loadCities, searchCity, type City} from '@/times/cities'
 import {cityNow} from '@/times/next'
 import {clocksFor, dropPlace, keepPlace, locate, nextId, parsePoint, placeAt, placeHere, savedPlaces} from '@/times/places'
 import {zoneOf} from '@/times/zone'
-import {cityInMind, rememberCity} from './useTimes'
+import {chooseCity, cityInMind} from './useTimes'
 
 const c = t.city
 function Chips({label, list, onPick, children}: {label: string; list: City[]; onPick: (c: City) => void; children?: React.ReactNode}) {
   const id = useId()
   return <section className="places"><h2 id={id}>{label}</h2><ul className="often" aria-labelledby={id}>{list.map(one => <li key={one.id}><button type="button" onClick={() => onPick(one)}>{cityName(one)}</button></li>)}{children}</ul></section>
 }
+const Credit = () => <p className="small soft">{c.credit} <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru">CC BY 4.0</a></p>
+const Far = ({fold, children}: {fold: boolean; children: React.ReactNode}) => (fold ? <details className="own far"><summary>{c.far}</summary><div>{children}</div></details> : children)
 /** Место, которого нет в списке: имя и числа с карты. Страна и часы берутся от города рядом, человек видит их до сохранения. */
 function NewPlace({cities, onSave}: {cities: City[]; onSave: (place: City) => void}) {
   const id = useId(), [name, setName] = useState(''), [text, setText] = useState(''), [by, setBy] = useState(0), [tried, setTried] = useState(false)
@@ -38,13 +39,16 @@ function NewPlace({cities, onSave}: {cities: City[]; onSave: (place: City) => vo
     </details>
   )
 }
-/** Выбор города: с телефона, свои места, частые города, поиск по всему миру и место по координатам. */
-export function CityPicker({onPick, focus = false}: {onPick: () => void; focus?: boolean}) {
+/** Часы телефона, пока страницу собирают заранее, неизвестны. */
+export const useClockZone = () => useSyncExternalStore(() => () => {}, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => undefined)
+/** Выбор города: с телефона, свои места, частые города, поиск по всему миру и место по координатам. first: первый запуск, сверху догадка по часам, дальние города свёрнуты, чтобы весь вопрос был виден сразу. */
+export function CityPicker({onPick, focus = false, first = false}: {onPick: () => void; focus?: boolean; first?: boolean}) {
   const [q, setQ] = useState(''), [cities, setCities] = useState<City[] | 'failed' | null>(null), id = useId(), [mine, setMine] = useState<City[]>([]), [all, setAll] = useState(false)
   const [here, setHere] = useState<'asking' | 'refused' | 'lost' | null>(null), box = useRef<HTMLDivElement>(null)
   useEffect(() => { let left = false; loadCities().then(got => { if (!left) { setCities(got); setMine(savedPlaces()) } }, () => { if (!left) setCities('failed') }); return () => { left = true } }, [])
   const list = Array.isArray(cities) ? cities : null, found = list ? searchCity(q, list) : [], asked = !!q.trim()
-  const pick = (one: City) => { rememberCity(one); updateProgress(p => ({...p, cityId: one.id})); onPick() }
+  const zone = useClockZone(), guess = useMemo(() => (first ? guessCity(zone, list ?? []) : null), [first, zone, list])
+  const pick = (one: City) => { chooseCity(one); onPick() }
   const own = (place: City) => { keepPlace(place); pick(place) }
   const find = async () => {
     if (here === 'asking') return
@@ -57,23 +61,28 @@ export function CityPicker({onPick, focus = false}: {onPick: () => void; focus?:
   const drop = (place: City) => { dropPlace(place.id); setMine(savedPlaces()); box.current?.querySelector<HTMLElement>('input')?.focus() }
   return (
     <div className="city" ref={box}>
-      <button type="button" className="btn here" aria-busy={here === 'asking' || undefined} onClick={find}>
+      {guess && <p id={`${id}g`}>{c.guess}</p>}
+      <div className="quick">
+      {guess && <button type="button" className="btn guess" aria-describedby={`${id}g`} onClick={() => pick(guess)}>{cityName(guess)}</button>}
+      <button type="button" className={guess ? 'btn quiet here' : 'btn here'} aria-busy={here === 'asking' || undefined} onClick={find}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" /><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22" /></svg>
         {here === 'asking' ? c.asking : c.here}
       </button>
+      </div>
       <p className="small" role="status">{here === 'refused' ? c.refused : here === 'lost' ? c.lost : ''}</p>
       <label htmlFor={id}>{c.label}</label>
       <input id={id} type="search" autoComplete="off" enterKeyHint="search" value={q} onChange={e => setQ(e.target.value)} ref={focus ? el => { if (el && !el.value) el.focus() } : undefined} />
-      <p className="small soft" role="status">{cities === 'failed' ? c.failed : asked && cities && !found.length ? c.none : c.hint}</p>
+      <p className="small soft" role="status">{cities === 'failed' ? c.failed : asked && cities && !found.length ? c.none : first && !asked ? '' : c.hint}</p>
       {asked && <ul className="rows">{found.map(one => <li key={one.id}><button type="button" onClick={() => pick(one)}><b>{cityName(one)}</b> <span className="soft small">{cityName(one) === one.title ? one.region : `${one.title}, ${one.region}`}</span></button></li>)}</ul>}
-      {!asked && list && <>
+      {!asked && first && <Chips label={c.often} list={bigCities.filter(one => one.id !== guess?.id).slice(0, 6)} onPick={pick} />}
+      {!asked && list && <Far fold={first}>
         {mine.length > 0 && <section className="places"><h2 id={`${id}m`}>{c.own}</h2><ul className="often" aria-labelledby={`${id}m`}>{mine.map(one => <li key={one.id} className="mine"><button type="button" onClick={() => pick(one)}>{cityName(one)}</button><button type="button" aria-label={c.drop(cityName(one))} onClick={() => drop(one)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></li>)}</ul></section>}
-        <Chips label={c.often} list={bigCities(list)} onPick={pick} />
+        {!first && <Chips label={c.often} list={bigCities} onPick={pick} />}
         <Chips label={c.europe} list={all ? capitals(list) : europe(list)} onPick={pick}><li><button type="button" className="more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? c.fewer : c.capitals}</button></li></Chips>
         <Chips label={c.abroad} list={abroad(list)} onPick={pick} />
-      </>}
-      {list && <NewPlace cities={list} onSave={own} />}
-      <p className="small soft">{c.credit} <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru">CC BY 4.0</a></p>
+        {first && <><NewPlace cities={list} onSave={own} /><Credit /></>}
+      </Far>}
+      {!first && <>{list && <NewPlace cities={list} onSave={own} />}<Credit /></>}
     </div>
   )
 }

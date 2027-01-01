@@ -37,9 +37,15 @@ const RU: Record<number, string[]> = {
 const TOWN = / қаласы$/
 export const cityName = (c: City): string => (c.id === HERE ? t.city.mine(c.region) : RU[c.id]?.[0] ?? c.title.replace(TOWN, ''))
 
+const own = ([id, title, region, lat, lng, tz]: Row): City => ({id, title, region, lat, lng, tz})
+/** Города под рукой: те же строки, что в большом списке, но выбрать их можно сразу, даже пока список не загрузился или нет сети. */
+const HAND = ([
+  [20001, 'Бишкек', 'Бишкек', '42.87', '74.59', 6], [20002, 'Ош', 'Ош', '40.53', '72.80', 6], [20042, 'Манас', 'Джалал-Абадская область', '40.93', '73.00', 6], [20007, 'Каракол', 'Иссык-Кульская область', '42.49', '78.39', 6],
+  [72, 'Алматы қаласы', 'Республикалық маңызы бар қалалар', '43.238293', '76.945465', 5], [3, 'Астана қаласы', 'Республикалық маңызы бар қалалар', '51.133333', '71.433333', 5], [57, 'Шымкент қаласы', 'Республикалық маңызы бар қалалар', '42.368009', '69.612769', 5], [39, 'Қарағанды қаласы', 'Қарағанды облысы', '49.806406', '73.085485', 5],
+  [42, 'Қостанай қаласы', 'Қостанай облысы', '53.219333', '63.634194', 5], [46, 'Қызылорда қаласы', 'Қызылорда облысы', '44.842544', '65.502563', 5], [20, 'Ақтөбе қаласы', 'Ақтөбе облысы', '50.300377', '57.154555', 5], [47, 'Ақтау қаласы', 'Маңғыстау облысы', '43.635379', '51.169135', 5], [18, 'Атырау қаласы', 'Атырау облысы', '47.116667', '51.883333', 5], [7, 'Орал қаласы', 'Батыс Қазақстан облысы', '51.204019', '51.370537', 5],
+] as Row[]).map(own)
 /** Кого показать сразу, чтобы не печатать. Первым Бишкек: сайт делается прежде всего для него. Дальше Ош, Манас (Джалал-Абад), Каракол, Алматы, Астана, Шымкент, Караганда. */
-const BIG = [20001, 20002, 20042, 20007, 72, 3, 57, 39]
-export const bigCities = (cities: City[]) => BIG.flatMap(id => cities.find(c => c.id === id) ?? [])
+export const bigCities = HAND.slice(0, 8)
 /** Главные города Европы: Москва, Стамбул, Лондон, Париж, Берлин, Рим, Мадрид, Варшава, Вена, Амстердам, Брюссель, Стокгольм. */
 const EUROPE = [524901, 745044, 2643743, 2988507, 2950159, 3169070, 3117735, 756135, 2761369, 2759794, 2800866, 2673730]
 export const europe = (cities: City[]) => EUROPE.flatMap(id => cities.find(c => c.id === WORLD + id) ?? [])
@@ -55,9 +61,9 @@ const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\
 let all: Promise<City[]> | null = null
 /** Список большой, поэтому загружается только при выборе города. */
 export const loadCities = () => (all ??= Promise.all([import('@/data/cities.kg.json'), import('@/data/cities.kz.json'), import('@/data/cities.world.json')]).then(([kg, kz, rest]) => {
-  const own = [kg, kz].flatMap(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]): City => ({id, title, region, lat, lng, tz}))), world = rest.default as unknown as World
+  const near = [kg, kz].flatMap(m => (m.default as Row[]).map(own)), world = rest.default as unknown as World
   capitalIds = new Set(world.capitals.map(id => WORLD + id))
-  return [...own, ...world.cities.map(([id, title, latin, land, lat, lng, zone, ...more]): City => ({id: WORLD + id, title, region: world.countries[land]![t.city.land]!, lat: String(lat), lng: String(lng), tz: 0, zone: world.zones[zone]!, land: land!.toLowerCase(), names: [latin || title, ...more]}))]
+  return [...near, ...world.cities.map(([id, title, latin, land, lat, lng, zone, ...more]): City => ({id: WORLD + id, title, region: world.countries[land]![t.city.land]!, lat: String(lat), lng: String(lng), tz: 0, zone: world.zones[zone]!, land: land!.toLowerCase(), names: [latin || title, ...more]}))]
 }, e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
 
 /** Имена для поиска считаются один раз на весь список. */
@@ -92,6 +98,22 @@ export function searchCity(q: string, cities: City[]): City[] {
   const max = want.length < 4 ? 0 : want.length < 8 ? 1 : 2
   if (!found.length && max) look(names => { const least = Math.min(...names.map(n => typos(want, n, max))); return least <= max ? least * 2 : -1 })
   return found.sort((a, b) => a.rank - b.rank || (a.c.id > WORLD ? a.order - b.order : a.c.title.length - b.c.title.length || a.c.id - b.c.id)).slice(0, 20).map(f => f.c)
+}
+/** Часы Кыргызстана и Казахстана и главный город каждого пояса. */
+const CLOCKS: Record<string, number> = {'Asia/Bishkek': 20001, 'Asia/Almaty': 72, 'Asia/Qostanay': 42, 'Asia/Qyzylorda': 46, 'Asia/Aqtobe': 20, 'Asia/Aqtau': 47, 'Asia/Atyrau': 18, 'Asia/Oral': 7}
+/** Одни и те же часы телефоны называют по-разному: Asia/Calcutta и Asia/Kolkata. */
+const sameName = (zone: string) => { try { return new Intl.DateTimeFormat('en', {timeZone: zone}).resolvedOptions().timeZone } catch { return zone } }
+/**
+ * Какой город предложить по часам телефона, не спрашивая места: тот, по которому назван пояс, иначе столица, иначе самый большой.
+ * Это догадка: человек сам её подтверждает. null: предложить нечего или список ещё не загружен.
+ */
+export function guessCity(zone = '', cities: City[] = []): City | null {
+  const ours = HAND.find(c => c.id === CLOCKS[zone])
+  if (ours || !zone.includes('/')) return ours ?? null
+  const by = (z?: string) => cities.filter(c => c.zone && c.zone === z), called = plain(zone.split('/').at(-1)!)
+  let at = by(zone)
+  if (!at.length) { const real = sameName(zone); at = by([...new Set(cities.flatMap(c => c.zone ?? []))].find(z => sameName(z) === real)) }
+  return at.find(c => c.names?.some(n => plain(n) === called)) ?? at.find(c => capitalIds.has(c.id)) ?? at[0] ?? null
 }
 /** Ближайшие к точке города, с расстоянием в километрах. */
 export const nearest = (lat: number, lng: number, cities: City[], count: number): {city: City; km: number}[] =>

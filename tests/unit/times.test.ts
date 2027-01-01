@@ -87,7 +87,7 @@ const kgOfficial = JSON.parse(readFileSync('tests/fixtures/kg-official.json', 'u
 
 test('города Кыргызстана есть в списке, Бишкек стоит первым', async () => {
   const cities = await loadCities(), first = (q: string) => searchCity(q, cities)[0]
-  expect(bigCities(cities).slice(0, 2).map(cityName)).toEqual(['Бишкек', 'Ош'])
+  expect(bigCities.slice(0, 2).map(cityName)).toEqual(['Бишкек', 'Ош'])
   expect(cityName(first('бишкек')!)).toBe('Бишкек')
   expect(cityName(first('Джалал-Абад')!)).toBe('Манас')
   expect(cityName(first('токмак')!)).toBe('Токмок')
