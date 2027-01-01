@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {expect, test} from 'vitest'
 import {calcDay, howFor} from '@/times/calc'
-import {bigCities, cityName, countryOf, loadCities, searchCity} from '@/times/cities'
+import {bigCities, cityName, countryOf, loadCities, searchCity, WORLD} from '@/times/cities'
 import {parseYear} from '@/times/muftyat'
 import {nextPrayer, applyFix, cityNow, type DayTimes} from '@/times/next'
 
@@ -52,7 +52,7 @@ test('расчёт для Алматы весь год не дальше 2 ми�
 
 test('город находится по-русски, по-казахски и с опечаткой в букве', async () => {
   const cities = await loadCities(), first = (q: string) => searchCity(q, cities)[0]?.title
-  expect(cities).toHaveLength(5694 + 48)
+  expect(cities.filter(c => c.id < WORLD)).toHaveLength(5694 + 48)
   expect(first('Усть-Каменогорск')).toContain('Өскемен')
   expect(first('усть каменогорск')).toContain('Өскемен')
   expect(first('костанай')).toContain('Қостанай')

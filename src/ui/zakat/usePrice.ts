@@ -2,13 +2,13 @@
 import {useSyncExternalStore} from 'react'
 import {newer, PRICE, type Dated} from '@/zakat/price'
 
-const KEY = 'put.price', listeners = new Set<() => void>()
+const KEY = 'put.prices', listeners = new Set<() => void>()
 let price: Dated = PRICE, asked = false
 function take(got: unknown) {
   const next = newer(price, got)
   if (next === price) return
   price = next
-  try { localStorage.setItem(KEY, JSON.stringify({gold: price.gold, date: price.date, kgs: price.kgs})) } catch { /* места нет: цена проживёт, пока открыта страница */ }
+  try { localStorage.setItem(KEY, JSON.stringify({gold: price.gold, date: price.date, rates: price.rates})) } catch { /* места нет: цена проживёт, пока открыта страница */ }
   listeners.forEach(f => f())
 }
 /** Сначала последняя цена, которую помнит устройство, потом свежая с сервера. Числа человека в запрос не входят. */

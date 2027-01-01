@@ -1,5 +1,5 @@
 import type {DayTimes} from '@/times/next'
-import {toMinutes} from '@/times/next'
+import {minuteOf, toMinutes} from '@/times/next'
 
 /** Небо в приложении такое же, как за окном. Между восходом и асром день, после магриба закат, после иши ночь. */
 export const SKIES = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
@@ -15,7 +15,8 @@ export function skyAt(minute: number, [fajr, sunrise, asr, maghrib, isha]: Marks
   if (isha > maghrib ? minute >= isha || minute < fajr : minute >= isha && minute < fajr) return 'isha'
   return minute < sunrise && minute >= fajr ? 'fajr' : minute < asr && minute >= sunrise ? 'day' : minute < maghrib && minute >= asr ? 'asr' : 'maghrib'
 }
-export const marksOf = (d: DayTimes): Marks => [toMinutes(d.fajr), toMinutes(d.sunrise), toMinutes(d.asr), toMinutes(d.maghrib), toMinutes(d.isha)]
+/** Закат после полуночи (лето на севере): для неба он в конце этих суток. */
+export const marksOf = (d: DayTimes): Marks => [toMinutes(d.fajr), toMinutes(d.sunrise), toMinutes(d.asr), Math.min(1439, minuteOf(d, 'maghrib')), toMinutes(d.isha)]
 
 type Saved = {tz: number; marks: Marks}
 function saved(): Saved | null {

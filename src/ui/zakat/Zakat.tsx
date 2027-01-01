@@ -4,7 +4,7 @@ import type {Zakat} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {count, type Have, type Lot} from '@/zakat/count'
 import {format, parse} from '@/zakat/number'
-import {moneyFor, PRICE, priceIn, type Money} from '@/zakat/price'
+import {moneyFor, PRICE, priceIn, USUAL as MONEYS, type Money} from '@/zakat/price'
 import {useProgress, useReady} from '@/progress/store'
 import {Choice} from '../Choice'
 import {SkyBand} from '../scene/Land'
@@ -12,12 +12,15 @@ import {Amount} from './Amount'
 import {Coins} from './Coins'
 import {Day} from './Day'
 import {Herd, type Rules as HerdRules} from './Herd'
+import {landOf} from '../useTimes'
 import {usePrice} from './usePrice'
 
 const z = t.zakat, COINS = 40
 /** Пробы, где металла не меньше половины. Меньшие в расчёт не предлагаем: о них спрашивают имама. */
 const FINENESS = {gold: [999, 958, 916, 900, 875, 850, 750, 585, 500], silver: [999, 960, 925, 916, 900, 875, 830, 800]}, USUAL = {gold: 585, silver: 925}, LOTS = 4
 type Kind = 'gold' | 'silver'
+/** «1 сом = 5,28 ₸». Мелкие деньги называем сотнями, иначе курс превратится в нули. */
+const rateOf = (rate: number, money: Money) => { const many = rate < .1 ? 100 : 1; return `${z.exact(many, money)} = ${z.exact(Math.round(rate * many * 100) / 100, 'kzt')}` }
 type Typed = {grams: string; fineness: number}
 type Lots = Record<Kind, Typed[]>
 type Sums = Record<'money' | 'goods' | 'lent' | 'debts', string>
@@ -53,11 +56,11 @@ export function ZakatPage({rules, children}: {rules: Rules; children?: ReactNode
   const id = useId(), bank = usePrice(), {nisab: {gold: grams, silver: silverGrams, fineness, part, text}} = rules
   const [sums, setSums] = useState<Sums>({money: '', goods: '', lent: '', debts: ''}), [metal, setMetal] = useState<Lots>({gold: [{grams: '', fineness: USUAL.gold}], silver: [{grams: '', fineness: USUAL.silver}]})
   const [own, setOwn] = useState<Partial<Record<Kind, string>>>({}), ownGold = parse(own.gold ?? ''), ownSilver = parse(own.silver ?? '')
-  const [{cityId}] = useProgress(), ready = useReady(), [chosen, setChosen] = useState<Money | null>(null), money = chosen ?? moneyFor(ready ? cityId : null), now = priceIn(bank, money), say = (n: number) => z.sum(n, money), form = useRef<HTMLFormElement>(null)
+  const [{cityId}] = useProgress(), ready = useReady(), [chosen, setChosen] = useState<Money | null>(null), home = moneyFor(ready ? landOf(cityId) : null), moneys = MONEYS.includes(home) ? MONEYS : [home, ...MONEYS], money = chosen ?? home, now = priceIn(bank, money), say = (n: number) => z.sum(n, money), form = useRef<HTMLFormElement>(null)
   // своя цена грамма названа в прежних деньгах: вместе с ними и уходит
   const change = (m: Money) => { setChosen(m); setOwn({}) }
   // деньги успели выбрать раньше, чем страница проснулась
-  useLayoutEffect(() => { if (form.current!.querySelectorAll<HTMLInputElement>('input[name=money]')[1]!.checked) setChosen('kzt') }, [])
+  useLayoutEffect(() => { const early = [...form.current!.querySelectorAll<HTMLInputElement>('input[name=money]')].findIndex(r => r.checked); if (early > 0) setChosen(MONEYS[early]!) }, [])
   const have = useMemo<Have>(() => ({money: parse(sums.money), goods: parse(sums.goods), lent: parse(sums.lent), debts: parse(sums.debts), gold: lots(metal.gold), silver: lots(metal.silver)}), [sums, metal])
   const price = {gold: ownGold || now.gold, silver: ownSilver || now.silver}, sum = count(have, price, {gold: grams, silver: silverGrams, fineness, part})
   const all = sum.net + sum.rows.debts, rows = sum.rows, together = rows.money + rows.gold + rows.silver + rows.goods + rows.lent, empty = !together && !rows.debts
@@ -67,7 +70,7 @@ export function ZakatPage({rules, children}: {rules: Rules; children?: ReactNode
       <SkyBand shared className="top zak-top">
         <div className="wrap">
           <h1>{z.title}</h1>
-          <div className="zak-nisab">
+          <div className="zak-nisab" data-coin={ready || undefined}>
             <p>{z.nisab}</p>
             <p className="big">{say(sum.nisab)}</p>
             <p>{ownGold ? z.basisOwn(grams, fineness) : z.basis(grams, fineness, z.date(bank.date), money)}</p>
@@ -76,10 +79,10 @@ export function ZakatPage({rules, children}: {rules: Rules; children?: ReactNode
         </div>
       </SkyBand>
       <div className="wrap zak-calc">
-        <form className="card zak-form" autoComplete="off" ref={form} aria-labelledby={`${id}have`} onSubmit={e => e.preventDefault()}>
+        <form className="card zak-form" data-coin={ready || undefined} autoComplete="off" ref={form} aria-labelledby={`${id}have`} onSubmit={e => e.preventDefault()}>
           <h2 id={`${id}have`}>{z.have}</h2>
           <p>{z.secret}</p>
-          <Choice name="money" legend={z.money} value={money} onChange={change} options={[['kgs', z.moneys.kgs], ['kzt', z.moneys.kzt]]} />
+          <Choice name="money" legend={z.money} value={money} onChange={change} options={moneys.map(m => [m, z.moneys[m]])} />
           {rules.fields.map(({id: f, title, hint}) => f === 'gold' || f === 'silver'
             ? <Metal key={f} kind={f} title={title} hint={hint} list={metal[f]} set={change => setMetal(was => ({...was, [f]: change(was[f])}))} worth={rows[f]} money={money} />
             : (
@@ -90,7 +93,7 @@ export function ZakatPage({rules, children}: {rules: Rules; children?: ReactNode
             ))}
           <details className="zak-price">
             <summary>{z.price(z.exact(price.gold, money), z.exact(price.silver, money))}</summary>
-            <p>{z.priceText(z.date(bank.date), z.date(PRICE.date), money === 'kgs' ? z.exact(bank.kgs, 'kzt') : '')} <a href="https://nationalbank.kz/ru/gold/zoloto">{z.bank}</a></p>
+            <p>{z.priceText(z.date(bank.date), z.date(PRICE.date), money === 'kzt' ? '' : rateOf(bank.rates[money], money))} <a href="https://nationalbank.kz/ru/gold/zoloto">{z.bank}</a></p>
             <div>{(['gold', 'silver'] as const).map(k => <div key={k}><label htmlFor={`${id}p${k}`}>{z.gram[k]}</label><Amount id={`${id}p${k}`} unit={z.unit[money]} digits={7} value={own[k] ?? format(now[k])} onChange={v => setOwn(was => ({...was, [k]: v}))} /></div>)}</div>
           </details>
           {!empty && (

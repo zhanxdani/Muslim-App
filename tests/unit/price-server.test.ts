@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest'
-import {goldFrom, prices, somFrom} from '../../gate/price'
+import {goldFrom, prices, ratesFrom} from '../../gate/price'
 
 const row = (date: string, price: string) => `<tr>\n<td>1</td>\n<td><span class="text-green"></span></td>\n<td>${date}</td>\n   <td>${price}</td>\n</tr>`
 const page = (...rows: string[]) => `<title>Стоимость 1 грамма золота в теңге | Национальный Банк Казахстана</title><table>${rows.join('')}</table>`
@@ -16,10 +16,11 @@ test('цена берётся из самой свежей строки табл
 test('чужая страница, пустая таблица, нелепая цена и будущая дата не принимаются', () => {
   for (const html of ['', 'Ведутся работы', page(), good.replace('1 грамма золота', '1 унции'), page(row('2026-12-24', '0.00')), page(row('2027-02-01', '53 479.78')), page(row('2026-99-99', '53 479.78'))]) expect(goldFrom(html, NOON), html.slice(0, 60)).toBeNull()
 })
-test('курс сома: сколько тенге стоит один сом; чужой ответ и нелепый курс не принимаются', () => {
-  expect(somFrom(rates())).toBe(5.28)
-  expect(somFrom(rates('52.8', '10'))).toBe(5.28)
-  for (const xml of ['', 'Ведутся работы', rates('0'), rates('5.28', '0'), rates('abc'), rates().replace('KGS', 'UZS')]) expect(somFrom(xml), xml.slice(0, 40)).toBeNull()
+test('курсы: сколько тенге стоит единица чужих денег; чужой ответ и нелепый курс не принимаются', () => {
+  expect(ratesFrom(rates())).toEqual({usd: 461.66, kgs: 5.28})
+  expect(ratesFrom(rates('3.84', '100').replace('KGS', 'UZS'))).toEqual({usd: 461.66, uzs: .0384})
+  for (const xml of [rates('0'), rates('5.28', '0'), rates('abc')]) expect(ratesFrom(xml), xml.slice(0, 40)).toEqual({usd: 461.66})
+  for (const xml of ['', 'Ведутся работы']) expect(ratesFrom(xml)).toBeNull()
 })
 test('курс спрашиваем на сегодняшний день по Алматы', async () => {
   const urls: string[] = [], answer = bank(good)
@@ -31,15 +32,15 @@ test('курса нет: цена золота всё равно приходи�
   const handle = prices(async url => bank(good, som)(url), () => now)
   expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24'})
   som = rates(); now += 4 * HOUR
-  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', kgs: 5.28})
+  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', rates: {usd: 461.66, kgs: 5.28}})
   som = null; now += 4 * HOUR
-  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', kgs: 5.28})
+  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', rates: {usd: 461.66, kgs: 5.28}})
 })
 test('ответ: только цена, день и курс, банк спрашиваем не чаще раза в три часа', async () => {
   let asked = 0, now = NOON
   const handle = prices(async url => { if (url.includes('/gold/')) asked++; return bank(good)(url) }, () => now)
   const r = await handle(ask())
-  expect([r.status, await r.json()]).toEqual([200, {gold: 53_479.78, date: '2026-12-24', kgs: 5.28}])
+  expect([r.status, await r.json()]).toEqual([200, {gold: 53_479.78, date: '2026-12-24', rates: {usd: 461.66, kgs: 5.28}}])
   expect(r.headers.get('cache-control')).toContain('s-maxage')
   await handle(ask()); now += 2 * HOUR; await handle(ask())
   expect(asked).toBe(1)
@@ -63,5 +64,5 @@ test('банк молчит: отдаём последнюю известную 
   up = true; now += HOUR
   expect((await handle(ask())).status).toBe(200)
   up = false; now += 4 * HOUR
-  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', kgs: 5.28})
+  expect(await (await handle(ask())).json()).toEqual({gold: 53_479.78, date: '2026-12-24', rates: {usd: 461.66, kgs: 5.28}})
 })

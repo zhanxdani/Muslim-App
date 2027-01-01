@@ -9,6 +9,7 @@ function road(aLat: number, aLng: number, bLat: number, bLng: number) {
   const d = bLng - aLng, east = sin(d) * cos(bLat), north = cos(aLat) * sin(bLat) - sin(aLat) * cos(bLat) * cos(d)
   return {bearing: round360(Math.atan2(east, north) / RAD), km: EARTH * Math.atan2(Math.hypot(east, north), sin(aLat) * sin(bLat) + cos(aLat) * cos(bLat) * cos(d))}
 }
+export const kmBetween = (aLat: number, aLng: number, bLat: number, bLng: number) => road(aLat, aLng, bLat, bLng).km
 export const qiblaFrom = (lat: number, lng: number) => road(lat, lng, ...KAABA)
 
 /** Место на карте с городом в середине: километры вправо и вниз. На такой карте прямая линия из середины и есть кратчайшая дорога, а её наклон совпадает со стороной света. */

@@ -49,7 +49,7 @@ ul{margin:6px 0 0;padding-left:20px}
 .top>.back{background-image:linear-gradient(var(--s1),var(--s2) 62%,var(--s3) 96%)}.top{padding:28px 0 118px;--orb-size:54px;--orb-x:88%;--orb-y:34%}.top .wrap{display:grid;gap:8px}.top .clouds,.clock .clouds{opacity:calc(var(--cloudy)*.6)}.top .land.hills{height:min(36%,150px)}@media(max-width:899px){.top{--shine-size:.9}}.top p{max-width:46ch}
 [data-sky=fajr] .top,[data-sky=maghrib] .top{--orb-y:66%}
 /* карточка поверх неба: свои цвета, а не цвета неба */
-.sky :is(.city,.card,.tells,.times-list){--ink:var(--fg);--soft:var(--fg-soft);--line:var(--fg-line);color:var(--fg)}
+.sky :is(.city,.card,.tells,.times-list,.spin){--ink:var(--fg);--soft:var(--fg-soft);--line:var(--fg-line);color:var(--fg)}
 @media(min-width:900px){
   :root{--gut:40px}
   .shell{padding:0;position:relative}
@@ -256,7 +256,10 @@ summary{cursor:pointer;font-weight:var(--w);min-height:28px;display:flex;align-i
 .city{display:grid;gap:10px;max-width:640px}.wrap>.city{margin-top:14px;padding:20px;background:var(--card);border-radius:var(--r);box-shadow:0 18px 40px -26px #06323e99}
 .pick{flex:1;padding-bottom:clamp(200px,34svh,320px)}.pick .land{height:min(72%,560px)}
 .city label{font-weight:var(--w)}
-.city input{background:var(--bg)}
+.city input,.city select{background:var(--bg)}.city select{width:100%;min-height:56px;padding:0 12px;border-radius:var(--r-s);border:2px solid var(--brand);font-size:1.05rem}.city .here{justify-self:start;margin-bottom:8px;display:inline-flex;align-items:center;gap:10px}.here svg{width:22px;height:22px;flex:none}.city .here[aria-busy]{opacity:.7}.city>p:empty,.own p:empty{display:none}
+.places{display:grid;gap:8px;margin-top:6px}.places.places h2{font:var(--w) 1rem/1.3 var(--font);letter-spacing:0;margin:0}
+.often .more{background:none;box-shadow:inset 0 0 0 2px var(--line)}.often .mine{display:flex}.mine button:first-child{border-radius:99px 0 0 99px;padding-right:10px}.mine button+button{border-radius:0 99px 99px 0;padding:0 14px 0 8px;display:grid;place-items:center}.mine svg{width:18px;height:18px}
+.own{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}.own form{display:grid;gap:8px;padding-top:12px}.own .btn{justify-self:start}.own .by{display:grid;gap:6px}
 .often{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.often button{min-height:46px;padding:0 16px;border-radius:99px;background:color-mix(in srgb,var(--brand) 13%,transparent);font-weight:700}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rows button{width:100%;text-align:left;min-height:58px;padding:8px 16px;border-radius:var(--r-s);background:var(--bg)}

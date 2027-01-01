@@ -2,7 +2,7 @@ import {describe, expect, test} from 'vitest'
 import {count, type Have} from '@/zakat/count'
 import {camels, cattle, flock, herdText} from '@/zakat/herd'
 import {format, parse, retype} from '@/zakat/number'
-import {moneyFor, newer, PRICE, priceIn} from '@/zakat/price'
+import {FOREIGN, moneyFor, newer, PRICE, priceIn} from '@/zakat/price'
 import {t as ky} from '@/i18n/ky'
 import {t as ru} from '@/i18n/ru'
 import {around} from '@/zakat/year'
@@ -161,21 +161,26 @@ describe('цена золота', () => {
 })
 describe('сомы и тенге', () => {
   test('цена в сомах: цена банка в тенге делится на курс сома, в тенге она как у банка', () => {
-    const now = {gold: 53_479.78, silver: 630, date: '2026-12-24', kgs: 5.28}
+    const now = {gold: 53_479.78, silver: 630, date: '2026-12-24', rates: {...PRICE.rates, kgs: 5.28, eur: 493.19, uzs: .0384}}
     expect(priceIn(now, 'kgs')).toEqual({gold: 10_128.75, silver: 119.32})
     expect(priceIn(now, 'kzt')).toEqual({gold: 53_479.78, silver: 630})
+    expect(priceIn(now, 'eur')).toEqual({gold: 108.44, silver: 1.28})
+    expect(priceIn(now, 'uzs').gold).toBeCloseTo(1_392_702.6, 0)
   })
   test('способ даёт почти то же, что назвал муфтият Кыргызстана 18 февраля 2026 года: 8500 сомов за грамм 585-й пробы', () => {
-    const {gold} = priceIn({gold: 77_543.67, silver: 1, date: '2026-02-18', kgs: 5.6}, 'kgs')
+    const {gold} = priceIn({gold: 77_543.67, silver: 1, date: '2026-02-18', rates: {...PRICE.rates, kgs: 5.6}}, 'kgs')
     expect(Math.abs(gold * 0.585 - 8500) / 8500).toBeLessThan(0.06)
   })
-  test('по умолчанию сомы, для города Казахстана тенге', () => {
-    expect([null, 20001, 20042, 72, 3].map(moneyFor)).toEqual(['kgs', 'kgs', 'kgs', 'kzt', 'kzt'])
+  test('по умолчанию сомы, дальше деньги страны; своих в списке банка нет: евро в Европе, доллары дальше', () => {
+    expect([null, 'kg', 'kz', 'ru', 'uz', 'tr', 'de', 'gb', 'pl', 'rs', 'br'].map(moneyFor)).toEqual(['kgs', 'kgs', 'kzt', 'rub', 'uzs', 'try', 'eur', 'gbp', 'pln', 'eur', 'usd'])
+  })
+  test('у каждых денег есть имя на двух языках и знак', () => {
+    for (const m of ['kzt', ...FOREIGN] as const) expect([ru.zakat.moneys[m], ky.zakat.moneys[m], ru.zakat.unit[m]].every(Boolean), m).toBe(true)
   })
   test('курс приходит вместе с ценой, нелепый или пропавший не сбивает прежний', () => {
-    const day = (kgs?: unknown) => newer(PRICE, {gold: 54_000, date: '2026-12-25', kgs}, Date.parse('2026-12-25T12:00:00Z'))
-    expect(day(5.4)).toMatchObject({gold: 54_000, kgs: 5.4})
-    for (const bad of [undefined, null, '5.4', 0, -5, 0.5, 60, NaN]) expect(day(bad), String(bad)).toMatchObject({gold: 54_000, kgs: PRICE.kgs})
+    const day = (kgs?: unknown) => newer(PRICE, {gold: 54_000, date: '2026-12-25', rates: {kgs}}, Date.parse('2026-12-25T12:00:00Z'))
+    expect(day(5.4)).toMatchObject({gold: 54_000, rates: {kgs: 5.4, usd: PRICE.rates.usd}})
+    for (const bad of [undefined, null, '5.4', 0, -5, 0.5, 60, NaN]) expect(day(bad), String(bad)).toMatchObject({gold: 54_000, rates: {kgs: PRICE.rates.kgs}})
   })
   test('слово «сом» стоит в нужной форме', () => {
     expect([1, 2, 5, 21, 105_000, 1_000.4].map(n => ru.zakat.sum(n, 'kgs').replace(/\u00a0/g, ' '))).toEqual(['1 сом', '2 сома', '5 сомов', '21 сом', '105 000 сомов', '1 000 сомов'])

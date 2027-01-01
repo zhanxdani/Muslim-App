@@ -16,7 +16,7 @@ function leaves(tree: Tree, path = ''): [string, string][] {
     if (typeof v === 'string') return [[at, v]]
     if (Array.isArray(v)) return v.map((s, i) => [`${at}.${i}`, s])
     if (typeof v !== 'function') return leaves(v, at)
-    const args = at === 'qibla.side' || at === 'qibla.from' || at === 'qibla.dial' ? ['wsw', 255] : /date|checked|last$|^dates\.(dayMonth|parts|weekday)/.test(at) ? ['2026-12-21', '2026-12-21'] : at.endsWith('pose') ? ['Кыям', 'male'] : at.endsWith('facts') ? [7, 'mecca'] : [3, 5, 7]
+    const args = at === 'qibla.side' || at === 'qibla.from' || at === 'qibla.dial' ? ['wsw', 255] : /date|checked|last$|^dates\.(dayMonth|parts|weekday)/.test(at) ? ['2026-12-21', '2026-12-21'] : at.endsWith('pose') ? ['Кыям', 'male'] : /^zakat\.(sum|exact)$/.test(at) ? [3, 'kgs'] : at.endsWith('facts') ? [7, 'mecca'] : [3, 5, 7]
     return [[at, String((v as (...a: unknown[]) => unknown)(...args))]]
   })
 }

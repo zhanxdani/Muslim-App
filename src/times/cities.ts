@@ -1,9 +1,27 @@
-export type City = {id: number; title: string; region: string; lat: string; lng: string; tz: number}
+import {t} from '@/i18n/ru'
+import {kmBetween} from '@/qibla/where'
+
+/**
+ * tz: часы от Гринвича, для городов Кыргызстана и Казахстана. zone: имя пояса, у остальных городов. land: страна, код из двух букв.
+ * near: город из списка муфтията, чьё готовое расписание подходит этому месту. names: другие имена, нужны только для поиска.
+ */
+export type City = {id: number; title: string; region: string; lat: string; lng: string; tz: number; zone?: string; land?: string; near?: City; names?: string[]}
 type Row = [number, string, string, string, string, number]
+/** Номер GeoNames, имя по-русски, имя латиницей (пусто, если то же), страна, координаты, номер пояса, другие имена. */
+type WorldRow = [number, string, string, string, number, number, number, ...string[]]
+type World = {zones: string[]; capitals: number[]; countries: Record<string, string[]>; cities: WorldRow[]}
 
 /** Места Кыргызстана идут с номерами от 20001: это номер места в расписании муфтията плюс 20000. С номерами Казахстана они не пересекаются. */
 const KG = 20000
-export const countryOf = (c: {id: number}): 'kg' | 'kz' => (c.id > KG ? 'kg' : 'kz')
+/** Города остального мира: номер GeoNames плюс сто миллионов. */
+export const WORLD = 1e8
+/** Место, где человек сейчас. Свои места человека идут дальше: −2, −3 и так далее. */
+export const HERE = -1
+/** Страна: kg, kz или код из двух букв. */
+export const countryOf = (c: {id: number; land?: string}): string => c.land ?? (c.id > KG ? 'kg' : 'kz')
+/** Город из списка муфтията Кыргызстана или Казахстана: для него есть готовое расписание. */
+export const listed = (c: {id: number}) => c.id > 0 && c.id < WORLD
+export const tableOf = (c: City): City | null => (listed(c) ? c : c.near ?? null)
 
 /** Русские названия городов. Первое показываем, по остальным тоже находим. */
 const RU: Record<number, string[]> = {
@@ -17,27 +35,64 @@ const RU: Record<number, string[]> = {
   161: ['Сарканд'], 162: ['Талдыкорган'], 163: ['Уштобе'], 165: ['Приозёрск'], 166: ['Сарань'], 168: ['Житикара'], 169: ['Тобыл', 'Затобольск'], 170: ['Казалинск'], 171: ['Булаево'], 172: ['Мамлютка'], 173: ['Сергеевка'], 174: ['Алтай', 'Зыряновск'],
 }
 const TOWN = / қаласы$/
-export const cityName = (c: City) => RU[c.id]?.[0] ?? c.title.replace(TOWN, '')
+export const cityName = (c: City): string => (c.id === HERE ? t.city.mine(c.region) : RU[c.id]?.[0] ?? c.title.replace(TOWN, ''))
 
 /** Кого показать сразу, чтобы не печатать. Первым Бишкек: сайт делается прежде всего для него. Дальше Ош, Манас (Джалал-Абад), Каракол, Алматы, Астана, Шымкент, Караганда. */
 const BIG = [20001, 20002, 20042, 20007, 72, 3, 57, 39]
 export const bigCities = (cities: City[]) => BIG.flatMap(id => cities.find(c => c.id === id) ?? [])
+/** Главные города Европы: Москва, Стамбул, Лондон, Париж, Берлин, Рим, Мадрид, Варшава, Вена, Амстердам, Брюссель, Стокгольм. */
+const EUROPE = [524901, 745044, 2643743, 2988507, 2950159, 3169070, 3117735, 756135, 2761369, 2759794, 2800866, 2673730]
+export const europe = (cities: City[]) => EUROPE.flatMap(id => cities.find(c => c.id === WORLD + id) ?? [])
+/** Города, где много наших земляков, и две святыни: Мекка, Медина, Ташкент, Санкт-Петербург, Екатеринбург, Новосибирск, Дубай, Сеул, Нью-Йорк. */
+const ABROAD = [104515, 109223, 1512569, 498817, 1486209, 1496747, 292223, 1835848, 5128581]
+export const abroad = (cities: City[]) => ABROAD.flatMap(id => cities.find(c => c.id === WORLD + id) ?? [])
+let capitalIds = new Set<number>()
+export const capitals = (cities: City[]) => cities.filter(c => capitalIds.has(c.id)).sort((a, b) => a.title.localeCompare(b.title, 'ru'))
 
-const SAME: Record<string, string> = {қ: 'к', ғ: 'г', ә: 'а', ө: 'о', ұ: 'у', ү: 'у', і: 'и', ң: 'н', һ: 'х', ё: 'е', э: 'е', ы: 'и', й: 'и'}
-const plain = (s: string) => s.toLowerCase().replace(/[қғәөұүіңһёэый]/g, c => SAME[c]!).replace(/[^a-zа-я0-9]|[ъь]/g, '')
+const SAME: Record<string, string> = {ß: 'ss', ø: 'o', ł: 'l', ı: 'i', đ: 'd', æ: 'ae', қ: 'к', ғ: 'г', ә: 'а', ө: 'о', ұ: 'у', ү: 'у', і: 'и', ң: 'н', һ: 'х', ё: 'е', э: 'е', ы: 'и', й: 'и'}
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ßøłıđæқғәөұүіңһёэый]/g, c => SAME[c]!).replace(/[^a-zа-я0-9]|[ъь]/g, '')
 
 let all: Promise<City[]> | null = null
 /** Список большой, поэтому загружается только при выборе города. */
-export const loadCities = () => (all ??= Promise.all([import('@/data/cities.kg.json'), import('@/data/cities.kz.json')]).then(lists => lists.flatMap(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]) => ({id, title, region, lat, lng, tz}))), e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
+export const loadCities = () => (all ??= Promise.all([import('@/data/cities.kg.json'), import('@/data/cities.kz.json'), import('@/data/cities.world.json')]).then(([kg, kz, rest]) => {
+  const own = [kg, kz].flatMap(m => (m.default as Row[]).map(([id, title, region, lat, lng, tz]): City => ({id, title, region, lat, lng, tz}))), world = rest.default as unknown as World
+  capitalIds = new Set(world.capitals.map(id => WORLD + id))
+  return [...own, ...world.cities.map(([id, title, latin, land, lat, lng, zone, ...more]): City => ({id: WORLD + id, title, region: world.countries[land]![t.city.land]!, lat: String(lat), lng: String(lng), tz: 0, zone: world.zones[zone]!, land: land!.toLowerCase(), names: [latin || title, ...more]}))]
+}, e => { all = null; throw e })) // не вышло без сети: в следующий раз пробуем заново
 
+/** Имена для поиска считаются один раз на весь список. */
+const indexes = new WeakMap<City[], string[][]>()
+function namesOf(cities: City[]) {
+  let index = indexes.get(cities)
+  if (!index) indexes.set(cities, index = cities.map(c => [...new Set([c.title.replace(TOWN, ''), ...(RU[c.id] ?? []), ...(c.names ?? [])].map(plain))]))
+  return index
+}
+/** Сколько букв надо исправить, чтобы из a вышло b. Больше max уже не важно. */
+function typos(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  let row = Array.from({length: b.length + 1}, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)))
+    if (Math.min(...next) > max) return max + 1
+    row = next
+  }
+  return row[b.length]!
+}
+/** Сначала точное имя, потом начало, потом середина. При равном сначала города своих муфтиятов, потом мира, самые большие впереди, потом сёла. Если не нашлось ничего, прощаем опечатку. */
 export function searchCity(q: string, cities: City[]): City[] {
   const want = plain(q)
   if (!want) return []
-  const found: {c: City; rank: number}[] = []
-  for (const c of cities) {
-    const town = TOWN.test(c.title) || countryOf(c) === 'kg', names = [c.title.replace(TOWN, ''), ...(RU[c.id] ?? [])].map(plain)
-    const how = names.includes(want) ? 0 : names.some(n => n.startsWith(want)) ? 2 : names.some(n => n.includes(want)) ? 4 : -1
-    if (how >= 0) found.push({c, rank: how + (town ? 0 : 1)})
-  }
-  return found.sort((a, b) => a.rank - b.rank || a.c.title.length - b.c.title.length || a.c.id - b.c.id).slice(0, 20).map(f => f.c)
+  const index = namesOf(cities), found: {c: City; rank: number; order: number}[] = []
+  const look = (how: (names: string[]) => number) => cities.forEach((c, order) => {
+    const at = how(index[order]!)
+    if (at >= 0) found.push({c, order, rank: at + (c.id > WORLD ? .5 : TOWN.test(c.title) || countryOf(c) === 'kg' ? 0 : 1)})
+  })
+  look(names => (names.includes(want) ? 0 : names.some(n => n.startsWith(want)) ? 2 : names.some(n => n.includes(want)) ? 4 : -1))
+  const max = want.length < 4 ? 0 : want.length < 8 ? 1 : 2
+  if (!found.length && max) look(names => { const least = Math.min(...names.map(n => typos(want, n, max))); return least <= max ? least * 2 : -1 })
+  return found.sort((a, b) => a.rank - b.rank || (a.c.id > WORLD ? a.order - b.order : a.c.title.length - b.c.title.length || a.c.id - b.c.id)).slice(0, 20).map(f => f.c)
 }
+/** Ближайшие к точке города, с расстоянием в километрах. */
+export const nearest = (lat: number, lng: number, cities: City[], count: number): {city: City; km: number}[] =>
+  cities.map(city => ({city, km: kmBetween(lat, lng, Number(city.lat), Number(city.lng))})).sort((a, b) => a.km - b.km).slice(0, count)

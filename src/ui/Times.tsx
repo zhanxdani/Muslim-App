@@ -3,8 +3,8 @@ import Link from './Go'
 import {useState} from 'react'
 import {t} from '@/i18n/ru'
 import {TIMES, useProgress, type TimeId} from '@/progress/store'
-import {ASRS, METHODS, angles, type Asr, type Method} from '@/times/calc'
-import {cityName, countryOf} from '@/times/cities'
+import {ASRS, METHODS, angles, farNote, ownMethod, type Asr, type Method} from '@/times/calc'
+import {cityName, countryOf, tableOf} from '@/times/cities'
 import {Choice} from './Choice'
 import {CityPicker} from './CityPicker'
 import {DayArc} from './DayArc'
@@ -27,7 +27,7 @@ export function TimesChip({times}: {times: Times}) {
 export function TimesBoard({times}: {times: Times}) {
   if (times.state === 'no-city') return <Link href="/vremya/" className="btn quiet">{t.times.choose}</Link>
   if (times.state === 'wait') return <p className="soft board-wait">{t.times.loading}</p>
-  const {city, clock, today, next} = times
+  const {city, clock, today, next} = times, note = times.official ? null : farNote(Number(city.lat), today.date)
   return (
     <section className="board">
       <div className="left">
@@ -35,6 +35,7 @@ export function TimesBoard({times}: {times: Times}) {
         <p className="big">{t.times.left(next.inMinutes)}</p>
         <p className="until">{t.times.until(t.prayers[next.id])}</p>
         <p className="small" role="status">{sourceText(times)}</p>
+        {note && <p className="small">{t.times[note]}</p>}
       </div>
       <DayArc day={today} clock={clock} next={next} />
       <ul className="times-list" aria-label={t.times.title}>
@@ -69,14 +70,14 @@ function Fixes() {
 function How({times}: {times: Times}) {
   const [{method, asr}, update] = useProgress(), h = t.times.how
   const name = (m: Exclude<Method, 'auto'>) => `${h.names[m]} (${h.angles(angles(m).fajr, angles(m).isha)})`
-  const auto = times.state === 'ready' ? countryOf(times.city) : null
+  const city = times.state === 'ready' ? times.city : null, auto = city && ownMethod(city), book = city && tableOf(city) && (countryOf(city) === 'kg' ? 'kg' : 'kz')
   return (
     <details className="card how">
       <summary>{h.title}</summary>
       <p className="small soft">{h.text}</p>
       <Choice<Method> name="method" legend={h.method} value={method} onChange={method => update(p => ({...p, method}))} options={METHODS.map(m => [m, m === 'auto' ? (auto ? h.auto(h.names[auto]) : h.auto('')) : name(m)])} />
       <Choice<Asr> name="asr" legend={h.asr} value={asr} onChange={asr => update(p => ({...p, asr}))} options={ASRS.map(a => [a, h.asrs[a]])} />
-      {auto && <p className="small soft">{h.ready[auto]}</p>}
+      {city && <p className="small soft">{h.ready[book || 'none']}</p>}
     </details>
   )
 }

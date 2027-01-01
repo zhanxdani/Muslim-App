@@ -23,17 +23,20 @@ export type Phase = 'sun' | 'dusk' | 'star'
 export const phaseOf = (altitude: number): Phase => (altitude > 1 ? 'sun' : altitude > -8 ? 'dusk' : 'star')
 /** Ниже этой высоты солнце прячут дома и горы, а тень слишком длинная. */
 const LOW = 4
-/** Минута суток, начатых в from, когда солнце встаёт точно в стороне bearing. null: до заката оно туда не дойдёт. */
+/** Минута суток, начатых в from, когда солнце встаёт точно в стороне bearing. null: над горизонтом оно там сегодня не бывает. На юге солнце идёт справа налево, поэтому ждём его с обеих сторон. */
 export function sunMeets(bearing: number, from: Date, lat: number, lng: number): Date | null {
   const past = (ms: number) => ((sunAt(new Date(ms), lat, lng).azimuth - bearing + 540) % 360) - 180
   for (let ms = from.getTime(); ms < from.getTime() + DAY; ms += 6e5) {
     let a = ms, b = ms + 6e5
-    if (!(past(a) < 0 && past(b) >= 0 && past(b) - past(a) < 90)) continue
-    while (b - a > 1000) { const m = (a + b) / 2; if (past(m) < 0) a = m; else b = m }
+    const before = past(a) < 0
+    if (before === past(b) < 0 || Math.abs(past(b) - past(a)) > 90) continue
+    while (b - a > 1000) { const m = (a + b) / 2; if (past(m) < 0 === before) a = m; else b = m }
     if (sunAt(new Date(b), lat, lng).altitude >= LOW) return new Date(b)
   }
   return null
 }
+/** Видно ли отсюда солнце в эту минуту, когда оно над Каабой: в Америке тогда ночь. */
+export const sunSeen = (at: Date, lat: number, lng: number) => sunAt(at, lat, lng).altitude >= LOW
 /** Ближайшая минута, когда солнце стоит прямо над Каабой: в конце мая и в середине июля, в полдень по Мекке. */
 export function sunOverKaaba(after: Date): Date {
   const height = (ms: number) => sunAt(new Date(ms), ...KAABA).altitude

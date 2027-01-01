@@ -8,8 +8,9 @@ import {addDebt, markFast, owed, setOwed, useProgress, type Progress} from '@/pr
 import {addDays} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {feast, monthDays, monthFor, MONTHS, type Month} from '@/ramadan/dates'
-import {cityName} from '@/times/cities'
-import {toMinutes} from '@/times/next'
+import {cityName, countryOf} from '@/times/cities'
+import {momentOf} from '@/times/next'
+import {zoneOf} from '@/times/zone'
 import {articleUrl, type Ref} from '@/wiki/links'
 import {CityPicker} from './CityPicker'
 import {ageAt, Moon} from './Moon'
@@ -28,9 +29,10 @@ const IFTAR = 30
 
 function Count({state, times, month}: {state: ReturnType<typeof fastState>; times: Times; month: Month}) {
   if (!state) return <div className="count" />
-  const {now} = state, of = monthDays(month).length, since = times.state === 'ready' ? toMinutes(times.clock) - toMinutes(times.today.maghrib) : -1
+  const {now} = state, of = monthDays(month).length, since = times.state === 'ready' ? Math.floor((times.now.getTime() - momentOf(times.today, 'maghrib', zoneOf(times.city))) / 6e4) : -1
   const iftar = since >= 0 && since < IFTAR && state.date >= month.first && state.date <= month.last
   const place = times.state === 'ready' && <p>{cityName(times.city)}, {times.clock}</p>
+  const away = times.state === 'ready' && !['kg', 'kz'].includes(countryOf(times.city)) && <p className="small">{r.away}</p>
   if (iftar) return <div className="count">{place}<p className="big word">{r.iftar}</p><a className="chip" href="#dua">{r.duas}</a>{now.kind === 'feast' && <p className="until">{r.feast}</p>}</div>
   if (now.kind === 'before') return (
     <div className="count">
@@ -38,6 +40,7 @@ function Count({state, times, month}: {state: ReturnType<typeof fastState>; time
       <p className="big">{r.days(now.days)}</p>
       <p>{r.dates(dayMonth(month.first), `${dayMonth(month.last)} ${month.last.slice(0, 4)}`)}</p>
       <p className="small">{r.moved} {r.from} <a href={month.source.kg}>{r.movedKg}</a>, <a href={month.source.kz}>{r.movedKz}</a>.</p>
+      {away}
     </div>
   )
   if (now.kind === 'feast') return <div className="count">{place}<p className="big word">{r.feast}</p></div>
@@ -49,6 +52,7 @@ function Count({state, times, month}: {state: ReturnType<typeof fastState>; time
       <p className="big">{t.times.left(now.inMinutes)}</p>
       <p className="until">{now.kind === 'day' ? r.toIftar(now.at) : r.toDawn(now.at)}</p>
       <p>{r.dayOf(now.n, of)}</p>
+      {away}
     </div>
   )
 }

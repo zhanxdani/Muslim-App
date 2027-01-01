@@ -1,10 +1,12 @@
 import {Coordinates, Qibla as adhanQibla} from 'adhan'
 import {describe, expect, test} from 'vitest'
 import cities from '@/data/cities.kz.json'
+import world from '@/data/cities.world.json'
+import wmm from '../fixtures/wmm.json'
 import {declination} from '@/qibla/declination'
 import {headingOf, sideOf, steady, turn} from '@/qibla/heading'
-import {phaseOf, sunAt, sunMeets, sunOverKaaba} from '@/qibla/sun'
-import {LAND} from '@/qibla/land'
+import {phaseOf, sunAt, sunMeets, sunOverKaaba, sunSeen} from '@/qibla/sun'
+import {frame, inside, loadLand, soil, stepOf} from '@/qibla/land'
 import {onMap, qiblaFrom, windOf} from '@/qibla/where'
 
 const ALMATY = [43.238293, 76.945465] as const, URALSK = [51.204019, 51.370537] as const, PETROPAVL = [54.862222, 69.140833] as const, KAABA = [21.4225, 39.8262] as const
@@ -41,26 +43,46 @@ describe('карта с городом в середине', () => {
   test('север сверху, восток справа', () => {
     expect(onMap(ALMATY, 55, ALMATY[1])[1]).toBeLessThan(0); expect(onMap(ALMATY, ALMATY[0], 85)[0]).toBeGreaterThan(0)
   })
-  test('город на суше, Аравия на суше, Чёрное море нет', () => {
-    const inside = ([lat, lng]: readonly [number, number]) => LAND.reduce((n, ring) => {
-      let hit = false
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [ay, ax] = ring[i]!, [by, bx] = ring[j]!
-        if (ay > lat !== by > lat && lng < ((bx - ax) * (lat - ay)) / (by - ay) + ax) hit = !hit
-      }
-      return hit ? n + 1 : n
-    }, 0) % 2 === 1
-    expect([ALMATY, URALSK, KAABA, [24, 45] as const].map(inside)).toEqual([true, true, true, true])
-    expect(([[43, 34], [42, 50.5], [15, 65], [35, 20]] as const).map(inside)).toEqual([false, false, false, false])
+  test('на суше то, что на суше, в море то, что в море, по всему миру', async () => {
+    const land = await loadLand(), dry = ([lat, lng]: readonly [number, number]) => land.filter(r => inside(lat, lng, r)).length % 2 === 1
+    expect([ALMATY, URALSK, KAABA, [24, 45], [55.75, 37.62], [48.85, 2.35], [52.3, -1.5], [40.7, -76], [-33, 148], [64.8, -18.5]] as const).toSatisfy((all: readonly (readonly [number, number])[]) => all.every(dry))
+    expect(([[43, 34], [42, 50.5], [15, 65], [35, 20], [57, 3], [45, -40], [-35, 160]] as const).map(dry)).toEqual(Array(7).fill(false))
+  })
+  test('масштаб свой: от города до Мекки на рисунке всегда одинаково, круги не дальше края Земли', () => {
+    for (const [lat, lng] of [ALMATY, [55.75, 37.62], [24.47, 39.61], [34.05, -118.24], [-33.87, 151.21], [-17.5, -149.6]] as const) {
+      const {x, y, rings, step, scale} = frame(lat, lng)
+      expect(Math.abs(Math.hypot(x, y) - 420), `${lat}`).toBeLessThan(2)
+      expect(rings.length).toBeGreaterThan(2); expect(rings.length).toBeLessThan(13)
+      expect(Math.abs(rings[0]! * scale - step)).toBeLessThan(scale)
+    }
+    expect([14_000, 4200, 2400, 400, 200, 40].map(stepOf)).toEqual([2000, 1000, 500, 100, 50, 10])
+  })
+  test('точка напротив города попала на сушу: карта не выворачивается', async () => {
+    const land = await loadLand(), edges = (lat: number, lng: number) => soil(land, lat, lng, 20).includes('a1001 1001')
+    // напротив Мадрида Новая Зеландия, напротив Шанхая Аргентина, напротив Бишкека океан
+    expect([edges(40.42, -3.7), edges(31.2, 121.5), edges(42.87, 74.57)]).toEqual([true, true, false])
+  })
+})
+describe('направление из любой точки мира', () => {
+  test('совпадает с библиотекой adhan в каждом городе', () => {
+    let worst = 0
+    for (const c of (world as unknown as {cities: [number, string, string, string, number, number][]}).cities) if (qiblaFrom(c[4], c[5]).km > 50) worst = Math.max(worst, Math.abs(turn(adhanQibla(new Coordinates(c[4], c[5])), qiblaFrom(c[4], c[5]).bearing)))
+    expect(worst).toBeLessThan(0.1)
+  })
+  // на здравый смысл: из Европы на юго-восток, из Нью-Йорка на северо-восток, из Сиднея на запад, из Кейптауна на север
+  test.each([['Москва', 55.752, 37.616, 176], ['Стамбул', 41.008, 28.978, 152], ['Лондон', 51.509, -.126, 119], ['Берлин', 52.52, 13.41, 137], ['Нью-Йорк', 40.714, -74.006, 58], ['Сидней', -33.868, 151.207, 277], ['Кейптаун', -33.925, 18.424, 23]])('%s', (_, lat, lng, want) => {
+    expect(Math.abs(turn(want, qiblaFrom(lat, lng).bearing))).toBeLessThan(1)
   })
 })
 describe('магнитная поправка', () => {
+  // контрольное значение самой модели: 1 июля 2027 года, 13° южной широты, 59° западной долготы
+  test('контрольная точка WMM2025', () => { expect(declination(-13, -59, new Date('2027-07-02'))).toBeCloseTo(-17.49, 1) })
   // модель WMM2025 на 1 июля 2027 года, библиотека geomagnetism, сверено с magvar
   test.each([['Алматы', ...ALMATY, 5.18], ['Уральск', ...URALSK, 11.53], ['Петропавловск', ...PETROPAVL, 12.95], ['Усть-Каменогорск', 49.948759, 82.628459, 6.05], ['Актау', 43.635379, 51.169135, 7.76]])('%s', (_, lat, lng, want) => {
-    expect(Math.abs(declination(lat, lng) - want)).toBeLessThan(0.2)
+    expect(Math.abs(declination(lat, lng, new Date('2027-07-01')) - want)).toBeLessThan(0.05)
   })
-  test('за краем таблицы берётся её край, а не ерунда', () => {
-    expect(declination(39, 45)).toBe(6.5); expect(declination(60, 95)).toBe(5.8)
+  test.each(wmm as [number, number, string, number][])('%s, %s, %s', (lat, lng, at, want) => {
+    expect(Math.abs(turn(want, declination(lat, lng, new Date(at))))).toBeLessThan(0.05)
   })
 })
 describe('солнце', () => {
@@ -85,6 +107,16 @@ describe('солнце', () => {
   })
   test('а в Уральске доходит и зимой', () => {
     expect(sunMeets(qiblaFrom(...URALSK).bearing, new Date('2026-12-23T19:00:00Z'), ...URALSK)).not.toBeNull()
+  })
+  test('на юге солнце идёт справа налево, а до киблы всё равно доходит', () => {
+    for (const [lat, lng, from] of [[-33.868, 151.207, '2027-01-09T13:00:00Z'], [-33.925, 18.424, '2027-06-20T22:00:00Z'], [-6.2, 106.85, '2027-03-09T17:00:00Z']] as const) {
+      const {bearing} = qiblaFrom(lat, lng), at = sunMeets(bearing, new Date(from), lat, lng)!, s = sunAt(at, lat, lng)
+      expect(Math.abs(turn(s.azimuth, bearing)), `${lat}`).toBeLessThan(0.3); expect(s.altitude).toBeGreaterThanOrEqual(4)
+    }
+  })
+  test('когда солнце над Каабой, в Европе день, в Америке ночь', () => {
+    const at = new Date('2027-05-28T09:18:00Z')
+    expect([sunSeen(at, 55.75, 37.62), sunSeen(at, 51.5, -.13), sunSeen(at, 40.71, -74), sunSeen(at, 34.05, -118.24)]).toEqual([true, true, false, false])
   })
   // сверено с таблицей Утрехтского университета и ежегодными объявлениями: 09:18 и 09:27 UTC
   test.each([

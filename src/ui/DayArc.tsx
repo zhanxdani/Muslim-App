@@ -1,12 +1,14 @@
 import {useId} from 'react'
 import {t} from '@/i18n/ru'
-import {toMinutes, type DayTimes, type NextPrayer} from '@/times/next'
+import {minuteOf, toMinutes, type DayTimes, type NextPrayer} from '@/times/next'
 
 /** Дуга от восхода до магриба. Ночью солнца на ней нет. */
 export function DayArc({day, clock, next}: {day: DayTimes; clock: string; next: NextPrayer}) {
-  const k = useId(), from = toMinutes(day.sunrise), to = toMinutes(day.maghrib)
-  const point = (time: string) => { const k = ((toMinutes(time) - from) / (to - from)) * Math.PI; return [130 - 104 * Math.cos(k), 112 - 92 * Math.sin(k)].map(n => Math.round(n * 10) / 10) as [number, number] }
-  const light = clock >= day.sunrise && clock < day.maghrib, sun = point(clock), noon = point(day.dhuhr), asr = point(day.asr)
+  const k = useId(), from = minuteOf(day, 'sunrise'), to = minuteOf(day, 'maghrib'), plain = toMinutes(clock)
+  // закат после полуночи: первые минуты новых суток относятся к этой же дуге
+  const now = plain < from && plain + 1440 < to ? plain + 1440 : plain
+  const point = (minute: number) => { const k = ((minute - from) / (to - from)) * Math.PI; return [130 - 104 * Math.cos(k), 112 - 92 * Math.sin(k)].map(n => Math.round(n * 10) / 10) as [number, number] }
+  const light = now >= from && now < to, sun = point(now), noon = point(minuteOf(day, 'dhuhr')), asr = point(minuteOf(day, 'asr'))
   return (
     <svg className="arc" viewBox="0 0 260 138" role="img" aria-label={t.times.arc(clock, t.prayers[next.id], next.at)}>
       <path d="M26 112A104 92 0 0 1 234 112" fill="none" stroke="var(--line)" strokeWidth="4" strokeDasharray="1 9" strokeLinecap="round" />

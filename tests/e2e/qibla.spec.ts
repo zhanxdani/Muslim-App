@@ -5,7 +5,7 @@ import {qiblaFrom} from '../../src/qibla/where'
 import {LOOKS, seed} from './helpers'
 
 // телефон живёт по Лондону, город Алматы (UTC+5): солнце, время и дата обязаны быть по Алматы
-const ALMATY = {lat: 43.238293, lng: 76.945465}, {bearing} = qiblaFrom(ALMATY.lat, ALMATY.lng), extra = declination(ALMATY.lat, ALMATY.lng)
+const ALMATY = {lat: 43.238293, lng: 76.945465}, {bearing} = qiblaFrom(ALMATY.lat, ALMATY.lng), extra = declination(ALMATY.lat, ALMATY.lng, new Date('2027-06-24'))
 const answers = loadContent('preview').answers.filter(a => a.group === 'qibla')
 async function open(page: Page, when = '2027-06-24T12:00', p: object = {}, url = '/kibla/') {
   await page.clock.setFixedTime(new Date(`${when}:00+05:00`))
@@ -155,12 +155,12 @@ test('солнце: сегодня в стороне киблы, зимой са
   await expect(page.locator('.sun-mark')).toBeAttached(); await expect(page.locator('.shade')).toHaveCount(0)
   // последний день осени, когда солнце доходит до киблы: «завтра» уже неправда
   await page.clock.setFixedTime(new Date('2027-10-30T18:30:00+05:00')); await page.reload()
-  await expect(page.getByText('Теперь это повторится весной')).toBeVisible()
+  await expect(page.getByText('Завтра оно до этой стороны уже не дойдёт')).toBeVisible()
   // солнце над Каабой уже было сегодня: называем следующий раз
   await page.clock.setFixedTime(new Date('2027-05-28T16:00:00+05:00')); await page.reload()
   await expect(page.getByText('16 июля 2027 года в 14:27')).toBeVisible()
   await page.clock.setFixedTime(new Date('2026-12-24T23:30:00+05:00')); await page.reload()
-  await expect(page.getByRole('heading', {name: 'Сегодня солнце слишком низко'})).toBeVisible()
+  await expect(page.getByRole('heading', {name: 'Сегодня солнце туда не дойдёт'})).toBeVisible()
   await expect(page.getByRole('heading', {name: 'По звезде, без компаса'})).toBeVisible()
   await expect(page.getByText('28 мая 2027 года в 14:18')).toBeVisible()
 })
@@ -168,7 +168,7 @@ test('без города сначала выбор, потом круг; гор
   await open(page, undefined, {cityId: null})
   await expect(page.getByText('Город остаётся на вашем устройстве.', {exact: false})).toBeVisible()
   await expect(page.getByRole('region', {name: 'Вопросы о кибле'}).locator('details')).toHaveCount(answers.length)
-  // Атырау среди крупных городов больше нет: находим его поиском
+  // Атырау среди частых городов нет: находим его поиском
   await page.getByRole('searchbox').fill('Атырау')
   await page.locator('.city .rows button').first().click()
   await expect(page.getByText(/^Кибла: юг, ближе к западу, 20\d°$/)).toBeVisible()

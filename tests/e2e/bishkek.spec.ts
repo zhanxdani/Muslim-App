@@ -49,7 +49,7 @@ test('первый выбор города: Бишкек стоит первым
   await at(page, '2026-09-22T05:00:00Z')
   const urls = await asked(page); await muftiyat(page, false); await seed(page, {})
   await page.goto('/vremya/')
-  const often = page.getByRole('list', {name: 'Крупные города'}).getByRole('button')
+  const often = page.getByRole('list', {name: 'Кыргызстан и Казахстан'}).getByRole('button')
   await expect(often.first()).toHaveText('Бишкек')
   await expect(often.nth(1)).toHaveText('Ош')
   await often.first().click()

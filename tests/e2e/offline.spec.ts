@@ -54,6 +54,13 @@ test('после первого открытия без сети работаю�
   await page.getByRole('searchbox').fill('Астана')
   await page.getByRole('button', {name: /^Астана/}).first().click()
   await expect(page.getByText('Расчёт, сверьтесь с мечетью')).toBeVisible()
+  // и город на другом краю света, и карта до Мекки от него
+  await page.getByRole('button', {name: 'Сменить город'}).click()
+  await page.getByRole('button', {name: 'Берлин', exact: true}).click()
+  await expect(page.getByText('Берлин, 09:29')).toBeVisible()
+  await page.goto('/kibla/')
+  await expect(page.getByText('Кибла: юго-восток, 137°')).toBeVisible()
+  await expect(page.locator('.qib-map .soil')).toBeAttached()
 })
 
 test('без сети Коран открывается целиком, и та сура, которую ещё не открывали', async ({page, context}) => {

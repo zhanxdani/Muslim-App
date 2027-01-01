@@ -5,14 +5,15 @@ import {useToday} from '@/progress/useToday'
 import {monthDays, monthFor, MONTHS} from '@/ramadan/dates'
 import {fastDay, fastNow} from '@/ramadan/now'
 import {cityNow} from '@/times/next'
+import {zoneOf} from '@/times/zone'
 import {Moon} from './Moon'
 import type {Times} from './useTimes'
 
 /** Где сейчас пост. null, пока не прочитан город. */
 export function fastState(times: Times, today: string | null) {
-  const date = times.state === 'ready' ? cityNow(times.now, times.city.tz).date : times.state === 'no-city' ? today : null
+  const date = times.state === 'ready' ? cityNow(times.now, zoneOf(times.city)).date : times.state === 'no-city' ? today : null
   if (!date) return null
-  const month = monthFor(date), now = times.state === 'ready' ? fastNow(month, times.day, times.now, times.city.tz) : fastDay(month, date)
+  const month = monthFor(date), now = times.state === 'ready' ? fastNow(month, times.day, times.now, zoneOf(times.city)) : fastDay(month, date)
   return {date, month, now}
 }
 const NEAR = 60, s = t.ramadan.strip

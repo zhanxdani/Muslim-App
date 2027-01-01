@@ -18,7 +18,7 @@ const money = (page: Page) => page.getByLabel('Деньги', {exact: true}), su
 
 /** Сомы: слово стоит в нужной форме, поэтому ждём его начало. */
 const som = (n: number) => new RegExp(`^${String(n).replace(/\B(?=(\d{3})+$)/g, '\\s')}\\sсом(а|ов)?$`)
-const inSom = (n: number) => Math.round((n / PRICE.kgs) * 100) / 100
+const inSom = (n: number) => Math.round((n / PRICE.rates.kgs) * 100) / 100
 
 for (const [who, cityId] of [['города ещё нет', null], ['Бишкек', 20001]] as const) test(`сомы: ${who}`, async ({page}) => {
   await open(page, {cityId})
@@ -29,7 +29,7 @@ for (const [who, cityId] of [['города ещё нет', null], ['Бишке�
   await money(page).fill('1000000')
   await expect(big(page)).toHaveText('25\u00a0000\u00a0сомов')
   await page.getByText(/^Цена грамма: золото/).click()
-  await expect(page.locator('.zak-price')).toContainText(/Курс там же: 1 сом = 5,28\s₸/)
+  await expect(page.locator('.zak-price')).toContainText(/Курс там же: 1\sсом = 5,28\s₸/)
   await expect(page.getByLabel('Грамм золота')).toHaveValue(/^10\s128,75$/)
   await page.locator('.zak-pen').getByRole('radio', {name: 'Лошади'}).check()
   await page.getByLabel('Сколько стоит весь табун').fill('2000000')
