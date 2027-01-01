@@ -57,6 +57,10 @@ test('ответы и дуа до проверки имамом видны то�
 })
 test('ответ муфтията стоит последним, открывается по ссылке и не повторяется', () => {
   render(<Sources items={[fatwa, {...fatwa, quote: 'другое место'}, {kind: 'quran', sura: 2, aya: '187'}] as Source[]} books={[]} />)
-  expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual(['Коран, 2:187', 'Ответ муфтията: «Вопросы о посте»'])
+  expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual(['Коран, 2:187', 'Муфтият Казахстана: «Вопросы о посте»'])
   expect(screen.getByRole('link').getAttribute('href')).toBe(fatwa.url)
+})
+test('видно, какой страны муфтият', () => {
+  render(<Sources items={[{kind: 'fatwa', title: 'Зекеттин нисабы', url: 'https://muftiyat.kg/kg/news/koom/zekettin-nisaby-zhana-beriluu-tartibi/'}]} books={[]} />)
+  expect(screen.getByRole('link').textContent).toBe('Муфтият Кыргызстана: «Зекеттин нисабы»')
 })

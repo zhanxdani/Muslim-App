@@ -93,11 +93,11 @@ test('способ расчёта можно выбрать самому, выб
   await expect(page.getByRole('radio', {name: /Всемирная исламская лига/})).toBeChecked()
   expect(mine.length, 'при своём способе готовое расписание не запрашиваем').toBe(before)
 })
-test('в Алматы при своём способе расчёта готовое расписание ДУМК не подставляется', async ({page}) => {
+test('в Алматы при своём способе расчёта готовое расписание муфтията Казахстана не подставляется', async ({page}) => {
   await at(page, '2026-12-21T08:29:00Z')
   await asked(page); await seed(page, {cityId: 72, method: 'kg'})
   await page.goto('/vremya/')
   await expect(page.getByText('Алматы, 13:29')).toBeVisible()
   await expect(page.getByRole('status').filter({hasText: 'муфтията Кыргызстана'})).toBeVisible()
-  await expect(page.getByText('Расписание ДУМК', {exact: true})).toHaveCount(0)
+  await expect(page.getByText('Расписание муфтията Казахстана', {exact: true})).toHaveCount(0)
 })

@@ -24,7 +24,7 @@ test('после первого открытия без сети работаю�
   await context.setOffline(true)
 
   await page.goto('/vremya/')
-  await expect(page.getByText('Расписание ДУМК', {exact: true})).toBeVisible()
+  await expect(page.getByText('Расписание муфтията Казахстана', {exact: true})).toBeVisible()
   await page.getByRole('link', {name: 'Намаз'}).click()
   await page.getByRole('link', {name: /Фаджр/}).click()
   await expect(page.getByRole('img', {name: 'Начальный такбир, для мужчин'})).toBeVisible()

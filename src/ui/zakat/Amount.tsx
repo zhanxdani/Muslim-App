@@ -1,5 +1,5 @@
 'use client'
-import {useLayoutEffect, useRef} from 'react'
+import {useLayoutEffect, useRef, type CSSProperties} from 'react'
 import {retype, type Pasted} from '@/zakat/number'
 
 type Props = {id?: string; label?: string; hint?: string; unit?: string; value: string; onChange: (text: string) => void; parts?: 0 | 2; digits?: number; kind?: Pasted}
@@ -22,7 +22,7 @@ export function Amount({id, label, hint, unit, value, onChange, parts = 2, digit
   useLayoutEffect(() => { if (box.current?.value && !value) take(box.current, {}) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => { if (caret.current !== null && document.activeElement === box.current) box.current!.setSelectionRange(caret.current, caret.current); caret.current = null })
   return (
-    <span className="zak-in">
+    <span className="zak-in" style={{'--unit': unit?.length ?? 0} as CSSProperties}>
       <input id={id} ref={box} type="text" inputMode={parts ? 'decimal' : 'numeric'} autoComplete="off" enterKeyHint="done" aria-label={label} aria-describedby={hint} value={value} onChange={e => take(e.target, e.nativeEvent as InputEvent)} />
       {unit && <span aria-hidden="true">{unit}</span>}
     </span>

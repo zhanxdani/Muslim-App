@@ -37,7 +37,7 @@ function Count({state, times, month}: {state: ReturnType<typeof fastState>; time
       <p className="until">{r.until}</p>
       <p className="big">{r.days(now.days)}</p>
       <p>{r.dates(dayMonth(month.first), `${dayMonth(month.last)} ${month.last.slice(0, 4)}`)}</p>
-      <p className="small">{r.moved} <a href={month.source}>{r.movedLink}</a>.</p>
+      <p className="small">{r.moved} {r.from} <a href={month.source.kg}>{r.movedKg}</a>, <a href={month.source.kz}>{r.movedKz}</a>.</p>
     </div>
   )
   if (now.kind === 'feast') return <div className="count">{place}<p className="big word">{r.feast}</p></div>

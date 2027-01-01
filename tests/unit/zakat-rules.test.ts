@@ -33,7 +33,7 @@ test('книга, которую имам ещё не назвал, не даё�
   const z = zakat(), root = contentDir({'books.json': [{id: 'quduri', title: 'Мухтасар', status: 'awaiting'}], [file]: {...z, year: {...z.year, sources: [{kind: 'book', bookId: 'quduri', page: '51'}]}}})
   expect(() => approve(root, 'zakyat-raschet', 'Имам', '2027-01-10')).toThrow(/укажите книгу/)
 })
-test('числа в настоящих правилах те же, что в книге и в ответах ДУМК', () => {
+test('числа в настоящих правилах те же, что в книге и в ответах муфтиятов', () => {
   const {nisab, herd} = loadContent('preview').zakat!
   expect(nisab).toMatchObject({gold: 85, silver: 595, fineness: 585, part: 40})
   const {rows, step} = herd.sheep

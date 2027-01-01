@@ -16,6 +16,46 @@ async function open(page: Page, p: object = {}, url = '/zakyat/', when = '2026-1
 }
 const money = (page: Page) => page.getByLabel('Деньги', {exact: true}), sum = (page: Page) => page.locator('.zak-sum'), big = (page: Page) => sum(page).locator('.zak-num')
 
+/** Сомы: слово стоит в нужной форме, поэтому ждём его начало. */
+const som = (n: number) => new RegExp(`^${String(n).replace(/\B(?=(\d{3})+$)/g, '\\s')}\\sсом(а|ов)?$`)
+const inSom = (n: number) => Math.round((n / PRICE.kgs) * 100) / 100
+
+for (const [who, cityId] of [['города ещё нет', null], ['Бишкек', 20001]] as const) test(`сомы: ${who}`, async ({page}) => {
+  await open(page, {cityId})
+  const top = page.locator('.zak-nisab'), nisab = (85 * 585 * inSom(PRICE.gold)) / 1000
+  await expect(top.locator('.big')).toHaveText(som(Math.round(nisab)))
+  await expect(top).toContainText('Цена Национального банка Казахстана на 24 декабря 2026 года, в сомы переведена по его курсу.')
+  await expect(page.getByRole('radio', {name: 'Сомы'})).toBeChecked()
+  await money(page).fill('1000000')
+  await expect(big(page)).toHaveText('25\u00a0000\u00a0сомов')
+  await page.getByText(/^Цена грамма: золото/).click()
+  await expect(page.locator('.zak-price')).toContainText(/Курс там же: 1 сом = 5,28\s₸/)
+  await expect(page.getByLabel('Грамм золота')).toHaveValue(/^10\s128,75$/)
+  await page.locator('.zak-pen').getByRole('radio', {name: 'Лошади'}).check()
+  await page.getByLabel('Сколько стоит весь табун').fill('2000000')
+  await expect(page.locator('.zak-out .zak-num')).toHaveText('50\u00a0000\u00a0сомов')
+})
+test('сомы и тенге переключаются: числа человека остаются, а своя цена грамма уходит вместе с прежними деньгами', async ({page}) => {
+  await open(page, {cityId: 20001})
+  await money(page).fill('4000000')
+  await page.getByText(/^Цена грамма: золото/).click()
+  await page.getByLabel('Грамм золота').fill('11000')
+  await expect(page.locator('.zak-nisab .big')).toHaveText(som(546_975))
+  await page.getByRole('radio', {name: 'Тенге'}).check()
+  await expect(page.locator('.zak-nisab .big')).toHaveText(tenge(NISAB))
+  await expect(page.getByLabel('Грамм золота')).toHaveValue(/^53\s479,78$/)
+  await expect(money(page)).toHaveValue(/^4\s000\s000$/)
+  await expect(big(page)).toHaveText(tenge(100_000))
+  await page.getByRole('radio', {name: 'Сомы'}).check()
+  await expect(big(page)).toHaveText(som(100_000))
+})
+test('куда отдать: сказано и о Кыргызстане, и о Казахстане', async ({page}) => {
+  await open(page, {cityId: 20001})
+  const how = page.getByRole('region', {name: 'Кому отдать'})
+  await expect(how.getByRole('link', {name: 'сообщение муфтията'})).toHaveAttribute('href', /^https:\/\/kabar\.kg\//)
+  await expect(how.getByRole('link', {name: 'zeket.online'})).toBeVisible()
+  await expect(page.getByRole('region', {name: 'Откуда эти правила'}).getByRole('link', {name: /^Муфтият Кыргызстана/})).toHaveAttribute('href', /^https:\/\/muftiyat\.kg\//)
+})
 test('до первого числа: нисаб назван, картина целая, итог ждёт', async ({page}) => {
   await open(page)
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Закят')
@@ -234,12 +274,13 @@ test('выбранное до того, как страница проснула
   await page.route('**/_next/**/*.js', async r => { await awake; await r.continue() })
   await page.clock.setFixedTime(new Date('2026-12-24T13:00:00+05:00'))
   await page.route('https://api.muftyat.kz/**', r => r.abort())
-  await seed(page, {cityId: 72})
+  await seed(page, {cityId: 20001})
   await page.goto('/zakyat/', {waitUntil: 'commit'})
   await page.getByLabel('Золото, граммов').fill('100')
   await page.getByLabel('Золото, проба').selectOption('999')
   await page.getByLabel('Когда у вас набрался нисаб?').fill('2026-01-15')
   await page.getByRole('radio', {name: 'Коровы'}).check()
+  await page.getByRole('radio', {name: 'Тенге'}).check()
   wake()
   await expect(page.locator('[data-wait=yes]')).toHaveCount(0)
   await expect(page.getByLabel('Золото, проба')).toHaveValue('999')

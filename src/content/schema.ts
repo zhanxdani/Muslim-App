@@ -24,7 +24,7 @@ export const Source = z.discriminatedUnion('kind', [
   z.strictObject({kind: z.literal('hadith'), collection: text, number: text, quote: text.optional()}),
   z.strictObject({kind: z.literal('book'), bookId: id, page: text, quote: text.optional()}),
   /** Ответ ДУМК: только с его сайтов и сайта его фонда «Зекет». */
-  z.strictObject({kind: z.literal('fatwa'), title: text, url: z.url().regex(/^https:\/\/(([a-z]+\.)?(muftyat|muftiyat|fatua)\.kz|zeket\.online)\//), quote: text.optional()}),
+  z.strictObject({kind: z.literal('fatwa'), title: text, url: z.url().regex(/^https:\/\/(([a-z]+\.)?(muftyat|muftiyat|fatua)\.kz|(www\.)?muftiyat\.kg|zeket\.online)\//), quote: text.optional()}),
 ])
 const sources = z.array(Source).min(1)
 const BySex = z.strictObject({male: text, female: text})

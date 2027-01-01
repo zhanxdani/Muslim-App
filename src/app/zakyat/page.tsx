@@ -16,6 +16,8 @@ import {ZakatPage, type Rules} from '@/ui/zakat/Zakat'
 import {articleUrl} from '@/wiki/links'
 
 const z = t.zakat, LESSON = 'life-02', MORE = ['zakyat', 'sadaka']
+/** Агентство «Кабар», 17 февраля 2025 года: муфтият объявил, что закят и битир-садака принимают в мечетях по QR-коду. */
+const FUND_KG = 'https://kabar.kg/news/lkd-bitir-sadaga-menen-zeketti-qr-kod-arkyluu-chogultuu-sistemasy-ishke-kirdi-muftiyat/'
 export const metadata: Metadata = {title: z.title, description: z.text}
 /** Источники стоят внизу одним списком, в расчёт они не нужны. */
 const bare = <T extends {sources: unknown}>({sources: _, ...rest}: T) => rest
@@ -33,7 +35,7 @@ export default function Page() {
           <div>
             <div data-can="yes"><h3>{z.yes}</h3><ul>{rules.give.yes.map(p => <li key={p}>{p}</li>)}</ul></div>
             <div data-can="no"><h3>{z.no}</h3><ul>{rules.give.no.map(p => <li key={p}>{p}</li>)}</ul></div>
-            <div><h3>{z.how}</h3><ol>{rules.give.how.map(p => <li key={p}>{p}</li>)}</ol><p>{z.fund} <a href="https://zeket.online/">{z.fundLink}</a></p></div>
+            <div><h3>{z.how}</h3><ol>{rules.give.how.map(p => <li key={p}>{p}</li>)}</ol><p>{z.fund} {z.fundKg} <a href={FUND_KG}>{z.fundKgLink}</a>. {z.fundKz} <a href="https://zeket.online/">{z.fundKzLink}</a>.</p></div>
           </div>
         </section>
       )}

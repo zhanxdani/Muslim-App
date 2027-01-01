@@ -5,7 +5,7 @@ import {SuraLink} from './SuraLink'
 export function sourceText(s: Source, books: Book[]): string {
   if (s.kind === 'quran') return `${t.sources.quran}, ${s.sura}:${s.aya}`
   if (s.kind === 'hadith') return `${s.collection}, ${t.sources.number} ${s.number}`
-  if (s.kind === 'fatwa') return `${t.sources.fatwa}: «${s.title}»`
+  if (s.kind === 'fatwa') return `${t.sources.fatwa[/^https:\/\/(www\.)?muftiyat\.kg\//.test(s.url) ? 'kg' : 'kz']}: «${s.title}»`
   const book = books.find(b => b.id === s.bookId)!
   return `${book.title}, ${t.sources.page} ${s.page}`
 }

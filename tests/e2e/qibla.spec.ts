@@ -208,7 +208,7 @@ test('ответы: открываются, видно источник и чт�
   await one.locator('summary').click()
   await expect(one.locator('.short')).toHaveText(answers[0]!.short)
   await expect(one.getByText('Имам ещё не проверил')).toBeVisible()
-  await expect(one.getByRole('link', {name: /^Ответ муфтията/})).toHaveAttribute('href', /^https:\/\/www\.fatua\.kz\//)
+  await expect(one.getByRole('link', {name: /^Муфтият Казахстана/})).toHaveAttribute('href', /^https:\/\/www\.fatua\.kz\//)
   await one.getByRole('link', {name: 'Коран, 2:144'}).click()
   await page.getByRole('link', {name: 'Вернуться'}).click()
   await expect(page.getByRole('heading', {level: 1, name: 'Кибла'})).toBeVisible()

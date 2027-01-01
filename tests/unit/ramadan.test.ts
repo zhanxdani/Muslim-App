@@ -7,7 +7,7 @@ import {parseYear} from '@/times/muftyat'
 
 const json = (f: string) => JSON.parse(readFileSync(`tests/fixtures/${f}.json`, 'utf8')) as never
 const almaty = [2026, 2027].flatMap(y => parseYear(json(`almaty-${y}`), y)), day = (d: string) => almaty.find(x => x.date === d)!
-const m: Month = {first: '2027-02-08', last: '2027-03-08', kadyr: '2027-03-05', source: 'https://www.muftyat.kz/'}
+const m: Month = {first: '2027-02-08', last: '2027-03-08', kadyr: '2027-03-05', source: {kg: 'https://24.kg/', kz: 'https://www.muftyat.kz/'}}
 /** Часы Алматы, UTC+5. */
 const at = (when: string) => fastNow(m, day, new Date(`${when}:00+05:00`), 5)
 
@@ -22,13 +22,13 @@ test('месяц идёт 29 или 30 дней, ночь Кадыр в нём, 
     const days = monthDays(x)
     expect([29, 30]).toContain(days.length)
     expect(days).toContain(x.kadyr)
-    expect(x.source).toMatch(/^https:/)
+    for (const url of Object.values(x.source)) expect(url).toMatch(/^https:/)
   }
   expect(monthDays(m).at(0)).toBe('2027-02-08')
   expect(monthDays(m).at(-1)).toBe('2027-03-08')
 })
 test('пока идёт праздник, показан этот месяц, потом следующий, а без следующего прошедший', () => {
-  const later: Month = {first: '2028-01-28', last: '2028-02-25', kadyr: '2028-02-22', source: 'https://www.muftyat.kz/'}
+  const later: Month = {first: '2028-01-28', last: '2028-02-25', kadyr: '2028-02-22', source: {kg: 'https://24.kg/', kz: 'https://www.muftyat.kz/'}}
   expect(monthFor('2026-12-24', [m, later])).toBe(m)
   expect(monthFor('2027-03-09', [m, later])).toBe(m)
   expect(monthFor('2027-03-10', [m, later])).toBe(later)
