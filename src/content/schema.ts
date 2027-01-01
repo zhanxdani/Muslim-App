@@ -15,7 +15,7 @@ export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
 export const DUA_GROUPS = ['morning', 'evening', 'sleep', 'after', 'mosque', 'home', 'food', 'hard', 'people', 'ask', 'forgive', 'zikr', 'ramadan'] as const
 export const SCHOOLS = ['hanafi', 'maliki', 'shafii', 'hanbali'] as const
 
-const text = z.string().trim().min(1)
+const text = z.string().trim().min(1), lang = z.enum(['ru', 'ky'])
 const id = z.string().regex(/^[a-zа-яё0-9-]+$/)
 
 /** quote: слова книги или хадиса на арабском. По ним сверяет имам, читатель видит только страницу или номер. */
@@ -39,7 +39,7 @@ export const Review = z.strictObject({by: text, date: z.iso.date(), hash: z.stri
 
 export const Lesson = z.strictObject({
   id, stage: z.enum(STAGES), order: z.number().int().positive(), title: text, minutes: z.number().int().min(3).max(5),
-  madhhab: z.literal('hanafi'), lang: z.enum(['ru', 'ky']), cards: z.array(Card).min(4).max(8), questions: z.array(Question).min(3).max(5), review: Review,
+  madhhab: z.literal('hanafi'), lang, cards: z.array(Card).min(4).max(8), questions: z.array(Question).min(3).max(5), review: Review,
 })
 export const StageTest = z.strictObject({id, stage: z.enum(STAGES), questions: z.array(Question).length(10), review: Review})
 export const PrayerStep = z.strictObject({
@@ -65,12 +65,12 @@ const View = z
 export const Article = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(GROUPS), order: z.number().int().positive(), title: text, also: z.array(text), lead: text.max(260),
   what: Part, how: Part, why: Part, proof: Proof, others: z.array(View).min(1).optional(),
-  lessons: z.array(id).min(1), see: z.array(id), madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+  lessons: z.array(id).min(1), see: z.array(id), madhhab: z.literal('hanafi'), lang, review: Review,
 })
 /** Один вопрос, один ответ. short: ответ одной строкой, also: слова для поиска. Итог (можно, нарушает) есть только у ответов о посте. */
 export const Answer = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/), group: z.enum(ANSWER_GROUPS), order: z.number().int().positive(), q: text, verdict: z.enum(VERDICTS).optional(), short: text.max(140), body: text, also: z.array(text),
-  sources, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+  sources, madhhab: z.literal('hanafi'), lang, review: Review,
 }).refine(a => onFast(a.group) === (a.verdict !== undefined), {path: ['verdict'], message: 'итог нужен ответам о посте и лишний у остальных'})
 /** Место дуа на полке. repeat: сколько раз говорят здесь, when: повод, если на этой полке он свой. */
 const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().int().positive(), repeat: z.number().int().min(2).max(100).optional(), when: text.optional()})
@@ -79,14 +79,14 @@ const DuaPlace = z.strictObject({group: z.enum(DUA_GROUPS), order: z.number().in
  * Если первым источником назван Коран, все строки взяты из него и сверяются с аятами.
  */
 export const Dua = z.strictObject({
-  id, title: text, when: text, also: z.array(text).optional(), arabic: text, translit: text, translation: text, note: text.optional(), sources, lang: z.literal('ru'), review: Review,
+  id, title: text, when: text, also: z.array(text).optional(), arabic: text, translit: text, translation: text, note: text.optional(), sources, lang, review: Review,
   places: z.array(DuaPlace).min(1).refine(p => new Set(p.map(x => x.group)).size === p.length, {message: 'полка названа дважды'}),
 })
 const whole = z.number().int().positive()
 const rising = (rows: [number, unknown][]) => rows.every(([n], i) => !i || n > rows[i - 1]![0])
 /** Правила закята: по ним считает страница. nisab: граммы, проба для нисаба в деньгах и какую часть отдают. herd: сколько отдают со скота на пастбище. */
 export const Zakat = z.strictObject({
-  id, madhhab: z.literal('hanafi'), lang: z.literal('ru'), review: Review,
+  id, madhhab: z.literal('hanafi'), lang, review: Review,
   nisab: z.strictObject({gold: whole, silver: whole, fineness: whole.max(1000), part: whole, text, sources}),
   fields: z.array(z.strictObject({id: z.enum(ZAKAT_FIELDS), title: text, hint: text, sources})).refine(f => f.map(x => x.id).join() === ZAKAT_FIELDS.join(), {message: 'нужны все строки расчёта по порядку'}),
   skip: z.strictObject({title: text, points: z.array(text).min(2), sources}),

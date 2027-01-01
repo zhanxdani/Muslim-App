@@ -6,15 +6,16 @@ import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
 import {mushaf} from '../src/quran/mushaf'
-import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Dua, type DuaGroup, type PrayerStep, type Question, type Source} from '../src/content/schema'
+import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Answer, type Dua, type DuaGroup, type PrayerStep, type Question, type Source, type Zakat} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
 import {shelf, shelves, type OnShelf} from '../src/dua/shelves'
+import {t as tk} from '../src/i18n/ky'
 import {t} from '../src/i18n/ru'
 import {Still} from '../src/ui/scene/Shelves'
 import {sourceText} from '../src/ui/Sources'
 
 const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art, zakat} = loadContent('preview')
-const ky = loadContent('preview', undefined, 'ky')
+const ky = loadContent('preview', undefined, 'ky'), kyFast = aboutFast(ky.answers)
 const fast = aboutFast(answers), qibla = answers.filter(a => a.group === 'qibla'), alms = answers.filter(a => a.group === 'zakat')
 const ASK: [string, string][] = [
   ['Книги', 'Уроки о чистоте и намазе написаны по трём книгам: «Нур аль-идах» и «Мараки аль-фалях» аш-Шурунбулали, «Мухтасар» аль-Кудури. Годятся ли они, или назовёте другие?'],
@@ -135,7 +136,7 @@ const ASK: [string, string][] = [
   ['Лето на севере', 'В Москве, Берлине, Лондоне и севернее летом ночь короткая, и солнце не опускается так низко, как нужно для фаджра и иши. Сайт тогда делит ночь на части по углу солнца: при 18° фаджр начинается за 18/60 ночи до восхода. Рядом написано: «Летом ночь здесь короткая, и мечети считают фаджр и ишу по-разному. Узнайте время в своей мечети». За полярным кругом, где солнце не заходит или не встаёт, время берётся по ближайшей широте, где день и ночь есть. Какой способ правильнее назвать человеку, у которого рядом нет мечети?'],
   ['Кибла без компаса', 'Если в телефоне нет компаса, круг киблы теперь можно повернуть рукой: поставить солнце на круге туда, где оно на небе, и коврик покажет сторону Каабы. Сторона посчитана по кратчайшей дороге, поэтому из Нью-Йорка кибла на северо-востоке. Мусульмане Америки спорили об этом, там встречается и юго-восток. Оставить только кратчайшую дорогу?'],
   ['Закят и рамадан в других странах', 'Нисаб считается в деньгах страны: цена золота та же, Национального банка Казахстана, по его курсу. Правила закята везде одни, ханафитские. О рамадане в другой стране написано, что дни посчитаны по Кыргызстану и Казахстану, а день начала скажет местная мечеть. Достаточно ли этого?'],
-  ['Кыргызский язык и кыргызский перевод Корана', 'У сайта появилась кыргызская версия. Кнопки и подписи переведены на кыргызский, их ещё должен прочитать носитель языка. Все уроки и проверки ступеней тоже переведены на кыргызский с русского текста: перевод сделан программой, носитель языка его ещё не читал, он целиком стоит в конце этого листа («Кыргызский перевод»). Источники, верные ответы и арабские слова в переводе те же, что в русских уроках; аяты в нём стоят в переводе Шамсуддина Хакимова. Статьи, ответы и пояснения к дуа пока остаются на русском, об этом на главной странице написано прямо. В разделе «Коран» кыргызской версии стоит перевод смыслов Шамсуддина Хакимова с сайта QuranEnc.com (версия 1.0.2, под наблюдением центра «Руввад»), без единой правки, со сносками переводчика; арабский текст тот же. Названия сур оставлены по арабскому произношению, без перевода. Пять коротких пояснений к разделу написаны нами по-кыргызски: что перевод не заменяет арабский текст, что значат скобки и сноски, знак земного поклона (14 мест по ханафитскому мазхабу, знак у аята 22:77 к ним не относится), мекканские и мединские суры. Намазы названы так: Багымдат, Бешим, Аср, Шам, Куптан; сухур назван «саарлык», ифтар «ооз ачуу». Можно ли показывать людям этот перевод? Верны ли названия и пояснения? Верно ли переведены уроки: слова о вере, названия действий намаза и омовения, слова хадисов? Кто из знающих кыргызский язык может прочитать подписи и уроки?'],
+  ['Кыргызский язык и кыргызский перевод Корана', 'У сайта появилась кыргызская версия. Кнопки и подписи переведены на кыргызский, их ещё должен прочитать носитель языка. Все тексты сайта переведены на кыргызский с русского: уроки и проверки ступеней, статьи, ответы, дуа, шаги намаза и правила закята. Перевод сделан программой, носитель языка его ещё не читал. Он целиком стоит в конце этого листа («Кыргызский перевод»): слева кыргызский текст, справа русский, с которого он сделан. Источники, верные ответы и арабские слова в переводе те же. Слова аятов взяты из перевода Шамсуддина Хакимова; в дуа и в шагах намаза сняты только номера его сносок, сами сноски есть в разделе «Коран», в уроках и в статьях. Сноски эти местами говорят об иудеях и христианах (аят 1:7) и о колдовстве (суры 113 и 114): нужны ли они в уроках для новичков? В разделе «Коран» кыргызской версии стоит перевод смыслов Шамсуддина Хакимова с сайта QuranEnc.com (версия 1.0.2, под наблюдением центра «Руввад»), без единой правки, со сносками переводчика; арабский текст тот же. Названия сур оставлены по арабскому произношению, без перевода. Пять коротких пояснений к разделу написаны нами по-кыргызски: что перевод не заменяет арабский текст, что значат скобки и сноски, знак земного поклона (14 мест по ханафитскому мазхабу, знак у аята 22:77 к ним не относится), мекканские и мединские суры. Намазы названы так: Багымдат, Бешим, Аср, Шам, Куптан; сухур назван «саарлык», ифтар «ооз ачуу». Можно ли показывать людям этот перевод? Верны ли названия и пояснения? Верно ли переведены тексты: слова о вере, названия действий намаза и омовения, слова хадисов и дуа? Восполнить день поста сказано двумя способами, «казасын кармоо» и «күндүн ордун толтуруу», искупление названо «күнөөнү жуу»: понятно ли это людям? Кто из знающих кыргызский язык может прочитать все тексты?'],
   ['Примеры из Кыргызстана в уроках', 'В уроках примеры из Казахстана заменены на кыргызские. Урок о кибле: «Из Кыргызстана кибла на юго-западе, чуть ближе к западу: и в Бишкеке, и в Оше, и в Караколе» (по расчёту от 242 до 249 градусов от севера). Урок о времени намаза: начало асра по Абу Ханифе, «так составлено расписание муфтията в Кыргызстане». Урок о том, что нарушает омовение: ханафитского мазхаба «придерживаются в Кыргызстане». Урок о посте: «сухур, по-кыргызски саарлык», «ифтар, по-кыргызски ооз ачуу». В задаче о закяте тенге заменены на сомы. Всё ли здесь верно?'],
 ]
 
@@ -145,23 +146,33 @@ const p = (label: string, s?: string) => (s ? `<p>${label && `<b>${label}</b> `}
 const sex = (x?: {male: string; female: string}) => (x ? p('Мужчинам:', x.male) + p('Женщинам:', x.female) : '')
 const said = (q: string) => (/[\u0600-\u06ff]/.test(q) ? ar(q) : `<p class="says">${esc(q)}</p>`)
 const proof = (list: Source[]) => `<ul>${list.map(s => `<li>${s.kind === 'fatwa' ? `<a href="${esc(s.url)}">${esc(sourceText(s, books))}</a>` : esc(sourceText(s, books))}${'quote' in s && s.quote ? said(s.quote) : ''}</li>`).join('')}</ul>`
-const row = (n: string, title: string, body: string, sources: Source[]) => `<article><div><h3>${n}. ${esc(title)}</h3>${body}</div>${proof(sources)}</article>`
+type Row = {n: string; title: string; body: string; sources: Source[]}
+const row = (n: string, title: string, body: string, sources: Source[]): Row => ({n, title, body, sources})
+/** Русский текст: слева слова, справа источники. */
+const sheet = (rows: Row[]) => rows.map(({n, title, body, sources}) => `<article><div><h3>${n}. ${esc(title)}</h3>${body}</div>${proof(sources)}</article>`).join('')
+/** Перевод: слева кыргызский текст, справа русский, с которого он сделан. Источники и арабские слова стоят в русской части листа. */
+const twins = (ours: Row[], theirs: Row[]) => ours.map(({n, title, body}, i) => `<article><div lang="ky"><h3>${n}. ${esc(title)}</h3>${body}</div><div><h3>${esc(theirs[i]!.title)}</h3>${theirs[i]!.body.replace(/<p class="ar".*?<\/p>/gs, '')}</div></article>`).join('')
 const card = (c: Card, i: number) => row(`Карточка ${i + 1}`, c.title, p('', c.body) + (c.ayah ? ar(mushaf(c.ayah.arabic)) + p('', c.ayah.translation) : '') + sex(c.bySex) + p('Почему так?', c.why), c.sources)
 const question = (q: Question, i: number) => row(`Вопрос ${i + 1}`, q.prompt, `<ol>${q.options.map((o, k) => `<li${k === q.answer ? ' class="ok"' : ''}>${esc(o)}${k === q.answer ? ' (верный ответ)' : ''}</li>`).join('')}</ol>${p('Пояснение:', q.explain)}`, q.sources)
 
 const list = (tag: 'ol' | 'ul', items?: string[]) => (items ? `<${tag} class="in">${items.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '')
-const article = (a: Article) => p('Коротко:', a.lead)
-  + [a.what, a.how, a.why].map((x, i) => row(`Часть ${i + 1}`, x.title, p('', x.body) + list('ol', x.steps) + list('ul', x.points) + p('', x.after), x.sources)).join('')
-  + row('Часть 4', t.wiki.proof, (a.proof.ayah ? ar(mushaf(a.proof.ayah.arabic)) + p('', a.proof.ayah.translation) : '') + p('Хадис:', a.proof.hadith?.text) + p('Пояснение:', a.proof.note), articleSources(a).slice(0, Number(!!a.proof.ayah) + Number(!!a.proof.hadith)))
-  + (a.others ?? []).map((o, i) => row(`Мазхабы ${i + 1}`, o.topic, o.says.map(s => p(`${s.schools.map(k => t.wiki.schools[k]).join(', ')}:`, s.text)).join(''), o.sources)).join('')
+const article = (a: Article, w = t): Row[] => [
+  row('Коротко', a.title, p('', a.lead), []),
+  ...[a.what, a.how, a.why].map((x, i) => row(`Часть ${i + 1}`, x.title, p('', x.body) + list('ol', x.steps) + list('ul', x.points) + p('', x.after), x.sources)),
+  row('Часть 4', w.wiki.proof, (a.proof.ayah ? ar(mushaf(a.proof.ayah.arabic)) + p('', a.proof.ayah.translation) : '') + p('Хадис:', a.proof.hadith?.text) + p('Пояснение:', a.proof.note), articleSources(a).slice(0, Number(!!a.proof.ayah) + Number(!!a.proof.hadith))),
+  ...(a.others ?? []).map((o, i) => row(`Мазхабы ${i + 1}`, o.topic, o.says.map(s => p(`${s.schools.map(k => w.wiki.schools[k]).join(', ')}:`, s.text)).join(''), o.sources)),
+]
+const lesson = (l: {cards: Card[]; questions: Question[]}) => [...l.cards.map(card), ...l.questions.map(question)]
+const answer = (w = t) => (a: Answer, i: number) => row(`Ответ ${i + 1}`, a.q, (a.verdict ? p('Итог:', w.ramadan.verdicts[a.verdict]) : '') + p('', a.short) + p('', a.body), a.sources)
 
+const turn = (s: PrayerStep, i: number) => row(`Шаг ${i + 1}`, `${s.title}, ракаат ${s.rakat}${s.repeat > 1 ? `, ${s.repeat} раза` : ''}`, ar(mushaf(s.arabic)) + p('Произношение:', s.translit) + p('Перевод:', s.translation) + p('Что делать:', s.note) + sex(s.bySex), s.sources)
 // одинаковые шаги разных намазов показаны полностью один раз
-const shown = new Map<string, string>()
+const shown = new Map<string, string>(), sameKey = ({id: _, rakat: __, ...same}: PrayerStep) => JSON.stringify(same)
 const step = (name: string) => (s: PrayerStep, i: number) => {
-  const {id, rakat, ...same} = s, key = JSON.stringify(same), first = shown.get(key), n = `Шаг ${i + 1}`
-  if (first) return `<p class="same">${n}. ${esc(s.title)}, ракаат ${rakat}: то же, что «${esc(first)}».</p>`
-  shown.set(key, `${name}, шаг ${i + 1}`)
-  return row(n, `${s.title}, ракаат ${rakat}${s.repeat > 1 ? `, ${s.repeat} раза` : ''}`, ar(mushaf(s.arabic)) + p('Произношение:', s.translit) + p('Перевод:', s.translation) + p('Что делать:', s.note) + sex(s.bySex), s.sources)
+  const first = shown.get(sameKey(s))
+  if (first) return `<p class="same">Шаг ${i + 1}. ${esc(s.title)}, ракаат ${s.rakat}: то же, что «${esc(first)}».</p>`
+  shown.set(sameKey(s), `${name}, шаг ${i + 1}`)
+  return sheet([turn(s, i)])
 }
 // дуа стоит на нескольких полках: целиком показано один раз, дальше только повод и число
 const seen = new Map<string, string>()
@@ -169,38 +180,50 @@ const said1 = (group: DuaGroup) => (d: OnShelf<Dua>, i: number) => {
   const n = `Дуа ${i + 1}`, times = d.repeat ? `, говорят ${d.repeat} ${d.repeat % 10 > 1 && d.repeat % 10 < 5 ? 'раза' : 'раз'}` : '', first = seen.get(d.id)
   if (first) return `<p class="same">${n}. ${esc(d.title)}${times}: слова те же, что «${esc(first)}». ${esc(d.when)}</p>`
   seen.set(d.id, `${t.dua.groups[group]}, дуа ${i + 1}`)
-  return row(n, d.title + times, p('', d.when) + ar(mushaf(d.arabic)) + p('Произношение:', d.translit) + p('Перевод:', d.translation) + p('Пояснение:', d.note), d.sources)
+  return sheet([{...words(d), n, title: d.title + times, body: p('', d.when) + sayings(d)}])
 }
+const sayings = (d: Pick<Dua, 'arabic' | 'translit' | 'translation' | 'note'>) => ar(mushaf(d.arabic)) + p('Произношение:', d.translit) + p('Перевод:', d.translation) + p('Пояснение:', d.note)
+/** Дуа один раз, со всеми поводами. */
+const words = (d: Dua) => row('Дуа', d.title, p('', d.when) + d.places.map(x => p('На другой полке:', x.when)).join('') + sayings(d), d.sources)
 /** Правила, по которым считает страница «Закят»: и слова, и числа. */
-const rules = () => {
-  const {nisab, fields, skip, year, herd, give} = zakat!, {sheep, cattle, camels} = herd
+const rules = (zakat: Zakat, w = t): Row[] => {
+  const {nisab, fields, skip, year, herd, give} = zakat, {sheep, cattle, camels} = herd
   return [
-    row('Правило 1', t.zakat.what, p('', nisab.text) + p('Числа в расчёте:', `золото ${nisab.gold} г, серебро ${nisab.silver} г, проба для денег ${nisab.fineness}, отдают одну часть из ${nisab.part}`), nisab.sources),
+    row('Правило 1', w.zakat.what, p('', nisab.text) + p('Числа в расчёте:', `золото ${nisab.gold} г, серебро ${nisab.silver} г, проба для денег ${nisab.fineness}, отдают одну часть из ${nisab.part}`), nisab.sources),
     ...fields.map((f, i) => row(`Поле ${i + 1}`, f.title, p('', f.hint), f.sources)),
     row('Правило 2', skip.title, list('ul', skip.points), skip.sources),
-    row('Правило 3', t.zakat.when, p('', year.text), year.sources),
-    row('Правило 4', t.zakat.herd, p('', herd.text) + p('Овцы и козы:', `${sheep.note} ${sheep.rows.map(([from, n]) => `от ${from}: ${n}`).join(', ')}, дальше ещё одна за каждые ${sheep.step}`)
+    row('Правило 3', w.zakat.when, p('', year.text), year.sources),
+    row('Правило 4', w.zakat.herd, p('', herd.text) + p('Овцы и козы:', `${sheep.note} ${sheep.rows.map(([from, n]) => `от ${from}: ${n}`).join(', ')}, дальше ещё одна за каждые ${sheep.step}`)
       + p('Коровы:', `${cattle.note} За каждые ${cattle.one}: «${cattle.names[0]}», за каждые ${cattle.two}: «${cattle.names[1]}»`) + p('Лошади:', herd.horses) + p('Верблюды:', `${camels.rows.map(([from, what]) => `от ${from}: ${what.toLowerCase()}`).join(', ')}. ${camels.over}`) + p('Деньгами:', herd.pay), herd.sources),
-    row('Правило 5', t.zakat.to, p(`${t.zakat.yes}:`, give.yes.join('; ')) + p(`${t.zakat.no}:`, give.no.join('; ')) + p(`${t.zakat.how}:`, give.how.join(' ')), give.sources),
-  ].join('')
+    row('Правило 5', w.zakat.to, p(`${w.zakat.yes}:`, give.yes.join('; ')) + p(`${w.zakat.no}:`, give.no.join('; ')) + p(`${w.zakat.how}:`, give.how.join(' ')), give.sources),
+  ]
 }
+/** Каждый шаг намаза один раз: одинаковые шаги в разных намазах не повторяем. Русский и кыргызский списки идут вровень, потому что повторы ищем по русскому. */
+const once = (list: typeof prayers) => { const met = new Set<string>(); return prayers.flatMap((g, i) => g.steps.flatMap((s, k) => { const key = sameKey(s); if (met.has(key)) return []; met.add(key); const own = list[i]!.steps[k]!; return [{...turn(own, k), n: `${g.title}, шаг ${k + 1}`}] })) }
 const parts: {id: string; title: string; html: string}[] = [
   ...STAGES.flatMap(stage => [
-    ...lessons.filter(l => l.stage === stage).map(l => ({id: l.id, title: `${t.stages[stage]} ${l.order}. ${l.title}`, html: l.cards.map(card).join('') + l.questions.map(question).join('')})),
-    ...stageTests.filter(x => x.stage === stage).map(x => ({id: x.id, title: `Проверка ступени «${t.stages[stage]}»`, html: x.questions.map(question).join('')})),
+    ...lessons.filter(l => l.stage === stage).map(l => ({id: l.id, title: `${t.stages[stage]} ${l.order}. ${l.title}`, html: sheet(lesson(l))})),
+    ...stageTests.filter(x => x.stage === stage).map(x => ({id: x.id, title: `Проверка ступени «${t.stages[stage]}»`, html: sheet(x.questions.map(question))})),
   ]),
   ...prayers.map(g => ({id: `namaz-${g.id}`, title: `${g.title} по шагам`, html: g.steps.map(step(g.title)).join('')})),
-  {id: 'kibla-otvety', title: 'Вопросы о кибле', html: qibla.map((a, i) => row(`Ответ ${i + 1}`, a.q, p('', a.short) + p('', a.body), a.sources)).join('')},
-  {id: 'zakyat-pravila', title: 'Закят: правила расчёта', html: rules()},
-  {id: 'zakyat-otvety', title: 'Вопросы о закяте', html: alms.map((a, i) => row(`Ответ ${i + 1}`, a.q, p('', a.short) + p('', a.body), a.sources)).join('')},
-  ...FAST_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: fast.filter(a => a.group === g).map((a, i) => row(`Ответ ${i + 1}`, a.q, p('Итог:', t.ramadan.verdicts[a.verdict]) + p('', a.short) + p('', a.body), a.sources)).join('')})),
+  {id: 'kibla-otvety', title: 'Вопросы о кибле', html: sheet(qibla.map(answer()))},
+  {id: 'zakyat-pravila', title: 'Закят: правила расчёта', html: sheet(rules(zakat!))},
+  {id: 'zakyat-otvety', title: 'Вопросы о закяте', html: sheet(alms.map(answer()))},
+  ...FAST_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: sheet(fast.filter(a => a.group === g).map(answer()))})),
   ...shelves(duas).map(({group}) => ({id: `dua-${group}`, title: `Дуа: ${t.dua.groups[group].toLowerCase()}`, html: shelf(duas, group).map(said1(group)).join('')})),
-  ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: article(a)})),
-  // перевод уроков: у него своя отметка, поэтому он показан отдельно и целиком
+  ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: sheet(article(a))})),
+  // у перевода своя отметка, поэтому он показан отдельно и целиком
   ...STAGES.flatMap(stage => [
-    ...ky.lessons.filter(l => l.stage === stage).map(l => ({id: `ky-${l.id}`, title: `Кыргызский перевод. ${t.stages[stage]} ${l.order}. ${l.title}`, html: l.cards.map(card).join('') + l.questions.map(question).join('')})),
-    ...ky.tests.filter(x => x.stage === stage).map(x => ({id: `ky-${x.id}`, title: `Кыргызский перевод. Проверка ступени «${t.stages[stage]}»`, html: x.questions.map(question).join('')})),
+    ...ky.lessons.flatMap((l, i) => (l.stage === stage ? [{id: `ky-${l.id}`, title: `Кыргызский перевод. ${t.stages[stage]} ${l.order}. ${l.title}`, html: twins(lesson(l), lesson(lessons[i]!))}] : [])),
+    ...ky.tests.flatMap((x, i) => (x.stage === stage ? [{id: `ky-${x.id}`, title: `Кыргызский перевод. Проверка ступени «${t.stages[stage]}»`, html: twins(x.questions.map(question), stageTests[i]!.questions.map(question))}] : [])),
   ]),
+  {id: 'ky-namaz', title: 'Кыргызский перевод. Шаги намаза', html: twins(once(ky.guides), once(prayers))},
+  {id: 'ky-kibla', title: 'Кыргызский перевод. Вопросы о кибле', html: twins(ky.answers.filter(a => a.group === 'qibla').map(answer(tk)), qibla.map(answer()))},
+  {id: 'ky-zakyat-pravila', title: 'Кыргызский перевод. Закят: правила расчёта', html: twins(rules(ky.zakat!, tk), rules(zakat!))},
+  {id: 'ky-zakyat', title: 'Кыргызский перевод. Вопросы о закяте', html: twins(ky.answers.filter(a => a.group === 'zakat').map(answer(tk)), alms.map(answer()))},
+  {id: 'ky-post', title: 'Кыргызский перевод. Что можно в пост', html: twins(kyFast.map(answer(tk)), fast.map(answer()))},
+  {id: 'ky-dua', title: 'Кыргызский перевод. Дуа и зикр', html: twins(ky.duas.map(words), duas.map(words))},
+  ...ky.articles.map((a, i) => ({id: `ky-statya-${a.id}`, title: `Кыргызский перевод. Статья «${a.title}»`, html: twins(article(a, tk), article(articles[i]!))})),
 ]
 const quran = loadQuran('preview')!
 const stills = GROUPS.map(g => `<figure>${renderToStaticMarkup(createElement(Still, {group: g}))}<figcaption>Полка «${esc(t.wiki.groups[g])}»</figcaption></figure>`).join('')

@@ -8,6 +8,8 @@ import handler from 'serve-handler'
 import {saved, seed} from './helpers'
 
 test.use({serviceWorkers: 'allow'})
+// в каждом тесте на устройство сначала ложится весь сайт
+test.describe.configure({timeout: 60_000})
 const API = 'https://api.muftyat.kz/**'
 const timetable = (c: BrowserContext) => c.route(API, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: readFileSync(`tests/fixtures/almaty-${r.request().url().includes('/2027/') ? 2027 : 2026}.json`, 'utf8')}))
 /** Сайт целиком лежит на устройстве. */

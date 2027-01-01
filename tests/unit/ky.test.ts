@@ -24,11 +24,15 @@ function leaves(tree: Tree, path = ''): [string, string][] {
 test('в кыргызском словаре те же ключи, что в русском, и ни одной пустой надписи', () => {
   const own = leaves(ky as unknown as Tree), base = leaves(ru as unknown as Tree)
   expect(own.map(([k]) => k)).toEqual(base.map(([k]) => k))
-  for (const [k, v] of own) if (k !== 'lang.note') { expect(v.trim(), k).not.toBe(''); expect(v, k).not.toMatch(/undefined|NaN|\[object/) }
+  for (const [k, v] of own) { expect(v.trim(), k).not.toBe(''); expect(v, k).not.toMatch(/undefined|NaN|\[object/) }
 })
-test('в русской сборке пометки о языке уроков нет, в кыргызской есть', () => {
-  expect(ru.lang.note).toBe('')
-  expect(ky.lang.note).toContain('орус тилинде')
+test('кыргызская сборка больше не отсылает к русскому: все тексты переведены, искать можно по-кыргызски', () => {
+  // города в списке и правда записаны по-русски и латиницей
+  const own = leaves(ky as unknown as Tree).filter(([k]) => !k.startsWith('place.') && !k.startsWith('times.city.') && !k.startsWith('city.'))
+  expect(own.filter(([, v]) => /орусча|орус тилинде/.test(v))).toEqual([])
+  const examples = leaves(ky as unknown as Tree).filter(([k]) => k.endsWith('.example'))
+  expect(examples.length).toBeGreaterThan(2)
+  for (const [k, v] of examples) expect(v, k).not.toMatch(/вуду|свинина|дорога|болезнь|жвачка/)
 })
 test('кыргызские числа со словом не склоняются, стороны света составные', () => {
   expect(ky.progress.days(1)).toBe('1 күн')

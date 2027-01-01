@@ -8,7 +8,7 @@ import {articleSources, Review, type Answer, type Article, type Dua, type Lesson
 
 /** Ставит отметку имама. Запускает только человек, после ответа имама. Возвращает изменённый файл. */
 export function approve(root: string, id: string, by: string, date: string): string {
-  // у перевода уроков и проверок своя отметка: «ky:intro-01»
+  // у перевода своя отметка: «ky:intro-01»
   const [lang, own] = /^ky:/.test(id) ? ['ky' as const, id.slice(3)] : ['ru' as const, id]
   const {entries, assets, lessons, tests, guides, articles, answers, duas, zakat, hashes, books} = loadContent('preview', root, lang)
   const save = (file: string, data: unknown) => writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
@@ -28,7 +28,7 @@ export function approve(root: string, id: string, by: string, date: string): str
     save('assets.json', all.map(a => (a.id === id ? {...a, review} : a)))
     return 'assets.json'
   }
-  const entry = entries.find(e => e.id === own && (lang === 'ru' || e.file.startsWith(`${lang}/`)))
+  const entry = entries.find(e => e.id === own)
   if (!entry) throw new Error(`Нет текста или рисунка с номером «${id}»`)
   const waiting = new Set(books.filter(b => b.status === 'awaiting').map(b => b.id))
   const items: Marked<Lesson | StageTest | PrayerGuide | Article | Answer | Dua | Zakat>[] = [...lessons, ...tests, ...guides, ...articles, ...answers, ...duas, ...(zakat ? [zakat] : [])]

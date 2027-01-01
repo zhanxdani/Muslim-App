@@ -4,24 +4,16 @@ import {expect, test} from '@playwright/test'
 import {yearFrom} from '../../gate/times-kg'
 import {saved, seed} from './helpers'
 
-const NOTE = 'Сабактар кыргыз тилинде. Макалалар, жооптор жана дубалардын түшүндүрмөлөрү азырынча орус тилинде, кыргызча котормосу даярдалып жатат.'
-
-test('кыргызская главная: меню и надписи на кыргызском, честная пометка о языке уроков', async ({page}) => {
+test('кыргызская главная: меню и надписи на кыргызском, и ни слова о непереведённом', async ({page}) => {
   await seed(page, {})
   await page.goto('/ky/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ky')
   const menu = page.getByRole('navigation', {name: 'Башкы меню'})
   for (const name of ['Жол', 'Намаз', 'Куран', 'Убакыт', 'Макала', 'Профиль']) await expect(menu.getByRole('link', {name, exact: true})).toBeVisible()
-  await expect(page.getByText(NOTE)).toBeVisible()
+  await expect(page.getByText(/орус тилинде/)).toHaveCount(0)
   await menu.getByRole('link', {name: 'Намаз', exact: true}).click()
   await expect(page).toHaveURL('/ky/namaz/')
   await expect(page.getByRole('heading', {level: 1, name: 'Намаз кадам-кадам'})).toBeVisible()
-})
-test('на русской главной пометки о языке нет', async ({page}) => {
-  await seed(page, {})
-  await page.goto('/')
-  await expect(page.getByRole('navigation', {name: 'Главное меню'})).toBeVisible()
-  await expect(page.getByText(NOTE)).toHaveCount(0)
 })
 test('язык меняется в профиле, остаётся на той же странице и помнится', async ({page}) => {
   await seed(page, {xp: 20})
@@ -129,3 +121,12 @@ test('рамадан на кыргызском: дни и месяц напис�
   await expect(page.locator('main')).toContainText('февраль')
   await expect(page.locator('main')).not.toContainText(/February|Monday|февраля/)
 })
+for (const [url, lang] of [['/', 'ru'], ['/ky/', 'ky']] as const) for (const width of [340, 390, 430])
+  test(`счётчик уроков не прячется под подсказкой у первого урока: ${lang}, ${width}`, async ({page}) => {
+    await page.setViewportSize({width, height: 800})
+    await seed(page, {lang})
+    await page.goto(url)
+    const count = (await page.locator('.stage-head p').first().boundingBox())!, tag = (await page.locator('.dot .tag').first().boundingBox())!
+    const words = await page.locator('.stage-head p').first().evaluate(p => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().right })
+    expect(words < tag.x || count.y + count.height < tag.y, JSON.stringify({count, tag})).toBe(true)
+  })

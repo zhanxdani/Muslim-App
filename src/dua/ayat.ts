@@ -3,6 +3,8 @@ import type {Dua} from '@/content/schema'
 
 /** Эти знаки есть только в тексте мусхафа, в обычных словах дуа их нет. */
 const SIGNS = /[\u0671\u06e1\u0670\u08f0-\u08f2\u0657\u065e]/
+/** Перевод без номеров сносок: сами сноски стоят в разделе «Коран». */
+export const plainSense = (s: string) => s.replace(/\s?\[\d+\]/g, '')
 /** Строки из Корана должны быть частью названных аятов, а перевод частью перевода этих аятов. Возвращает то, что не сошлось. */
 export function quranErrors(d: Pick<Dua, 'id' | 'arabic' | 'translation' | 'sources'>, quran: Quran): string[] {
   const whole = d.sources[0]!.kind === 'quran', lines = d.arabic.split('\n'), sense = d.translation.split('\n')
@@ -17,6 +19,6 @@ export function quranErrors(d: Pick<Dua, 'id' | 'arabic' | 'translation' | 'sour
     const merged = `${line[0]}\u0651${line.slice(1)}`, of = ayat.filter(([arabic]) => arabic.includes(line) || arabic.includes(merged))
     if (!of.length) return [`${d.id}: строки нет в аяте: ${line}`]
     const said = sense.length === lines.length ? [sense[i]!] : sense
-    return of.some(([, tr]) => said.some(x => tr.includes(x))) ? [] : [`${d.id}: перевод не из аята: ${said.join(' / ')}`]
+    return of.some(([, tr]) => said.some(x => tr.includes(x) || plainSense(tr).includes(x))) ? [] : [`${d.id}: перевод не из аята: ${said.join(' / ')}`]
   })
 }

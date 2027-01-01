@@ -46,6 +46,12 @@ test('строка мусхафа должна быть частью назва�
   expect(said[1]).toBe('\u0651')
   expect(quranErrors(Dua.parse({...ok, arabic: said[0] + said.slice(2)}), quran)).toEqual([])
   expect(quranErrors(Dua.parse({...ok, arabic: said.replace(/\u0651/g, '')}), quran)).toHaveLength(1)
+  // сноски переводчика стоят в разделе «Коран»; у дуа их нет, поэтому нет и номера сноски. Слова при этом те же
+  const ky = loadQuran('preview', undefined, 'ky')!, [line, sense] = ky.packs.get(ky.suras[113]!.pack)![114]![3]!
+  expect(sense).toContain('[1]')
+  const nas = {...dua(), arabic: line, sources: [{kind: 'quran' as const, sura: 114, aya: '4'}]}
+  expect(quranErrors(Dua.parse({...nas, translation: sense.replace('[1]', '')}), ky)).toEqual([])
+  expect(quranErrors(Dua.parse({...nas, translation: sense.replace('[1]', ' эң')}), ky)).toHaveLength(1)
   // обычные слова хадиса с Кораном не сверяются
   expect(quranErrors(Dua.parse({...dua(), sources: [{kind: 'hadith', collection: 'Сунан Абу Дауда', number: '2357'}]}), quran)).toEqual([])
 })

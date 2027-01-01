@@ -27,7 +27,7 @@ test('в открытой сборке нет ни строки без отме�
   for (const [name, item] of secret) {
     const seen = [...new Set(shown(item))], all = [...new Set([...pieces(item), ...seen])]
     // короткий ответ о посте и дуа в одно слово: хотя бы повод, пояснение и название источника
-    expect(seen.length, name).toBeGreaterThan(/^content\/(answers|duas)/.test(name) ? 2 : 5)
+    expect(seen.length, name).toBeGreaterThan(/^content\/(ky\/)?(answers|duas)/.test(name) ? 2 : 5)
     // тот же поиск обязан находить эти строки в закрытой сборке, иначе он ничего не доказывает
     expect(seen.filter(p => !closed.some(([, text]) => text.includes(p))), `${name}: не нашлось в закрытой сборке`).toEqual([])
     expect(all.filter(p => !own.includes(p) && open.some(([, text]) => text.includes(p))), `${name}: попало в открытую сборку`).toEqual([])
