@@ -8,13 +8,13 @@ import {t as ky} from '@/i18n/ky'
 import {t as ru} from '@/i18n/ru'
 import {bootScript} from '@/progress/boot'
 
-type Tree = {[key: string]: Tree | string | string[] | ((...a: never[]) => string)}
+type Tree = {[key: string]: Tree | string | (string | string[])[] | ((...a: never[]) => string)}
 /** Все концы словаря: строки как есть, функции вызваны с пробными значениями. */
 function leaves(tree: Tree, path = ''): [string, string][] {
   return Object.entries(tree).flatMap(([k, v]): [string, string][] => {
     const at = path ? `${path}.${k}` : k
     if (typeof v === 'string') return [[at, v]]
-    if (Array.isArray(v)) return v.map((s, i) => [`${at}.${i}`, s])
+    if (Array.isArray(v)) return v.flatMap((s, i): [string, string][] => (Array.isArray(s) ? s.map((x, j) => [`${at}.${i}.${j}`, x]) : [[`${at}.${i}`, s]]))
     if (typeof v !== 'function') return leaves(v, at)
     const args = at === 'qibla.side' || at === 'qibla.from' || at === 'qibla.dial' ? ['wsw', 255] : /date|checked|last$|^dates\.(dayMonth|parts|weekday)/.test(at) ? ['2026-12-21', '2026-12-21'] : at.endsWith('pose') ? ['Кыям', 'male'] : /^zakat\.(sum|exact)$/.test(at) ? [3, 'kgs'] : at.endsWith('facts') ? [7, 'mecca'] : [3, 5, 7]
     return [[at, String((v as (...a: unknown[]) => unknown)(...args))]]
@@ -27,8 +27,8 @@ test('в кыргызском словаре те же ключи, что в р�
   for (const [k, v] of own) { expect(v.trim(), k).not.toBe(''); expect(v, k).not.toMatch(/undefined|NaN|\[object/) }
 })
 test('кыргызская сборка больше не отсылает к русскому: все тексты переведены, искать можно по-кыргызски', () => {
-  // города в списке и правда записаны по-русски и латиницей
-  const own = leaves(ky as unknown as Tree).filter(([k]) => !k.startsWith('place.') && !k.startsWith('times.city.') && !k.startsWith('city.'))
+  // города в списке и правда записаны по-русски и латиницей, а кнопки телефона там, где он сам по-русски
+  const own = leaves(ky as unknown as Tree).filter(([k]) => !k.startsWith('place.') && !k.startsWith('times.city.') && !k.startsWith('city.') && !k.startsWith('install.'))
   expect(own.filter(([, v]) => /орусча|орус тилинде/.test(v))).toEqual([])
   const examples = leaves(ky as unknown as Tree).filter(([k]) => k.endsWith('.example'))
   expect(examples.length).toBeGreaterThan(2)

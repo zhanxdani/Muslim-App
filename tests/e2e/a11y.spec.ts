@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import {expect, test, type Page} from '@playwright/test'
-import {LOOKS, seed} from './helpers'
+import {LOOKS, OFFER, seed} from './helpers'
 
 test.use({timezoneId: 'Asia/Bishkek'})
 
@@ -34,6 +34,9 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] 
   ['кибла, круг повёрнут рукой', '/kibla/', async p => { await p.getByRole('button', {name: 'Повернуть круг вправо'}).click(); await p.getByRole('button', {name: 'Вернуть север наверх'}).waitFor() }],
   ['кибла с компасом', '/kibla/', async p => { await p.locator('.dial').waitFor(); await p.evaluate(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), {alpha: 30, beta: 3, gamma: 2, absolute: true}))); await p.getByText(/^Повернитесь/).first().waitFor() }],
   ['закят', '/zakyat/'],
+  ['установка, iPhone', '/ustanovka/', async p => { await p.getByRole('radio', {name: 'iPhone'}).check(); await p.getByText('Как убрать приложение').click() }],
+  ['установка, Android', '/ustanovka/', async p => { await p.evaluate(OFFER); await p.getByRole('radio', {name: 'Android'}).check(); await expect(p.getByRole('button', {name: 'Установить'})).toBeVisible() }],
+  ['установка, компьютер', '/ustanovka/'],
   ['вблизи', '/vblizi/', p => p.locator('.stage[data-state=live]').waitFor()], ['вблизи, луна', '/vblizi/#moon', p => p.locator('.stage[data-state=live]').waitFor()], ['статья с моделью', '/enciklopediya/hadzh/', p => p.locator('.stage[data-state=live]').waitFor()],
   ['закят с итогом', '/zakyat/', async p => {
     await p.getByLabel('Деньги', {exact: true}).fill('4200000'); await p.getByLabel('Золото, граммов').fill('20'); await p.getByRole('button', {name: 'Добавить другую пробу'}).first().click()

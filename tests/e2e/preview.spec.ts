@@ -88,6 +88,7 @@ test('открытый сайт без проверенных текстов ч�
 test('имя и значок приложения берутся из настроек', async ({request}) => {
   const m = await (await request.get('/manifest.webmanifest')).json()
   expect(m).toMatchObject({name: config.name, short_name: config.name, lang: 'ru', start_url: '/', display: 'standalone'})
+  for (const s of [...m.screenshots, ...m.shortcuts.flatMap((x: {icons: {src: string}[]}) => x.icons)]) expect((await request.get(s.src)).ok(), s.src).toBe(true)
   for (const icon of m.icons) {
     const r = await request.get(icon.src)
     expect(r.ok(), icon.src).toBe(true)

@@ -9,11 +9,13 @@ import '@/ui/looks.css'
 import '@/ui/qibla/qibla.css'
 import '@/ui/zakat/zakat.css'
 import '@/ui/stage/stage.css'
+import '@/ui/install/install.css'
 import {config} from '@/config'
 import {BASE, LANG} from '@/i18n/lang'
 import {bootScript} from '@/progress/boot'
 import {BackInPlace} from '@/ui/BackInPlace'
 import {Offline} from '@/ui/Offline'
+import {TopBar} from '@/ui/TopBar'
 import {Shapes} from '@/ui/scene/Shapes'
 
 export const metadata: Metadata = {
@@ -30,7 +32,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang={LANG} data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body><Shapes />{children}<BackInPlace /><Offline /></body>
+      <body><Shapes />{children}<BackInPlace /><TopBar /><Offline /></body>
     </html>
   )
 }

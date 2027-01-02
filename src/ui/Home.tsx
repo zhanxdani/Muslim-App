@@ -17,6 +17,7 @@ import {useSky} from './scene/useSky'
 import {Edge, Stages} from './Stages'
 import {GoalBar, Stats} from './Tally'
 import {TimesBoard, TimesChip} from './Times'
+import {InstallStrip} from './install/InstallStrip'
 import {LearnStrip, type DoorSura} from './learn/LearnDoor'
 import {useTimes} from './useTimes'
 import {ZakatStrip} from './zakat/ZakatStrip'
@@ -57,7 +58,7 @@ export function Home({lessons, tests, cub, duas, zakat, learn = []}: {lessons: L
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
-      <div className="strips"><CityAsk times={times} /><LearnStrip suras={learn} />{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
+      <div className="strips"><CityAsk times={times} /><InstallStrip /><LearnStrip suras={learn} />{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
       <Stages stages={open} lessons={lessons} tests={tests} p={p} next={next?.id} ready={ready} />
       {later.length > 0 && <section aria-labelledby="soon" className="world" data-stage="soon">
         <Edge />

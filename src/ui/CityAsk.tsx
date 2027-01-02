@@ -10,14 +10,14 @@ import {chooseCity, type Times} from './useTimes'
 const ASKED = 'put.city-asked'
 /** Спросили один раз и получили ответ, хотя бы «не сейчас»: больше сами не спрашиваем. */
 export const cityAsked = () => { try { localStorage.setItem(ASKED, '1') } catch { /* спросим ещё раз в другой раз */ } }
-const wasAsked = () => { try { return localStorage.getItem(ASKED) !== null } catch { return false } }
+export const cityWasAsked = () => { try { return localStorage.getItem(ASKED) !== null } catch { return false } }
 
 const Go = () => <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
 /** Вопрос о городе для тех, у кого первого запуска не было: вошли в аккаунт с нового телефона. Город с аккаунтом не переезжает, он остаётся на устройстве. */
 export function CityAsk({times}: {times: Times}) {
   const [{cityId}] = useProgress(), ready = useReady(), zone = useClockZone(), [show, setShow] = useState<'ask' | 'done' | null>(null), [mine, setMine] = useState<City | null>(null), done = useRef<HTMLAnchorElement>(null)
   const ask = show === 'ask' && cityId === null, guess = mine ?? guessCity(zone)
-  useLayoutEffect(() => { if (ready && !wasAsked()) setShow('ask') }, [ready])
+  useLayoutEffect(() => { if (ready && !cityWasAsked()) setShow('ask') }, [ready])
   // город другой страны есть только в большом списке: он нужен лишь тому, у кого правда спрашиваем
   useEffect(() => { let left = false; if (ask && zone && !guessCity(zone)) loadCities().then(all => { if (!left) setMine(guessCity(zone, all)) }, () => { /* предложим выбрать самому */ }); return () => { left = true } }, [ask, zone])
   useEffect(() => { if (show === 'done') done.current?.focus() }, [show])

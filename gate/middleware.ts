@@ -48,7 +48,7 @@ function still(guests: Guests, id: string, now: number) {
 }
 
 /** Религиозных текстов здесь нет, а браузер просит эти файлы без отметки о входе. Просьбу о доступе шлёт тот, у кого доступа ещё нет, а нажатия владельца — Telegram. */
-const OPEN = /^\/((ky\/)?(manifest\.webmanifest|robots\.txt|(apple-)?icon(-\w+)?\.(png|svg))|api\/(access|telegram)\/?)$/
+const OPEN = /^\/((ky\/)?(manifest\.webmanifest|robots\.txt|(apple-)?icon(-\w+)?\.(png|svg)|app-(ru|ky)-\w+\.jpg)|api\/(access|telegram)\/?)$/
 const enter = (url: URL, name: string, mark: string) => new Response(null, {status: 303, headers: {location: url.href, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'set-cookie': `${name}=${mark}; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax`}})
 /** Телефон сам ставит в имени большую букву и пробел в конце. */
 const tidy = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()

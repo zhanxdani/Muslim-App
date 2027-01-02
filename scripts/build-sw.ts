@@ -6,7 +6,7 @@ const {count, size, warnings} = await generateSW({
   globDirectory: dir,
   globPatterns: ['**/*.{html,js,css,woff2,txt,svg,png,json,webmanifest}'],
   // начертания для языков, которых на сайте нет
-  globIgnores: ['**/*-{vietnamese,math,symbols,devanagari}-*', 'robots.txt', 'sw.js'],
+  globIgnores: ['**/*-{vietnamese,math,symbols,devanagari}-*', 'robots.txt', 'sw.js', 'app-*.jpg', 'icon-{times,prayer,quran,dua}.png'],
   swDest: `${dir}/sw.js`,
   inlineWorkboxRuntime: true,
   sourcemap: false,

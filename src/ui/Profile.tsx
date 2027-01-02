@@ -8,6 +8,7 @@ import {streak} from '@/progress/streak'
 import {useToday} from '@/progress/useToday'
 import {SexSwitch} from './BySexText'
 import {AccountCard} from './AccountCard'
+import {InstallCard} from './install/InstallStrip'
 import {Choice} from './Choice'
 import {LookSwitch} from './LookSwitch'
 import {Medals} from './Medal'
@@ -80,7 +81,7 @@ export function Profile() {
   return (
     <>
       <SkyBand shared className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} /></div></SkyBand>
-      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><div className="card looks" data-wait={wait}><LookSwitch /><SizeSwitch /><SexSwitch /><LangSwitch /></div><Transfer /></div></div>
+      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><InstallCard /><div className="card looks" data-wait={wait}><LookSwitch /><SizeSwitch /><SexSwitch /><LangSwitch /></div><Transfer /></div></div>
     </>
   )
 }

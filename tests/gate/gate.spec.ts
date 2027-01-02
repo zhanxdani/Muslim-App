@@ -11,7 +11,7 @@ test('без кода не открывается ни один файл сай�
     await Promise.all(files.slice(i, i + 20).map(async f => { const r = await request.get(encodeURI(f)); if (r.ok()) seen.push(f) }))
   }
   // значок и описание приложения, свои у каждого языка: браузер просит их без отметки о входе, религиозных текстов в них нет
-  const open = ['/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt']
+  const open = [...['ru', 'ky'].flatMap(l => ['times', 'qibla', 'me', 'wide'].map(x => `/app-${l}-${x}.jpg`)), ...['times', 'quran', 'prayer', 'dua'].map(x => `/icon-${x}.png`), '/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt']
   expect(seen.sort()).toEqual([...open, ...open.map(f => `/ky${f}`)].sort())
 })
 test('ссылка из приглашения: вход, урок, потом работа без сети', async ({page, context}) => {

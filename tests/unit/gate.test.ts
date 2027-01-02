@@ -54,7 +54,10 @@ test('поисковики не запоминают ни вход, ни стр�
   expect(door.headers.get('cache-control')).toBe('no-store')
 })
 test('значок и описание приложения открыты: браузер просит их без отметки о входе', async () => {
-  for (const path of ['/ky/manifest.webmanifest', '/ky/icon-192.png', '/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png']) expect(passed(await ask(path)), path).toBe(true)
+  for (const path of ['/ky/manifest.webmanifest', '/ky/icon-192.png', '/manifest.webmanifest', '/robots.txt', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/apple-icon.png', '/icon-times.png', '/app-ru-times.jpg', '/ky/app-ky-qibla.jpg']) expect(passed(await ask(path)), path).toBe(true)
+})
+test('картинки для окна установки открыты, а всё похожее на них нет', async () => {
+  for (const path of ['/app-ru-times.jpg/urok/', '/app-ru-times.html', '/app-.jpg', '/urok/app-ru-times.jpg', '/app-ru-times.jpg.txt']) expect(passed(await ask(path)), path).toBe(false)
 })
 test('адрес с двумя косыми чертами не уводит на чужой сайт', async () => {
   expect((await ask('//evil.example/?kod=4821739056')).headers.get('location')).toMatch(/^https:\/\/put\.example\//)
