@@ -476,7 +476,7 @@ h2[tabindex]:focus{outline:none}
 @media(max-width:719px){.go-on .btn{justify-self:stretch}}
 @media(min-width:720px){.suras{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:repeat(2,1fr);gap:22px 40px}.about>:is(.draft,.small){grid-column:1/-1}}
 @media(min-width:900px){
-  .quran{grid-template-columns:7fr 5fr;gap:24px;margin-top:-150px;padding-bottom:72px}.quran>:is(.find,.suras,.about){grid-column:1/-1}
+  .quran{grid-template-columns:7fr 5fr;gap:24px;margin-top:-150px;padding-bottom:72px}.quran>:is(.find,.suras,.about,.folio-strip){grid-column:1/-1}
   .go-on{padding:58px 48px}.go-on h2{font-size:2.6rem}.go-on .title{font-size:4.6rem}.saved{padding:28px}.find{max-width:640px}
 }
 
@@ -671,6 +671,38 @@ h2[tabindex]:focus{outline:none}
   .stones a{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;align-content:start;padding-inline:4px}.stones b{font-size:1.35rem;text-wrap:balance}.stones .small{display:none}.stones .stone{--stone-size:88px}
   .cord{display:block;position:absolute;left:0;top:44px;width:100%;height:64px;overflow:visible}.cord path{fill:none;stroke:#7a4a2a;stroke-width:2.500;vector-effect:non-scaling-stroke}[data-look=calm] .cord path{stroke:#a98a6a}
   .view>.sky .beads{--hang:46%;--sag:.0009}.dua-strip{padding:14px 26px;gap:22px}.dua-strip b{font-size:1.6rem}.strips{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
+}
+/* Учить наизусть: лазоревые листы с золотой шамсой, закрытые слова под изразцами */
+:root{--gilt-lit:#ffe7a3;--girih:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 2l2.600 6.400L20 11l-6.400 2.600L11 20l-2.600-6.400L2 11l6.400-2.600z' fill='none' stroke='%23f2c24f' stroke-opacity='.75' stroke-width='1.300'/%3E%3C/svg%3E")}
+:root[data-look=calm]{--gilt-lit:#ecd3a0;--girih:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 2l2.600 6.400L20 11l-6.400 2.600L11 20l-2.600-6.400L2 11l6.400-2.600z' fill='none' stroke='%23d3ac5f' stroke-opacity='.6' stroke-width='1.300'/%3E%3C/svg%3E")}
+.shamsa{display:block;overflow:visible}.shamsa .rays{stroke:var(--gilt);stroke-width:1.600;stroke-linecap:round;opacity:.55}.shamsa .hoop{fill:none;stroke:var(--gilt);stroke-width:1.200;opacity:.5}
+.leaf-empty{fill:#ffffff14;stroke:var(--gilt);stroke-opacity:.6;stroke-width:1.400}.leaf-gold{opacity:0;transform:scale(.2);transform-origin:0 -40px;transition:opacity .35s,transform .7s cubic-bezier(.3,1.4,.5,1);transition-delay:calc(var(--i)*90ms)}.petal[data-state=on] .leaf-gold{opacity:1;transform:none}
+.petal[data-state=now] .leaf-empty{stroke:var(--turq);stroke-opacity:1;stroke-width:2.600;fill:#56d3cc33}.vein{fill:none;stroke:var(--lapis-d);stroke-opacity:.45;stroke-width:1.500}.berry{fill:var(--turq)}
+.shamsa .ring{fill:none;stroke:var(--gilt);stroke-width:2.400}.shamsa .thin{stroke-width:1;opacity:.6}.core-text{fill:#fff;font:var(--w) 30px var(--font);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}.core-text[data-long]{font-size:22px}
+.shamsa .tick{fill:none;stroke:var(--gilt-lit);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.shamsa .star{fill:var(--gilt)}.shamsa[data-full] .rays{opacity:1}
+.folio{position:relative;isolation:isolate;color:#fff;background:radial-gradient(120% 130% at 50% 0,var(--lapis),var(--lapis-d) 82%)}.folio::before{content:"";position:absolute;inset:6px;z-index:-1;border:1.500px solid var(--gilt);border-radius:calc(var(--r) - 7px);opacity:.75}.folio :focus-visible,a.folio:focus-visible{outline-color:#fff}
+.folios{display:grid;gap:34px;padding-block:26px 60px}.folios h2{font:400 clamp(1.7rem,1.45rem + 1vw,2.15rem)/1.15 var(--display);margin-bottom:14px}[data-look=calm] .folios h2{font-weight:600;letter-spacing:-.015em}
+.folios>section>ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.folios .folio{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:14px;min-height:116px;padding:14px 20px 14px 16px;border-radius:var(--r);text-decoration:none}
+.folio>span{display:grid;gap:3px;line-height:1.3}.folio .naming{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px}.folio .naming>.arabic{margin-left:auto}.folio b{font:400 1.45rem/1.15 var(--display)}[data-look=calm] .folio b{font-weight:600;font-size:1.25rem}.folio .arabic{color:var(--gilt);font-size:1.8rem;line-height:1.35}
+.told{color:#dfe9f7;font-variant-numeric:tabular-nums}.folio[data-due]::before{border-width:3px;opacity:1}.folio[data-due] .told span{color:var(--gilt-lit);font-weight:700}
+.tips{gap:16px}.tips h2{margin:0}.tips h3{margin-bottom:3px}.tips li p{max-width:66ch}.tips>ul{gap:18px!important}
+@media(hover:hover){a.folio{transition:filter .2s}a.folio:hover{filter:brightness(1.12)}}
+.quran>.folio-strip{width:100%;max-width:none;margin:0}.folio-strip .shamsa{flex:none;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle,var(--lapis),var(--lapis-d));box-shadow:0 0 0 3px var(--lapis-d)}
+.learn{--ar:2.1rem;--ru:1.08rem}.learn[data-size="0"]{--ar:1.8rem;--ru:.98rem}.learn[data-size="2"]{--ar:2.5rem;--ru:1.2rem}.learn[data-size="3"]{--ar:3.1rem;--ru:1.36rem}.learn[data-size="4"]{--ar:3.8rem;--ru:1.56rem}
+.learn{overflow:clip}.learn .view.folio{background:radial-gradient(120% 130% at 50% 0,var(--lapis),var(--lapis-d) 82%);padding:20px}.snug .btn{padding-inline:16px}.emblem{display:flex;align-items:center;justify-content:center;gap:20px}.learn .view .shamsa{flex:none;width:132px}.learn .view .title{color:var(--gilt);font-size:2.3rem;line-height:1.4;margin:0}.learn .view p{margin:0}
+.learn .say h2{font-size:clamp(1.55rem,1.3rem + 1.2vw,2.2rem)}.learn .verse{gap:8px}.learn .verse .arabic{font-size:var(--ar);line-height:1.95}.learn .verse .lines{font-size:var(--ru);line-height:1.7}.learn .end-sign{font-size:.9em}.last{white-space:nowrap}
+.veil{display:inline;position:relative;padding:.02em .1em;border-radius:9px;background:var(--girih) center/22px round,linear-gradient(var(--lapis),var(--lapis-d));box-shadow:inset 0 0 0 1.500px var(--gilt);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,box-shadow .2s}
+button.veil{display:inline-block;font:inherit;line-height:1.35;color:inherit;min-width:44px;vertical-align:baseline}.veil>span{opacity:0}.veil[data-open]{background:color-mix(in srgb,var(--gilt) 26%,transparent);box-shadow:inset 0 -2px 0 var(--gilt)}.veil[data-open]>span{opacity:1;transition:opacity .25s}
+.reads{display:flex;justify-content:center;gap:14px;margin:0}.reads i{width:22px;height:22px;rotate:45deg;border:2px solid var(--brand);border-radius:5px;transition:background .25s,scale .35s cubic-bezier(.3,1.6,.5,1)}.reads i[data-on]{background:var(--brand);scale:1.12}
+.gist{display:grid;gap:4px;padding:12px 16px;border-radius:var(--r-s);background:var(--bg)}.gist p{margin:0}.gist summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;width:max-content}
+.basmala-line{display:grid;gap:2px;text-align:center;color:var(--soft)}.basmala-line .arabic{font-size:calc(var(--ar)*.82);line-height:1.7}.basmala-line p{margin:0}
+.chain{list-style:none;margin:0;padding:0;display:grid;gap:10px}.chain li{display:grid;gap:8px;scroll-margin:90px 0 120px;padding:10px 14px;border-radius:var(--r-s);background:var(--bg)}.chain li:not([data-open]){min-height:54px;align-items:center;background:var(--girih) center/22px round,linear-gradient(90deg,var(--lapis),var(--lapis-d));color:#fff;box-shadow:inset 0 0 0 1.500px var(--gilt)}
+.closed{justify-self:center;padding:3px 16px;border-radius:99px;background:var(--lapis-d);font-weight:700}.chain li[data-next]{box-shadow:inset 0 0 0 3px var(--gilt)!important}.slip{justify-self:start;min-height:44px;padding:4px 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700}.slip[aria-pressed=true]{border-color:var(--no);background:var(--no-bg)}
+@media(prefers-reduced-motion:no-preference){.shamsa[data-full] .rays{transform-origin:0 0;animation:rays 90s linear infinite}.chain li[data-open]{animation:unveil .4s cubic-bezier(.3,.9,.3,1)}@keyframes rays{to{transform:rotate(360deg)}}@keyframes unveil{from{opacity:0;translate:0 8px}}}
+@media(min-width:720px){.folios>section>ul{grid-template-columns:repeat(2,1fr);gap:18px}.tips>ul{gap:22px 44px!important}}
+@media(min-width:900px){
+  .folios{gap:48px;padding-block:40px 90px}.folios .folio{grid-template-columns:112px 1fr;min-height:148px;padding:18px 30px 18px 22px}.folio b{font-size:1.75rem}.folio .arabic{font-size:2.5rem}.tips{padding:34px 40px}
+  .learn .view.folio{padding:40px}.emblem{flex-direction:column;text-align:center;gap:26px;align-self:center;position:sticky;top:110px;bottom:120px}.learn{--ar:2.7rem}.learn[data-size="0"]{--ar:2.2rem}.learn[data-size="2"]{--ar:3.1rem}.learn[data-size="3"]{--ar:3.6rem}.learn .view .shamsa{width:min(300px,86%)}.learn .view .title{font-size:3.2rem;text-align:center}.learn .say{align-content:center}
 }
 /* Большой экран компьютера. Текст и ширина растут вместе с экраном, урок и вопрос стоят посередине, а не островком наверху. */
 @media(min-width:1500px){html{font-size:calc(18px*var(--scale,1))}:root{--max:1340px}}

@@ -4,7 +4,7 @@ import {join, relative} from 'node:path'
 import {z} from 'zod'
 import type {Lang} from '@/i18n/lang'
 import {contentHash, isApproved} from './review'
-import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, Zakat, zakatParts, type Source} from './schema'
+import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Learn, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, Zakat, zakatParts, type Source} from './schema'
 
 export type Mode = 'preview' | 'public'
 export type Marked<T> = T & {approved: boolean}
@@ -78,8 +78,15 @@ export function loadContent(mode: Mode, root = ROOT, lang: Lang = 'ru') {
   const answers = take(Answer, 'answers', a => [a], () => []).sort((a, b) => ANSWER_GROUPS.indexOf(a.group) - ANSWER_GROUPS.indexOf(b.group) || a.order - b.order)
   const duas = take(Dua, 'duas', d => [d], () => [])
   const [zakat] = take(Zakat, 'zakat', zakatParts, () => [])
+  const [learn] = take(Learn, 'learn', l => l.tips, () => [])
+  // слова закрывают парами, арабское вместе с русским: их должно быть поровну
+  for (const s of learn?.suras ?? []) {
+    const ayahs = JSON.parse(readFileSync(join(root, 'quran/text', `${s.n}.json`), 'utf8')) as [string][]
+    const at = ayahs.length === s.words.length ? ayahs.findIndex(([a], i) => a.split(' ').length !== s.words[i]!.length) : ayahs.length
+    if (at >= 0) throw new Error(`${learn!.id}: в суре ${s.n} не сходится число слов или аятов (аят ${at + 1})`)
+  }
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
-  return {lessons, tests, guides, articles, answers, duas, zakat, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
+  return {lessons, tests, guides, articles, answers, duas, zakat, learn, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}

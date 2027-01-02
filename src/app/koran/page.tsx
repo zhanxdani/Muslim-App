@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
 import {config} from '@/config'
+import {siteLearn} from '@/content/learn'
 import {loadQuran} from '@/content/quran'
 import {LANG} from '@/i18n/lang'
 import {t} from '@/i18n/ru'
@@ -13,7 +14,7 @@ export default function QuranPage() {
   return (
     <Shell active="quran">
       <SkyBand shared className="top"><div className="wrap"><h1>{t.quran.title}</h1><p>{t.quran.text}</p></div></SkyBand>
-      {quran ? <SuraList suras={quran.suras} about={quran.about} approved={quran.approved} review={quran.review} /> : <div className="wrap"><p className="card">{t.quran.soon}</p></div>}
+      {quran ? <SuraList suras={quran.suras} about={quran.about} approved={quran.approved} review={quran.review} learn={!!siteLearn()} /> : <div className="wrap"><p className="card">{t.quran.soon}</p></div>}
     </Shell>
   )
 }

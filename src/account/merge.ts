@@ -17,6 +17,8 @@ function byKey<T>(was: Dict<T>, mine: Dict<T>, theirs: Dict<T>, both: (w: T | un
   return Object.fromEntries(keys.flatMap(k => { const x = pick(was[k], mine[k], theirs[k], () => both(was[k], mine[k], theirs[k])); return x === undefined ? [] : [[k, x] as [string, T]] }))
 }
 const set = <T>(was: T[], mine: T[], theirs: T[]) => [...new Set([...theirs, ...mine])].filter(x => (mine.includes(x) === was.includes(x) ? theirs : mine).includes(x))
+/** Кто выучил больше, тот и прав. Поровну: берём позднее повторение, а в один день то, после которого срок короче. */
+const further = (_: unknown, m?: Shared['learn'][string], t?: Shared['learn'][string]) => (!m ? t : !t ? m : m.n !== t.n ? (m.n > t.n ? m : t) : m.day !== t.day ? (m.day > t.day ? m : t) : m.step < t.step ? m : t)
 const earliest = (_: unknown, m?: string, t?: string) => (!m ? t : !t || m < t ? m : t)
 
 /**
@@ -40,6 +42,7 @@ export function merge(base: Shared | null, mine: Shared, theirs: Shared): Shared
     marks: pick(was.marks, mine.marks, theirs.marks, () => sortPlaces(set(was.marks, mine.marks, theirs.marks))),
     weak: pick(was.weak, mine.weak, theirs.weak, () => set(was.weak, mine.weak, theirs.weak).sort()),
     reviews: byKey(was.reviews, mine.reviews, theirs.reviews, (w = 0, m = 0, t = 0) => (base ? m + t - w : Math.max(m, t))),
+    learn: byKey(was.learn, mine.learn, theirs.learn, further),
     debt: Math.max(debt, -Object.values(fasts).filter(x => x === 'missed').length) || 0,
     look: one('look'), sex: one('sex'), start: one('start'), reading: one('reading'), goal: one('goal'), zakat: one('zakat'), xp: 0,
   }

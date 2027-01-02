@@ -17,12 +17,13 @@ import {useSky} from './scene/useSky'
 import {Edge, Stages} from './Stages'
 import {GoalBar, Stats} from './Tally'
 import {TimesBoard, TimesChip} from './Times'
+import {LearnStrip, type DoorSura} from './learn/LearnDoor'
 import {useTimes} from './useTimes'
 import {ZakatStrip} from './zakat/ZakatStrip'
 
 export type LessonLink = {id: string; stage: Stage; title: string; minutes: number; steps: number}
 
-export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[]; tests: Stage[]; cub?: string; duas: DuaGroup[]; zakat: boolean}) {
+export function Home({lessons, tests, cub, duas, zakat, learn = []}: {lessons: LessonLink[]; tests: Stage[]; cub?: string; duas: DuaGroup[]; zakat: boolean; learn?: DoorSura[]}) {
   const [p] = useProgress(), ready = useReady(), wait = useWait(), router = useRouter(), times = useTimes(), today = useToday()
   useSky(times)
   useEffect(() => { if (ready && !p.met) router.replace('/start/') }, [ready, p.met, router])
@@ -56,7 +57,7 @@ export function Home({lessons, tests, cub, duas, zakat}: {lessons: LessonLink[];
           <div className="playful-only"><GoalBar p={p} today={today} /></div>
         </section>
       </div>
-      <div className="strips"><CityAsk times={times} />{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
+      <div className="strips"><CityAsk times={times} /><LearnStrip suras={learn} />{duas.length > 0 && <DuaStrip byHour={duas} />}<RamadanStrip times={times} />{zakat && <ZakatStrip />}</div>
       <Stages stages={open} lessons={lessons} tests={tests} p={p} next={next?.id} ready={ready} />
       {later.length > 0 && <section aria-labelledby="soon" className="world" data-stage="soon">
         <Edge />

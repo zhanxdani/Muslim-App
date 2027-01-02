@@ -7,6 +7,7 @@ test.use({timezoneId: 'Asia/Bishkek'})
 const next = (page: Page) => page.getByRole('button', {name: 'Дальше'}).click()
 /** Дальше город не выбран: его ещё спросят. */
 const NO_CITY = {cityId: null}
+const LEARNT = {1: {n: 7, step: 0, day: '2026-12-20'}, 112: {n: 2, step: 0, day: '2026-12-21'}}
 const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] = [
   ['главная', '/'], ['главная, раскрыты все ступени', '/', async p => { await p.locator('.world[data-open]').waitFor(); for (const b of await p.locator('.world:not([data-open]) h2 button').all().then(all => all.reverse())) await b.click(); await p.waitForTimeout(900) }],
   ['главная, ступень ждёт проверки', '/', undefined, {done: Object.fromEntries(['01', '02', '03', '04', '05', '06'].map(n => [`intro-${n}`, '2026-12-20']))}], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
@@ -16,6 +17,11 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] 
   ['выбор города, своё место', '/vremya/', async p => { await p.getByRole('button', {name: 'Сменить город'}).click(); await p.getByText('Добавить своё место').click(); await p.getByRole('button', {name: 'Все столицы'}).click(); await p.getByLabel('Числа с карты').fill('42.95, 74.72'); await p.getByLabel('Какое здесь время').waitFor() }],
   ['список сур', '/koran/'], ['поиск суры', '/koran/', async p => { await p.getByRole('searchbox').fill('ан'); await p.getByText(/^Нашлось/).waitFor() }],
   ['чтение суры', '/koran/sura/?s=80&a=29', async p => { await p.getByRole('article', {name: 'Аяты 28–30'}).waitFor(); await p.getByText('Как читать перевод').click() }],
+  ['заучивание, список', '/koran/naizust/', undefined, {learn: LEARNT}], ['заучивание, чтение', '/koran/naizust/108/'],
+  ['заучивание, закрытые слова', '/koran/naizust/110/', async p => { for (let i = 0; i < 3; i++) await p.getByTestId('main').click(); await p.locator('button.veil').first().click() }],
+  ['заучивание, повторение', '/koran/naizust/1/', async p => { for (let i = 0; i < 2; i++) await p.getByTestId('main').click(); await p.locator('.slip').first().click() }, {learn: LEARNT}],
+  ['заучивание, аят выучен', '/koran/naizust/112/', async p => { for (let i = 0; i < 11; i++) await p.getByTestId('main').click(); await p.getByRole('heading', {name: 'Аят 3 выучен'}).waitFor() }, {learn: LEARNT}],
+  ['главная, пора повторить суру', '/', p => p.getByText('Пора повторить суру').waitFor(), {learn: LEARNT}],
   ['энциклопедия', '/enciklopediya/'], ['поиск статьи', '/enciklopediya/', async p => { await p.getByRole('searchbox').fill('намаз'); await p.getByText(/^Нашлось/).waitFor() }],
   ['статья с мнениями', '/enciklopediya/omovenie/'], ['статья с позами', '/enciklopediya/rakaat/'],
   ['ответ листом внизу', '/povtorenie/', async p => { await p.locator('.opt').first().click(); await p.locator('.tell[data-mark]').waitFor() }],

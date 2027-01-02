@@ -44,6 +44,8 @@ const Progress = z.object({
   reading: z.nullable(place),
   marks: z.array(place),
   ayahSize: z.int().check(z.minimum(0), z.maximum(4)),
+  /** Заучивание: сура, сколько её аятов выучено, какой идёт срок повторения и день последнего занятия. */
+  learn: z.record(z.string().check(z.regex(/^([1-9]|[1-9]\d|10\d|11[0-4])$/)), z.object({n: z.int().check(z.minimum(1), z.maximum(286)), step: z.int().check(z.minimum(0), z.maximum(5)), day})),
   /** Рамадан: каким был день поста. */
   fasts: z.record(day, z.enum(['kept', 'missed'])),
   /** Поправка к числу пропущенных дней: прошлые годы прибавляют, восполненные дни убавляют. */
@@ -58,7 +60,7 @@ const Progress = z.object({
   reviews: z.record(day, whole),
 })
 export type Progress = z.infer<typeof Progress>
-export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, lang: null, start: null, met: false, cityId: null, fix: {}, method: 'auto', asr: 'hanafi', scale: 1, reading: null, marks: [], ayahSize: 1, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
+export const emptyProgress: Progress = {v: 1, done: {}, tests: {}, at: {}, xp: 0, days: [], prayers: {}, look: 'playful', sex: null, lang: null, start: null, met: false, cityId: null, fix: {}, method: 'auto', asr: 'hanafi', scale: 1, reading: null, marks: [], ayahSize: 1, learn: {}, fasts: {}, debt: 0, zakat: null, goal: 10, weak: [], reviews: {}}
 
 /** Опыт даётся только за знания. */
 export const XP = {lesson: 10, test: 30, review: 10, reviewsADay: 3} as const

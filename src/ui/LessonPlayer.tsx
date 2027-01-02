@@ -23,7 +23,7 @@ import {QuranLink, Sources} from './Sources'
 /** Пока человек идёт по уроку, над пейзажем проходит день. */
 const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
 
-export function LessonPlayer({lesson, books, art, quran = false, articles = []}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean; articles?: Ref[]}) {
+export function LessonPlayer({lesson, books, art, quran = false, articles = [], learn}: {lesson: Marked<Lesson>; books: Book[]; art: Art; quran?: boolean; articles?: Ref[]; learn?: string}) {
   const [p, update] = useProgress(), wait = useWait()
   const [step, setStep] = useState<number | null>(null)
   const [asked, setAsked] = useState({n: 0, of: lesson.questions.length})
@@ -60,7 +60,7 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = []}:
     <Solo stage={lesson.stage} closeLabel={t.lesson.close} step={now} total={total} label={t.lesson.progress(now, total)}>
       <div className="row head"><h1 className="kicker">{lesson.title}</h1><DraftBadge approved={lesson.approved} review={lesson.review} /></div>
       {end ? (
-        <Finish title={t.lesson.done} was={end.was} cub={cub}>
+        <Finish title={t.lesson.done} was={end.was} cub={cub} more={learn && <Link href={learn} className="btn quiet">{t.learn.fromLesson}</Link>}>
           {articles.length > 0 && <section><h3>{t.wiki.more}</h3><ul className="often">{articles.map(a => <li key={a.id}><Link href={articleUrl(a.id)}>{a.title}</Link></li>)}</ul></section>}
           <Sources items={[...lesson.cards, ...lesson.questions].flatMap(x => x.sources)} books={books} from={from} />
           <Report place={lesson.id} />

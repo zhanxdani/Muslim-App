@@ -16,7 +16,7 @@ const pieces = (x: unknown, skip = ['review']): string[] =>
   : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (skip.includes(k) ? [] : pieces(v, skip))) : []
 /** Цитаты из книг нужны только имаму: на сайт они не уходят. */
 const shown = (item: unknown) => pieces(item, ['review', 'quote'])
-const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas,ky}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
+const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas,learn,ky}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
 
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')

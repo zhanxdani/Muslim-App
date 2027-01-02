@@ -7,6 +7,7 @@ import {useProgress, useWait} from '@/progress/store'
 import {parsePlace} from '@/quran/place'
 import {findSura} from '@/quran/search'
 import {DraftBadge} from './DraftBadge'
+import {LearnDoor} from './learn/LearnDoor'
 import {QuranCredit} from './QuranCredit'
 import {SuraLink} from './SuraLink'
 import {useAsked} from './useAsked'
@@ -38,12 +39,13 @@ function Marks({suras}: {suras: SuraInfo[]}) {
     </section>
   )
 }
-export function SuraList({suras, about, approved, review}: {suras: SuraInfo[]; about: About[]; approved: boolean; review: Review}) {
+export function SuraList({suras, about, approved, review, learn = false}: {suras: SuraInfo[]; about: About[]; approved: boolean; review: Review; learn?: boolean}) {
   const {q, ask, box} = useAsked(false), id = useId(), {list, ayah} = findSura(useDeferredValue(q), suras)
   return (
     <div className="wrap quran">
       <Continue suras={suras} />
       <Marks suras={suras} />
+      {learn && <LearnDoor />}
       <div className="find">
         <label htmlFor={id}>{t.quran.find}</label>
         <input id={id} type="search" autoComplete="off" enterKeyHint="search" placeholder={t.quran.example} value={q} onChange={e => ask(e.target.value)} ref={box} />

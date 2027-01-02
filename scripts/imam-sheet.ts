@@ -6,15 +6,17 @@ import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
 import {mushaf} from '../src/quran/mushaf'
-import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Answer, type Dua, type DuaGroup, type PrayerStep, type Question, type Source, type Zakat} from '../src/content/schema'
+import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Answer, type Dua, type DuaGroup, type PrayerStep, type Learn, type Question, type Source, type Zakat} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
+import {glued} from '../src/quran/translit'
 import {shelf, shelves, type OnShelf} from '../src/dua/shelves'
 import {t as tk} from '../src/i18n/ky'
 import {t} from '../src/i18n/ru'
 import {Still} from '../src/ui/scene/Shelves'
 import {sourceText} from '../src/ui/Sources'
 
-const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art, zakat} = loadContent('preview')
+const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art, zakat, learn} = loadContent('preview')
+const quran = loadQuran('preview')!
 const ky = loadContent('preview', undefined, 'ky'), kyFast = aboutFast(ky.answers)
 const fast = aboutFast(answers), qibla = answers.filter(a => a.group === 'qibla'), alms = answers.filter(a => a.group === 'zakat')
 const ASK: [string, string][] = [
@@ -138,6 +140,10 @@ const ASK: [string, string][] = [
   ['Закят и рамадан в других странах', 'Нисаб считается в деньгах страны: цена золота та же, Национального банка Казахстана, по его курсу. Правила закята везде одни, ханафитские. О рамадане в другой стране написано, что дни посчитаны по Кыргызстану и Казахстану, а день начала скажет местная мечеть. Достаточно ли этого?'],
   ['Кыргызский язык и кыргызский перевод Корана', 'У сайта появилась кыргызская версия. Кнопки и подписи переведены на кыргызский, их ещё должен прочитать носитель языка. Все тексты сайта переведены на кыргызский с русского: уроки и проверки ступеней, статьи, ответы, дуа, шаги намаза и правила закята. Перевод сделан программой, носитель языка его ещё не читал. Он целиком стоит в конце этого листа («Кыргызский перевод»): слева кыргызский текст, справа русский, с которого он сделан. Источники, верные ответы и арабские слова в переводе те же. Слова аятов взяты из перевода Шамсуддина Хакимова; в дуа и в шагах намаза сняты только номера его сносок, сами сноски есть в разделе «Коран», в уроках и в статьях. Сноски эти местами говорят об иудеях и христианах (аят 1:7) и о колдовстве (суры 113 и 114): нужны ли они в уроках для новичков? В разделе «Коран» кыргызской версии стоит перевод смыслов Шамсуддина Хакимова с сайта QuranEnc.com (версия 1.0.2, под наблюдением центра «Руввад»), без единой правки, со сносками переводчика; арабский текст тот же. Названия сур оставлены по арабскому произношению, без перевода. Пять коротких пояснений к разделу написаны нами по-кыргызски: что перевод не заменяет арабский текст, что значат скобки и сноски, знак земного поклона (14 мест по ханафитскому мазхабу, знак у аята 22:77 к ним не относится), мекканские и мединские суры. Намазы названы так: Багымдат, Бешим, Аср, Шам, Куптан; сухур назван «саарлык», ифтар «ооз ачуу». Можно ли показывать людям этот перевод? Верны ли названия и пояснения? Верно ли переведены тексты: слова о вере, названия действий намаза и омовения, слова хадисов и дуа? Восполнить день поста сказано двумя способами, «казасын кармоо» и «күндүн ордун толтуруу», искупление названо «күнөөнү жуу»: понятно ли это людям? Кто из знающих кыргызский язык может прочитать все тексты?'],
   ['Примеры из Кыргызстана в уроках', 'В уроках примеры из Казахстана заменены на кыргызские. Урок о кибле: «Из Кыргызстана кибла на юго-западе, чуть ближе к западу: и в Бишкеке, и в Оше, и в Караколе» (по расчёту от 242 до 249 градусов от севера). Урок о времени намаза: начало асра по Абу Ханифе, «так составлено расписание муфтията в Кыргызстане». Урок о том, что нарушает омовение: ханафитского мазхаба «придерживаются в Кыргызстане». Урок о посте: «сухур, по-кыргызски саарлык», «ифтар, по-кыргызски ооз ачуу». В задаче о закяте тенге заменены на сомы. Всё ли здесь верно?'],
+  ['Раздел «Учить наизусть»', 'Появилось заучивание 11 коротких сур по одному аяту. Человек трижды читает аят, потом часть слов закрыта плитками, и он вспоминает их, потом говорит весь аят по памяти. Порядок слов не меняется, лишних слов нет. Выученная сура приходит на повторение через 1, 3, 7, 14, 30 и 60 дней. Можно ли так учить Коран? Нужно ли что-то добавить или убрать?'],
+  ['Шесть сур русскими буквами', 'Суры аль-Фатиха, аль-Каусар, аль-Ихляс, аль-Фаляк и ан-Нас записаны так же, как в уроках намаза. Для сур аль-Филь, Курайш, аль-Маун, аль-Кафирун, ан-Наср и аль-Масад чтение русскими буквами новое. Просьба прочитать его вслух и поправить. Отдельно: «салаатихим» в суре аль-Маун записано с твёрдой «л», а удвоенный айн в слове «ядууль-» буквами не показан. Оставить так?'],
+  ['Заучивание во время месячных', 'По «Нур аль-идах» написано: без полного омовения, в дни месячных и после родов Коран не читают. Можно ли в эти дни слушать суру, повторять её про себя или читать по отдельным словам с паузами?'],
+  ['Очки за заучивание', 'За выученную суру приложение не даёт ни очков, ни наград, ни дня в серии: это поклонение, а не игра. Человек видит только золотые лепестки у выученных аятов. Оставить так?'],
 ]
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -200,6 +206,12 @@ const rules = (zakat: Zakat, w = t): Row[] => {
 }
 /** Каждый шаг намаза один раз: одинаковые шаги в разных намазах не повторяем. Русский и кыргызский списки идут вровень, потому что повторы ищем по русскому. */
 const once = (list: typeof prayers) => { const met = new Set<string>(); return prayers.flatMap((g, i) => g.steps.flatMap((s, k) => { const key = sameKey(s); if (met.has(key)) return []; met.add(key); const own = list[i]!.steps[k]!; return [{...turn(own, k), n: `${g.title}, шаг ${k + 1}`}] })) }
+/** Заучивание: сначала советы, потом суры. У каждого аята арабский текст и чтение русскими буквами. */
+const advice = (list: Learn['tips']) => list.map((x, i) => row(`Совет ${i + 1}`, x.title, p('', x.text), x.sources))
+const byHeart = (list: Learn['suras']) => list.map(s => {
+  const {name, pack} = quran.suras[s.n - 1]!, ayahs = quran.packs.get(pack)![s.n]!
+  return `<article><div><h3>Сура ${s.n}. ${esc(name)}</h3>${s.words.map((w, i) => ar(mushaf(ayahs[i]![0])) + p(`${i + 1}.`, glued(w))).join('')}</div><p>${s.lesson ? 'Чтение русскими буквами такое же, как в уроке намаза.' : 'Чтение русскими буквами новое, просьба проверить.'}</p></article>`
+}).join('')
 const parts: {id: string; title: string; html: string}[] = [
   ...STAGES.flatMap(stage => [
     ...lessons.filter(l => l.stage === stage).map(l => ({id: l.id, title: `${t.stages[stage]} ${l.order}. ${l.title}`, html: sheet(lesson(l))})),
@@ -211,6 +223,8 @@ const parts: {id: string; title: string; html: string}[] = [
   {id: 'zakyat-otvety', title: 'Вопросы о закяте', html: sheet(alms.map(answer()))},
   ...FAST_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: sheet(fast.filter(a => a.group === g).map(answer()))})),
   ...shelves(duas).map(({group}) => ({id: `dua-${group}`, title: `Дуа: ${t.dua.groups[group].toLowerCase()}`, html: shelf(duas, group).map(said1(group)).join('')})),
+  {id: 'naizust', title: 'Учить наизусть: советы', html: sheet(advice(learn!.tips))},
+  {id: 'naizust-sury', title: 'Учить наизусть: суры русскими буквами', html: byHeart(learn!.suras)},
   ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: sheet(article(a))})),
   // у перевода своя отметка, поэтому он показан отдельно и целиком
   ...STAGES.flatMap(stage => [
@@ -223,9 +237,9 @@ const parts: {id: string; title: string; html: string}[] = [
   {id: 'ky-zakyat', title: 'Кыргызский перевод. Вопросы о закяте', html: twins(ky.answers.filter(a => a.group === 'zakat').map(answer(tk)), alms.map(answer()))},
   {id: 'ky-post', title: 'Кыргызский перевод. Что можно в пост', html: twins(kyFast.map(answer(tk)), fast.map(answer()))},
   {id: 'ky-dua', title: 'Кыргызский перевод. Дуа и зикр', html: twins(ky.duas.map(words), duas.map(words))},
+  {id: 'ky-naizust', title: 'Кыргызский перевод. Учить наизусть: советы', html: twins(advice(ky.learn!.tips), advice(learn!.tips))},
   ...ky.articles.map((a, i) => ({id: `ky-statya-${a.id}`, title: `Кыргызский перевод. Статья «${a.title}»`, html: twins(article(a, tk), article(articles[i]!))})),
 ]
-const quran = loadQuran('preview')!
 const stills = GROUPS.map(g => `<figure>${renderToStaticMarkup(createElement(Still, {group: g}))}<figcaption>Полка «${esc(t.wiki.groups[g])}»</figcaption></figure>`).join('')
 const pictures = assets.filter(a => a.kind === 'art')
 const shows = (id: string) => {
@@ -267,7 +281,7 @@ article ul.in{padding-left:22px;list-style:disc;font-size:inherit;margin:0 0 8px
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="p-round"><stop offset="0" stop-color="#fff" stop-opacity=".06" /><stop offset=".3" stop-color="#fff" stop-opacity=".34" /><stop offset=".56" stop-color="#fff" stop-opacity="0" /><stop offset=".6" stop-color="#0b2340" stop-opacity="0" /><stop offset="1" stop-color="#0b2340" stop-opacity=".26" /></linearGradient><radialGradient id="p-glow"><stop offset="0" stop-color="#ffd673" stop-opacity=".6" /><stop offset="1" stop-color="#ffd673" stop-opacity="0" /></radialGradient></defs></svg>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${fast.length}), о кибле (${qibla.length}) и о закяте (${alms.length}), правила расчёта закята, дуа (${duas.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${fast.length}), о кибле (${qibla.length}) и о закяте (${alms.length}), правила расчёта закята, дуа (${duas.length}), заучивание сур (${learn!.suras.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
 <p>Просьба к имаму: ответить на вопросы (их ${ASK.length}) и отметить ошибки. Начать просим с раздела <a href="#post-food">«Что можно в пост»</a>: рамадан уже скоро. Удобно называть место, например «Намаз 5, карточка 3» или «статья Закят, часть 2». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>

@@ -98,6 +98,7 @@ test('место чтения и обратный адрес не пускают
   expect(backTo('namaz/fajr/r1-fatiha')).toBe('/namaz/fajr/#r1-fatiha')
   expect(backTo('dua/after/dua-kursi')).toBe('/dua/after/#dua-kursi')
   expect(backTo('kibla')).toBe('/kibla/')
+  expect(backTo('koran/naizust')).toBe('/koran/naizust/')
   for (const bad of [null, '', '//evil.example', 'javascript:alert(1)', 'urok/../../x', 'profil']) expect(backTo(bad), String(bad)).toBeNull()
 })
 test('в списке сур нет пустых и повторных названий', () => {

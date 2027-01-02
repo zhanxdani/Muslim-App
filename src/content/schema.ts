@@ -102,6 +102,15 @@ export const Zakat = z.strictObject({
   }),
   give: z.strictObject({yes: z.array(text).min(2), no: z.array(text).min(2), how: z.array(text).min(2), sources}),
 })
+/**
+ * Заучивание: как суру читают русскими буквами, по одной записи на каждое арабское слово. «-» в конце: слитно со следующим, «‿»: слитно и без дефиса.
+ * Сам арабский текст и перевод берутся из раздела «Коран». lesson: урок, где эта сура уже была. tips: короткие советы.
+ */
+export const Learn = z.strictObject({
+  id, lang, review: Review,
+  tips: z.array(z.strictObject({title: text, text, sources})).min(1),
+  suras: z.array(z.strictObject({n: z.number().int().min(1).max(114), lesson: id.optional(), words: z.array(z.array(text).min(1)).min(1)})).min(1).refine(s => new Set(s.map(x => x.n)).size === s.length, {message: 'сура названа дважды'}),
+})
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
 export const Book = z.strictObject({id, title: text, status: z.enum(['approved', 'awaiting']), url: z.url().optional()})
@@ -132,6 +141,7 @@ export type FastAnswer = Answer & {group: (typeof FAST_GROUPS)[number]; verdict:
 export const aboutFast = <A extends Answer>(all: A[]) => all.filter((a): a is A & FastAnswer => onFast(a.group))
 export type Dua = z.infer<typeof Dua>
 export type Zakat = z.infer<typeof Zakat>
+export type Learn = z.infer<typeof Learn>
 export const zakatParts = (z: Pick<Zakat, 'nisab' | 'fields' | 'skip' | 'year' | 'herd' | 'give'>): {sources: Source[]}[] => [z.nisab, ...z.fields, z.skip, z.year, z.herd, z.give]
 export type DuaGroup = (typeof DUA_GROUPS)[number]
 export type Verdict = (typeof VERDICTS)[number]

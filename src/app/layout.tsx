@@ -12,6 +12,7 @@ import '@/ui/stage/stage.css'
 import {config} from '@/config'
 import {BASE, LANG} from '@/i18n/lang'
 import {bootScript} from '@/progress/boot'
+import {BackInPlace} from '@/ui/BackInPlace'
 import {Offline} from '@/ui/Offline'
 import {Shapes} from '@/ui/scene/Shapes'
 
@@ -29,7 +30,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang={LANG} data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body><Shapes />{children}<Offline /></body>
+      <body><Shapes />{children}<BackInPlace /><Offline /></body>
     </html>
   )
 }
