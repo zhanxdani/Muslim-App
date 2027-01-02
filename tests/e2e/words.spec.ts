@@ -95,6 +95,8 @@ test('из шага намаза: «Выучить наизусть» откры
   await expect(page.getByRole('link', {name: l.fromLesson})).toHaveAttribute('href', '/namaz/naizust/qunut/')
 })
 for (const g of c.guides) test(`на каждом шаге есть, где это выучить: ${g.id}`, async ({page}) => {
+  // здесь важны ссылки, а не движение фигуры: шагов до сорока
+  await page.emulateMedia({reducedMotion: 'reduce'})
   await open(page, `/namaz/${g.id}/`)
   for (const s of g.steps) {
     await title(page, s.title)

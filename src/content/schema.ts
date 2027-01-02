@@ -1,7 +1,8 @@
 import {z} from 'zod'
+import {POSES, type PoseId} from './poses'
 import {STAGES} from './stages'
 
-export const POSES = ['takbir', 'qiyam', 'ruku', 'qawma', 'sujud', 'jalsa', 'qada', 'salam'] as const
+export {POSES, type PoseId} from './poses'
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'] as const
 export const GROUPS = ['basics', 'faith', 'purity', 'prayer', 'pillars', 'daily'] as const
 /** Полки ответов о посте и их итоги: пост в силе, пост нарушен, пост прерывают, спросить имама. */
@@ -137,7 +138,6 @@ export {STAGES, type Stage} from './stages'
 /** Рисунки карточки: свой и оба варианта позы. */
 export const cardArt = (c: Pick<Card, 'assetId' | 'pose'>) => [...(c.assetId ? [c.assetId] : []), ...(c.pose ? poseArt(c.pose) : [])]
 export const poseArt = (pose: PoseId) => [`pose-${pose}-male`, `pose-${pose}-female`]
-export type PoseId = (typeof POSES)[number]
 export type PrayerId = (typeof PRAYERS)[number]
 export type Sex = 'male' | 'female'
 export type Lesson = z.infer<typeof Lesson>

@@ -9,18 +9,19 @@ import {Rosary} from './Beads'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import Link from './Go'
-import {Pose, type Art} from './Pose'
+import type {Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {Report} from './Report'
 import {PRAYER_SKY} from './scene/sky'
 import {slide} from './slide'
 import {Solo} from './Solo'
 import {Sources} from './Sources'
+import {Figure, FigureTools, LIVE, LOOK, poseBefore, raises} from './stage/Figure'
 import {useWakeLock} from './useWakeLock'
 
 export function PrayerPlayer({guide, art, books, quran = false, after = false, learn = {}}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean; after?: boolean; learn?: Record<string, string>}) {
   const [{sex}] = useProgress()
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState(0), [look, setLook] = useState(LOOK)
   const top = useRef<HTMLHeadingElement>(null)
   useWakeLock()
   const {steps} = guide, step = steps[at]!, last = at === steps.length - 1
@@ -37,7 +38,8 @@ export function PrayerPlayer({guide, art, books, quran = false, after = false, l
     setAt(n)
     scrollTo({top: 0})
     top.current?.focus({preventScroll: true})
-    slide(top.current?.closest('.step') ?? null, n - at)
+    // фигура сама переходит в новую позу, поэтому въезжают только слова
+    slide(top.current?.closest(LIVE ? '.say' : '.step') ?? null, n - at)
   }
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -57,7 +59,7 @@ export function PrayerPlayer({guide, art, books, quran = false, after = false, l
     <Solo stage="prayer" closeHref="/namaz/" closeLabel={t.prayer.close} step={at + 1} total={steps.length} label={t.prayer.step(at + 1, steps.length)}>
       <div className="row head"><h1 className="kicker">{guide.title}</h1><DraftBadge approved={guide.approved} review={guide.review} /><p className="small soft">{t.prayer.rakat(step.rakat, guide.rakats)}</p></div>
       <article className="card two step" data-testid="step" onClick={tap}>
-        <div className="view" data-sky={PRAYER_SKY[guide.id]}><Pose id={step.pose} sex={sex} art={art} title={step.title} /></div>
+        <div className="view" data-sky={PRAYER_SKY[guide.id]}><Figure id={step.pose} sex={sex} art={art} title={step.title} from={poseBefore(steps.map(s => s.pose), at)} finger={raises(step.id)} look={look} hint={at === 0} />{LIVE && <FigureTools look={look} onLook={setLook} />}</div>
         <div className="say">
         <h2 ref={top} tabIndex={-1}>{step.title}</h2>
         <p className="arabic" lang="ar" dir="rtl">{mushaf(step.arabic)}</p>

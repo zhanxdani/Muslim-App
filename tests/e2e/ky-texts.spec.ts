@@ -46,6 +46,8 @@ for (const {group} of shelves(all.duas))
   })
 all.guides.forEach((g, i) =>
   test(`кыргызский намаз ${g.id}: все шаги`, async ({page}) => {
+    // здесь сверяются тексты, а не движение фигуры: его проверяет figure.spec.ts
+    await page.emulateMedia({reducedMotion: 'reduce'})
     await open(page, `/ky/namaz/${g.id}/`, {look: LOOKS[i % 2]})
     await expect(page.getByRole('heading', {level: 1})).toHaveText(g.title)
     for (const [n, s] of g.steps.entries()) {

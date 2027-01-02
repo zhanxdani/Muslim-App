@@ -11,7 +11,7 @@ import {articleUrl, type Ref} from '@/wiki/links'
 import {BySexText, SexSwitch} from './BySexText'
 import {DraftBadge} from './DraftBadge'
 import {Finish} from './Finish'
-import {Picture, Pose, type Art} from './Pose'
+import {Picture, type Art} from './Pose'
 import {QuranCredit} from './QuranCredit'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
@@ -19,6 +19,7 @@ import {SkyBand} from './scene/Land'
 import {slide} from './slide'
 import {Solo} from './Solo'
 import {QuranLink, Sources} from './Sources'
+import {Figure, LIVE} from './stage/Figure'
 
 /** Пока человек идёт по уроку, над пейзажем проходит день. */
 const DAY = ['fajr', 'day', 'asr', 'maghrib', 'isha'] as const
@@ -39,7 +40,9 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = [], 
     setStep(n)
     update(p => saveSpot(p, lesson.id, n))
   }
-  useLayoutEffect(() => { if (step !== null) { head.current?.focus(); slide(sheet.current, way.current) } }, [step])
+  // в соседних карточках с позой фигура одна и та же: она переходит из позы в позу, а въезжают только слова
+  const same = LIVE && !!card?.pose && !!lesson.cards[at - way.current]?.pose
+  useLayoutEffect(() => { if (step !== null) { head.current?.focus({preventScroll: same}); slide((same && sheet.current?.querySelector('.say')) || sheet.current, way.current) } }, [step])
   useLayoutEffect(() => {
     if (!card) return
     const key = (e: KeyboardEvent) => {
@@ -67,10 +70,10 @@ export function LessonPlayer({lesson, books, art, quran = false, articles = [], 
         </Finish>
       ) : card ? (
         <>
-          <article className="card two" key={card.id} ref={sheet} data-wait={wait}>
+          <article className="card two" key={LIVE && card.pose ? 'pose' : card.id} ref={sheet} data-wait={wait}>
             <div className={card.pose ? 'view floor' : 'view'}>
             {card.assetId && <div className="poses"><Picture svg={art[card.assetId]!} label={card.title} /></div>}
-            {card.pose && <Pose id={card.pose} sex={p.sex} art={art} title={card.title} />}
+            {card.pose && <Figure id={card.pose} sex={p.sex} art={art} title={card.title} />}
             {!card.assetId && !card.pose && (lesson.stage === 'purity' ? <SkyBand land="river" className="brook" /> : <SkyBand land="land" sky={DAY[Math.floor((at * DAY.length) / count)]} />)}
             </div>
             <div className="say">

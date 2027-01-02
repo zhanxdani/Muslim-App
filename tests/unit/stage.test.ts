@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest'
 import {sunSide} from '@/ramadan/moon'
 import {parse} from '@/ui/stage/tone'
-import {coast, push, resting, still, type Rule} from '@/ui/stage/turn'
+import {coast, home, push, resting, still, type Rule} from '@/ui/stage/turn'
 
 /** До тысячных; «минус ноль» считается нулём. */
 const round = (n: number) => +n.toFixed(3) + 0
@@ -67,4 +67,13 @@ test('долгий кадр не разбрасывает модель', () => {
   const t = coast({yaw: 0, pitch: 0, vy: 40, vp: 0}, 2, held)
   expect(Math.abs(t.yaw)).toBeLessThanOrEqual(0.5)
   expect(Number.isFinite(coast({yaw: 0, pitch: 0.3, vy: 1e6, vp: 0}, 10, free).yaw)).toBe(true)
+})
+test('модель возвращается к лучшей стороне кратчайшим путём', () => {
+  let t = still(Math.PI * 4 + 0.6, 0.3)
+  const first = home(t, 0.016)
+  expect(Math.abs(first.yaw)).toBeLessThan(0.6)
+  for (let i = 0; i < 200; i++) t = home(t, 0.016)
+  expect(Math.abs(t.yaw)).toBeLessThan(0.002)
+  // к ближайшему, а не через весь круг
+  expect(home(still(-Math.PI * 2 + 0.4, 0), 0.016).yaw).toBeGreaterThan(0)
 })

@@ -1,5 +1,5 @@
 /* Детали, из которых собраны модели. Свет ложится ступенями, как на рисунках сайта: цвет, тень и блик. */
-import {BoxGeometry, type BufferGeometry, type Color, CylinderGeometry, DataTexture, ExtrudeGeometry, LatheGeometry, type Material, Mesh, MeshBasicMaterial, MeshToonMaterial, type MeshToonMaterialParameters, NearestFilter, RedFormat, Shape, SphereGeometry, SplineCurve, Vector2} from 'three'
+import {BoxGeometry, type BufferGeometry, type Color, CylinderGeometry, DataTexture, ExtrudeGeometry, LatheGeometry, LinearFilter, type Material, Mesh, MeshBasicMaterial, MeshToonMaterial, type MeshToonMaterialParameters, NearestFilter, RedFormat, Shape, SphereGeometry, SplineCurve, Vector2} from 'three'
 
 let ramp: DataTexture | undefined
 function steps() {
@@ -12,6 +12,16 @@ function steps() {
 }
 /** Матовая поверхность. */
 export const clay = (color: Color | string, more: MeshToonMaterialParameters = {}) => new MeshToonMaterial({color, gradientMap: steps(), ...more})
+let soft: DataTexture | undefined
+/** Ткань и кожа: свет переходит в тень плавно. */
+export function silk(color: Color | string, more: MeshToonMaterialParameters = {}) {
+  if (!soft) {
+    soft = new DataTexture(Uint8Array.from({length: 64}, (_, i) => { const t = Math.min(1, Math.max(0, (i / 63 - 0.3) / 0.66)); return 255 * (0.16 + 0.84 * t * t * (3 - 2 * t)) }), 64, 1, RedFormat)
+    soft.minFilter = soft.magFilter = LinearFilter
+    soft.needsUpdate = true
+  }
+  return new MeshToonMaterial({color, gradientMap: soft, ...more})
+}
 /** Светится сама: окно, огонь. */
 export const lamp = (color: Color | string) => new MeshBasicMaterial({color})
 

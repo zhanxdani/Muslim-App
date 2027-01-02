@@ -37,6 +37,8 @@ lessons.forEach((l, i) =>
 guides.forEach((g, i) =>
   test(`намаз ${g.id}: все шаги`, async ({page}) => {
     await seed(page, {look: LOOKS[i % 2]})
+    // здесь сверяются тексты, а не движение фигуры: его проверяет figure.spec.ts
+    await page.emulateMedia({reducedMotion: 'reduce'})
     await page.goto(`/namaz/${g.id}/`)
     for (const [n, s] of g.steps.entries()) {
       await expect(page.getByRole('heading', {level: 2})).toHaveText(s.title)

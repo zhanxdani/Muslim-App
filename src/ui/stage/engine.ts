@@ -1,14 +1,18 @@
 /* Стенд для объёмных моделей. Рисует модель цветами страницы, даёт повернуть её рукой и не тратит заряд, когда модель стоит или её не видно. */
-import {AmbientLight, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, type Object3D, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, type Texture, WebGLRenderer} from 'three'
+import {AmbientLight, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, type Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, type Texture, WebGLRenderer} from 'three'
 import {parse} from './tone'
-import {coast, push, resting, type Rule, still} from './turn'
+import {coast, home, push, resting, type Rule, still} from './turn'
 
 /** Цвет страницы по имени переменной, например --dome. spare: если переменной нет. */
 export type Paint = (name: string, spare: string) => Color
 /** Число со страницы, например --lit: насколько светятся окна. */
 export type Read = (name: string, spare: number) => number
-/** Готовая модель. size: радиус, в который она помещается; lift: высота её середины; lights: свой свет вместо обычного, он не поворачивается вместе с моделью; shade: ширина тени под ней; sway: размах покачивания; tick: движение по времени. */
-export type Made = {root: Object3D; size: number; lift?: number; rule: Rule; lights?: Object3D[]; shade?: number; sway?: number; view?: number; tick?: (time: number) => void}
+/** Кадр живой модели: откуда на неё смотреть (поворот), где середина вдоль модели, сколько должно поместиться вверх и вбок от середины. Пол всегда на одной высоте кадра: модель опускается, а земля под ней стоит. Модель меняет кадр сама, пока движется. */
+export type Shot = {yaw: number; z: number; size: number; wide: number}
+/** Где в кадре пол: 0 посередине, 1 у нижнего края. */
+const FLOOR = 0.62
+/** Готовая модель. size: радиус, в который она помещается; lift: высота её середины; lights: свой свет вместо обычного, он не поворачивается вместе с моделью; shade: ширина тени под ней; sway: размах покачивания; tick: движение по времени. shot: свой кадр. cast: предметы бросают тень друг на друга. busy: модель сейчас движется: идёт в другое положение (way) или что-то делает в этом (act). set: новые числа без пересборки; false, если так не получится. */
+export type Made = {root: Object3D; size: number; lift?: number; rule: Rule; lights?: Object3D[]; shade?: number; sway?: number; view?: number; tick?: (time: number) => void; shot?: Shot; cast?: boolean; busy?: () => 'way' | 'act' | null; set?: (data: Record<string, number>, quiet: boolean) => boolean}
 export type Make = (paint: Paint, read: Read, data: Record<string, number>) => Made
 type Opts = {quiet: boolean; data: Record<string, number>; ready: () => void; used: () => void; lost: () => void}
 
@@ -34,8 +38,10 @@ function blob(width: number, color: Color) {
   return m
 }
 
-/** Ставит модель в рамку box и рисует её на canvas. Возвращает уборку. Бросает ошибку, если устройство не рисует объём. */
-export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {quiet, data, ready, used, lost: fell}: Opts) {
+/** off: уборка. set: новые числа для модели. */
+export type Mounted = {off: () => void; set: (data: Record<string, number>) => void}
+/** Ставит модель в рамку box и рисует её на canvas. Бросает ошибку, если устройство не рисует объём. */
+export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {quiet, data: given, ready, used, lost: fell}: Opts): Mounted {
   const renderer = new WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'low-power'})
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   const scene = new Scene(), camera = new PerspectiveCamera(24, 1, 0.1, 60), pivot = new Group(), lights = new Group()
@@ -51,13 +57,15 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
   }
   const read: Read = (name, spare) => { const n = parseFloat(getComputedStyle(box).getPropertyValue(name)); return Number.isFinite(n) ? n : spare }
 
-  let made: Made, turn = still(), rule: Rule
+  let made: Made, turn = still(), rule: Rule, data = given
   function build(keep = false) {
     if (made) { scrap(pivot); pivot.clear(); lights.clear() }
     made = make(paint, read, data)
     rule = made.rule
     if (!keep) turn = still(0, rule.level)
     made.root.position.y = -(made.lift ?? 0)
+    renderer.shadowMap.enabled = !!made.cast
+    renderer.shadowMap.type = PCFShadowMap
     pivot.add(made.root)
     if (made.shade) { const s = blob(made.shade, paint('--h3', '#1d3b2c')); s.position.y = -(made.lift ?? 0) + 0.002; pivot.add(s) }
     if (made.lights) for (const l of made.lights) lights.add(l)
@@ -65,6 +73,15 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
       const night = read('--lit', 0), key = new DirectionalLight('#fff', 1.75 - night * 0.35), back = new DirectionalLight(paint('--halo', '#ffe7a3'), 0.6)
       key.position.set(-3.2, 4.4, 5)
       back.position.set(4, 2.5, -4)
+      if (made.cast) {
+        key.castShadow = true
+        key.shadow.mapSize.set(1024, 1024)
+        key.shadow.radius = 5
+        key.shadow.normalBias = 0.02
+        key.shadow.bias = -0.0006
+        key.shadow.intensity = 0.5
+        Object.assign(key.shadow.camera, {left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 2, far: 12})
+      }
       lights.add(new HemisphereLight(paint('--s2', '#bfe3f2').lerp(new Color('#fff'), 0.55), paint('--h2', '#7fa65e'), 1), new AmbientLight('#fff', 0.5), key, back)
     }
     fit()
@@ -74,26 +91,34 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
     renderer.setSize(w, h, false)
     camera.fov = made.view ?? 24
     camera.aspect = w / h
-    const half = camera.fov * Math.PI / 360, far = made.size / Math.sin(half) / Math.min(1, camera.aspect)
-    camera.position.set(0, 0, far)
-    camera.lookAt(0, 0, 0)
+    aim()
     camera.updateProjectionMatrix()
     wake()
+  }
+  /** Ставит камеру так, чтобы модель поместилась целиком. */
+  function aim() {
+    const half = camera.fov * Math.PI / 360
+    const s = made.shot, tall = s ? Math.max(s.size, s.wide / camera.aspect) : made.size / Math.min(1, camera.aspect)
+    camera.position.set(0, 0, tall / Math.sin(half))
+    if (s) made.root.position.set(0, -FLOOR * tall, -s.z)
   }
 
   let raf = 0, last = 0, seen = true, held = false, first = true, gone = false, lost = false, x = 0, y = 0, at = 0
   const t0 = performance.now()
   // сама по себе модель движется, только если ей есть чем: качанием или своим движением
-  const idle = () => !quiet && ((made.sway ?? 0.3) !== 0 || !!made.tick)
-  const moving = () => held || !resting(turn, rule) || idle()
+  const idle = () => !quiet && ((made.sway ?? 0.3) !== 0 || (!!made.tick && !made.busy))
+  const moving = () => held || !resting(turn, rule) || idle() || !!made.busy?.()
   function frame(now: number) {
     raf = 0
     if (gone || lost) return
-    if (!held) turn = coast(turn, (now - last) / 1000, rule)
+    const dt = (now - last) / 1000
+    if (!held) turn = coast(turn, dt, rule)
     last = now
     const time = (now - t0) / 1000
-    pivot.rotation.set(turn.pitch, turn.yaw + (quiet ? 0 : Math.sin(time * 0.55) * (made.sway ?? 0.3)), 0)
     if (!quiet) made.tick?.(time)
+    // модель переходит к другому положению: и смотреть на неё снова с лучшей стороны
+    if (made.shot) { if (!held && made.busy?.() === 'way') turn = home(turn, dt); aim() }
+    pivot.rotation.set(turn.pitch, (made.shot?.yaw ?? 0) + turn.yaw + (quiet ? 0 : Math.sin(time * 0.55) * (made.sway ?? 0.3)), 0)
     renderer.render(scene, camera)
     if (first) { first = false; ready() }
     if (seen && !document.hidden && moving()) raf = requestAnimationFrame(frame)
@@ -134,5 +159,11 @@ export function mount(box: HTMLElement, canvas: HTMLCanvasElement, make: Make, {
   try { build() } catch (e) { off(); throw e }
   size.observe(box); sight.observe(box)
   looks.observe(document.documentElement, {attributes: true, attributeFilter: ['data-sky', 'data-look']})
-  return off
+  return {off, set(next) {
+    data = next
+    if (gone || lost) return
+    if (!made.set?.(next, quiet)) build(true)
+    else if (quiet) turn = still(0, rule.level)
+    wake()
+  }}
 }

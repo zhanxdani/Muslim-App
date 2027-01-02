@@ -48,6 +48,12 @@ describe('куда едет экран', () => {
     expect(wayOf('/kibla/', '/vremya/')).toBe('left')
     expect(wayOf('/', '/kibla/')).toBe('right')
   })
+  it('«Движения намаза» лежат внутри «Намаза»: меню остаётся на месте', () => {
+    expect(wayOf('/namaz/', '/namaz/pozy/')).toBe('right')
+    expect(wayOf('/namaz/pozy/', '/namaz/')).toBe('left')
+    expect(wayOf('/namaz/pozy/', '/')).toBe('left')
+    expect(wayOf('/namaz/pozy/', '/namaz/fajr/#r1-ruku')).toBe('in')
+  })
   it('«Закят» лежит внутри «Статей»', () => {
     expect(wayOf('/enciklopediya/', '/zakyat/')).toBe('right')
     expect(wayOf('/enciklopediya/', '/vblizi/')).toBe('right')

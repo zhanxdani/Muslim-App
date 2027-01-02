@@ -21,5 +21,10 @@ export function coast(t: Turn, dt: number, r: Rule): Turn {
   if (!r.free) yaw -= yaw * back
   return {yaw, pitch: t.pitch + (r.level - t.pitch) * back, vy, vp: 0}
 }
+/** Возвращает модель к её лучшей стороне кратчайшим путём: лишние полные обороты не раскручиваются. */
+export function home(t: Turn, dt: number): Turn {
+  const full = Math.PI * 2, near = t.yaw - full * Math.round(t.yaw / full)
+  return {...t, yaw: near * Math.exp(-PULL * clamp(dt, 0, 0.1)), vy: 0}
+}
 /** Модель стоит: кадры можно не рисовать. */
 export const resting = (t: Turn, r: Rule) => Math.abs(t.vy) < 0.004 && Math.abs(t.pitch - r.level) < 0.002 && (r.free || Math.abs(t.yaw) < 0.002)

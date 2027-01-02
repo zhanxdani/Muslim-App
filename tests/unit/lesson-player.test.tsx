@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import {cleanup, render, screen} from '@testing-library/react'
-import {afterEach, beforeEach, expect, test} from 'vitest'
+import {afterEach, beforeEach, expect, test, vi} from 'vitest'
 import type {Lesson} from '@/content/schema'
 import {emptyProgress, updateProgress} from '@/progress/store'
 import {LessonPlayer} from '@/ui/LessonPlayer'
 import {card, lesson} from './fixtures'
 
+// здесь нет экрана, объёмная фигура не запускается и остаётся рисунок
+vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
 beforeEach(() => updateProgress(() => emptyProgress))
 afterEach(cleanup)
 const show = (extra: object) => render(<LessonPlayer lesson={{...lesson(), cards: [{...card(1), ...extra}, card(2), card(3), card(4)], approved: false} as Lesson & {approved: boolean}} books={[]} art={{hands: '<svg id="hands"></svg>', 'pose-ruku-male': '<svg id="m"></svg>', 'pose-ruku-female': '<svg id="f"></svg>'}} />)

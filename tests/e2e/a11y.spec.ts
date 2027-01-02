@@ -41,7 +41,7 @@ const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] 
   ['установка, iPhone', '/ustanovka/', async p => { await p.getByRole('radio', {name: 'iPhone'}).check(); await p.getByText('Как убрать приложение').click() }],
   ['установка, Android', '/ustanovka/', async p => { await p.evaluate(OFFER); await p.getByRole('radio', {name: 'Android'}).check(); await expect(p.getByRole('button', {name: 'Установить'})).toBeVisible() }],
   ['установка, компьютер', '/ustanovka/'],
-  ['вблизи', '/vblizi/', p => p.locator('.stage[data-state=live]').waitFor()], ['вблизи, луна', '/vblizi/#moon', p => p.locator('.stage[data-state=live]').waitFor()], ['статья с моделью', '/enciklopediya/hadzh/', p => p.locator('.stage[data-state=live]').waitFor()],
+  ['вблизи', '/vblizi/', p => p.locator('.stage[data-state=live]').waitFor()], ['движения намаза', '/namaz/pozy/', p => p.locator('.figure[data-state=live]').first().waitFor()], ['вблизи, луна', '/vblizi/#moon', p => p.locator('.stage[data-state=live]').waitFor()], ['статья с моделью', '/enciklopediya/hadzh/', p => p.locator('.stage[data-state=live]').waitFor()],
   ['закят с итогом', '/zakyat/', async p => {
     await p.getByLabel('Деньги', {exact: true}).fill('4200000'); await p.getByLabel('Золото, граммов').fill('20'); await p.getByRole('button', {name: 'Добавить другую пробу'}).first().click()
     await p.getByText(/^Цена грамма/).click(); await p.getByLabel('Когда у вас набрался нисаб?').fill('2025-06-10'); await p.getByRole('radio', {name: 'Лошади'}).check(); await p.locator('.zak-asks summary').first().click()
