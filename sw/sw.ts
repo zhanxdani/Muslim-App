@@ -1,17 +1,17 @@
 /* Стоит между сайтом и сетью. Правила простые:
    страница берётся из сети, поэтому всегда свежая; без сети или при еле живой связи — из запаса на устройстве.
-   Новая версия начинает работать сразу и ничего для этого не скачивает. Запас пополняется потом, понемногу:
-   оборвалось — продолжит с того же места, а до конца загрузки служит прежний запас. */
+   Запас пополняется потом, понемногу: оборвалось — продолжит с того же места, а до конца загрузки служит прежний.
+   Номера сборки здесь нет, его называет открытая страница. Поэтому с новой версией сайта этот файл не меняется:
+   если бы менялся, переход, совпавший с заменой, в Chrome иногда зависал бы. */
 declare const self: ServiceWorkerGlobalScope
-/** Номер сборки и папка языка: подставляет scripts/zapas.ts. */
-declare const BUILD: string
+/** Папка языка: подставляет scripts/zapas.ts. */
 declare const BASE: string
 
 /** Список сборки. packs: имя пачки и страницы в ней; files: файлы программы, у них в имени отпечаток содержимого. */
 type List = {build: string; packs: [string, string[]][]; files: string[]}
 type Pack = Record<string, string>
 
-const STORE = BASE ? 'zapas-ky' : 'zapas', FOLDER = `${BASE}/zapas/`, FULL = `${FOLDER}full`, SLOW = 3_000, AT_ONCE = 3
+const STORE = BASE ? 'zapas-ky' : 'zapas', FOLDER = `${BASE}/zapas/`, FULL = `${FOLDER}full`, HERE = `${FOLDER}here`, SLOW = 3_000, AT_ONCE = 3
 const listOf = (build: string) => `${FOLDER}list-${build}.json`
 const store = () => caches.open(STORE)
 const pathOf = (r: Request) => new URL(r.url).pathname
@@ -20,11 +20,19 @@ const BEFORE = `workbox-precache-v2-${self.registration.scope}`
 
 self.addEventListener('install', () => void self.skipWaiting())
 self.addEventListener('activate', e => e.waitUntil(start()))
+/** Страница называет свою сборку, а если запас неполон, просит его докачать. */
 self.addEventListener('message', e => {
-  const {source} = e
-  if (e.data?.type === 'SKIP_WAITING') void self.skipWaiting()
-  // страница, которая открывалась как раз при включении, осталась без нас: берём и её
-  if (e.data === 'zapas') e.waitUntil(self.clients.claim().catch(() => {}).then(fill).then(full => source?.postMessage({build: BUILD, full})))
+  const {source, data} = e, {type, build, fill: wanted} = (data ?? {}) as {type?: string; build?: string; fill?: boolean}
+  if (type === 'SKIP_WAITING') void self.skipWaiting()
+  if (!build) return
+  here = build
+  e.waitUntil((async () => {
+    await (await store()).put(HERE, new Response(build))
+    if (!wanted) return
+    // страница, которая открывалась как раз при включении, осталась без нас: берём и её
+    await self.clients.claim().catch(() => {})
+    source?.postMessage({build, full: await fill(build)})
+  })())
 })
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url), path = url.pathname
@@ -40,29 +48,32 @@ async function start() {
   const first = !(await caches.has(STORE)) && (await caches.has(BEFORE))
   await store()
   await self.clients.claim()
-  for (const c of await self.clients.matchAll({type: 'window'})) {
-    c.postMessage({build: BUILD})
-    // прежние страницы этих слов не понимают: один раз открываем их заново. Только экраны с меню: урок и намаз не прерываем.
-    // Ждать здесь открытия нельзя: страница сама ждёт, пока новая версия включится, и обе зависли бы навсегда
-    if (first && /^(\/ky)?\/((?!povtorenie|start|akkaunt)[^/]+\/)?$/.test(new URL(c.url).pathname)) void c.navigate(c.url).catch(() => null)
-  }
+  // страницы прежнего сайта о новых версиях не узнают: один раз открываем их заново. Только экраны с меню: урок и намаз не прерываем.
+  // Ждать здесь открытия нельзя: страница сама ждёт, пока мы включимся, и обе зависли бы навсегда
+  if (first) for (const c of await self.clients.matchAll({type: 'window'})) if (/^(\/ky)?\/((?!povtorenie|start|akkaunt)[^/]+\/)?$/.test(new URL(c.url).pathname)) void c.navigate(c.url).catch(() => null)
 }
+
+/** Сборка открытой страницы. Пусто: страница пришла из сети и ещё не назвалась. */
+let here: string | undefined
+const whose = async () => (here ??= (await (await (await store()).match(HERE))?.text()) ?? '')
 
 /** Страница: сеть, а если она молчит три секунды или её нет, то запас. */
 async function page(r: Request, path: string) {
   const net = fetch(r)
   let timer = 0
-  try {
-    const got = await Promise.race([net, new Promise<void>(done => { timer = setTimeout(done, SLOW) }).then(() => stored(path)).then(x => x ?? net)])
-    if (got.status < 500) return got
-  } catch { /* сети нет */ } finally { clearTimeout(timer) }
-  return (await stored(path)) ?? net
+  const kept = async () => { const at = await place(path), got = await stored(path); return got && {got, build: at?.build ?? ''} }
+  const fresh = net.then(got => { if (got.status >= 500) throw new Error('сайт сломан'); return {got, build: ''} })
+  const late = new Promise<void>(done => { timer = setTimeout(done, SLOW) }).then(kept).then(x => x ?? fresh)
+  const x = await Promise.race([fresh, late]).catch(kept)
+  clearTimeout(timer)
+  here = x?.build ?? ''
+  return x?.got ?? net
 }
-/** Файлы страниц и данные: из запаса своей сборки, там они неизменны. */
+/** Файлы страниц и данные: из запаса той же сборки, что и открытая страница, там они неизменны. */
 async function part(r: Request, path: string) {
   // перед переходом Next одним вопросом без ответа узнаёт, есть ли страница
-  const have = r.method === 'HEAD' ? async (builds?: string[]) => ((await place(path, builds)) ? new Response() : undefined) : (builds?: string[]) => stored(path, builds)
-  return (await have([BUILD])) ?? fetch(r).catch(async e => { const old = await have(); if (old) return old; throw e })
+  const have = r.method === 'HEAD' ? async (build?: string) => ((await place(path, build)) ? new Response() : undefined) : (build?: string) => stored(path, build)
+  return (await have(await whose())) ?? fetch(r).catch(async e => { const old = await have(); if (old) return old; throw e })
 }
 /** Файлы программы никогда не меняются: один раз скачали, и хватит. */
 async function program(r: Request, path: string) {
@@ -77,18 +88,18 @@ async function program(r: Request, path: string) {
 
 const TYPES: Record<string, string> = {html: 'text/html', txt: 'text/plain', json: 'application/json', svg: 'image/svg+xml', webmanifest: 'application/manifest+json'}
 const fileOf = (path: string) => (path.endsWith('/') ? `${path}index.html` : path)
-/** Пачка, в которой лежит файл: сначала этой сборки, потом прежних. builds: только из этих сборок. */
-async function place(path: string, builds?: string[]) {
+/** Пачка, в которой лежит файл: сначала новой сборки, потом прежних. build: только из этой. */
+async function place(path: string, build?: string) {
   const file = fileOf(path), c = await store()
   for (const list of await lists(c)) {
-    if (builds && !builds.includes(list.build)) continue
+    if (build !== undefined && build !== list.build) continue
     const name = list.packs.find(([, files]) => files.includes(file))?.[0]
-    if (name && (opened.has(name) || (await c.match(FOLDER + name)))) return name
+    if (name && (opened.has(name) || (await c.match(FOLDER + name)))) return {name, build: list.build}
   }
 }
-async function stored(path: string, builds?: string[]): Promise<Response | undefined> {
-  const file = fileOf(path), name = await place(path, builds), text = name && (await open(await store(), name))?.[file]
-  if (text === undefined) return builds ? undefined : earlier(file)
+async function stored(path: string, build?: string): Promise<Response | undefined> {
+  const file = fileOf(path), at = await place(path, build), text = at && (await open(await store(), at.name))?.[file]
+  if (text === undefined) return build === undefined ? earlier(file) : undefined
   return new Response(text, {headers: {'content-type': `${TYPES[file.split('.').at(-1)!] ?? 'text/plain'}; charset=utf-8`}})
 }
 const earlier = async (file: string) => ((await caches.has(BEFORE)) ? (await caches.open(BEFORE)).match(file, {ignoreSearch: true}) : undefined)
@@ -114,21 +125,27 @@ function open(c: Cache, name: string) {
 
 /* Как запас пополняется */
 
-let busy: Promise<boolean> | null = null
-const fill = () => (busy ??= load().catch(() => false).finally(() => { busy = null }))
-/** true: весь сайт на устройстве. */
-async function load() {
-  const c = await store(), mine = listOf(BUILD)
-  if ((await (await c.match(FULL))?.text()) === BUILD) return true
+const busy = new Map<string, Promise<boolean>>()
+function fill(build: string) {
+  const was = busy.get(build)
+  if (was) return was
+  const now = load(build).catch(() => false).finally(() => busy.delete(build))
+  busy.set(build, now)
+  return now
+}
+/** true: весь сайт этой сборки на устройстве. */
+async function load(build: string) {
+  const c = await store(), mine = listOf(build)
+  if ((await (await c.match(FULL))?.text()) === build) return true
   if (!(await c.match(mine)) && !(await take(c, mine))) return false
   known = null
-  const now = (await lists(c)).find(l => l.build === BUILD)!
+  const now = (await lists(c)).find(l => l.build === build)!
   const need = [mine, ...now.packs.map(([name]) => FOLDER + name), ...now.files], have = new Set((await c.keys()).map(pathOf)), left = need.filter(f => !have.has(f))
   let fine = true
   await Promise.all(Array.from({length: AT_ONCE}, async () => { while (fine && left.length) if (!(await take(c, left.shift()!))) fine = false }))
   if (!fine) return false
-  await c.put(FULL, new Response(BUILD))
-  await tidy(c, need)
+  await c.put(FULL, new Response(build))
+  await tidy(c, build, need)
   return true
 }
 async function take(c: Cache, file: string) {
@@ -142,12 +159,12 @@ async function take(c: Cache, file: string) {
   } catch { return false }
 }
 /** Новое на месте, прежнее не нужно. Файлы программы одной прошлой сборки остаются: её страница ещё может быть открыта. */
-async function tidy(c: Cache, need: string[]) {
+async function tidy(c: Cache, build: string, need: string[]) {
   const all = await c.keys()
   known = null
   const [newest, ...rest] = await lists(c), last = rest[0]
-  if (newest?.build !== BUILD) return // пока качали, вышла сборка ещё новее: убирать будет она
-  const keep = new Set([FULL, ...need, ...(last ? [listOf(last.build), ...last.files] : [])])
+  if (newest?.build !== build) return // пока качали, вышла сборка ещё новее: убирать будет она
+  const keep = new Set([FULL, HERE, ...need, ...(last ? [listOf(last.build), ...last.files] : [])])
   for (const r of all) if (!keep.has(pathOf(r))) await c.delete(r)
   known = null
   await caches.delete(BEFORE)

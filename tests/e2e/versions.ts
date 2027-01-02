@@ -47,7 +47,7 @@ export function before() {
   for (const f of globSync(`${dir}/**/*.html`)) writeFileSync(f, readFileSync(f, 'utf8').replace('<html ', '<html data-version="old" '))
   // страницы тех дней не слышали слов новой версии и сами не перезагружались
   const ears = globSync(`${dir}/_next/static/chunks/**/*.js`).filter(f => readFileSync(f, 'utf8').includes(buildOf(dir)))
-  for (const f of ears) { const s = readFileSync(f, 'utf8'), deaf = s.replace(/addEventListener\((["'`])message\1/g, 'addEventListener("none"'); if (deaf === s) throw new Error('Страница слушает новую версию по-другому'); writeFileSync(f, deaf) }
+  for (const f of ears) { const s = readFileSync(f, 'utf8'), deaf = s.replaceAll('zapas/now.json', 'zapas/none.json'); if (deaf === s) throw new Error('Страница слушает новую версию по-другому'); writeFileSync(f, deaf) }
   const files = ['index.html', 'namaz/index.html', 'urok/purity-02/index.html', ...globSync('_next/static/**/*.{js,css}', {cwd: dir})]
   writeFileSync(join(dir, 'sw.js'), `
     const NAME = 'workbox-precache-v2-' + registration.scope
@@ -62,5 +62,5 @@ export const drop = (...dirs: string[]) => dirs.forEach(d => rmSync(d, {recursiv
 /** Весь сайт той сборки, что сейчас выложена, лежит на устройстве. */
 export const stored = (page: Page, base = '') => expect.poll(() => page.evaluate(async base => {
   const full = await caches.match(`${base}/zapas/full`)
-  return !!full && (await (await fetch(`${base}/sw.js`)).text()).includes(await full.text())
+  return !!full && ((await (await fetch(`${base}/zapas/now.json`, {cache: 'no-store'})).json()) as {build: string}).build === (await full.text())
 }, base).catch(() => false), {timeout: 45_000, intervals: [200]}).toBe(true)

@@ -56,6 +56,22 @@ test('переход со старой версии не прерывает ур
   } finally { s.close() }
 })
 
+test('служба, которая раздаёт страницы, с новой версией сайта не меняется: переходу не на чем зависнуть', async ({page, context}) => {
+  const s = site('out')
+  try {
+    await seed(page, {})
+    await page.goto(s.base)
+    await stored(page)
+    const more: string[] = []
+    context.on('serviceworker', w => more.push(w.url()))
+    s.dir = next
+    await page.goto(s.base)
+    await version(page, '2').toHaveCount(1)
+    await stored(page)
+    expect(more).toEqual([])
+  } finally { s.close() }
+})
+
 test('открыли сайт после выкладки: сразу новая версия', async ({page}) => {
   const s = site('out')
   try {
@@ -98,8 +114,9 @@ test('человек уже пользуется экраном: новая ве
     await comeBack(page)
     await page.mouse.wheel(0, 200)
     s.dir = next
-    await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r!.update()))
-    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !r!.installing && !r!.waiting)), {timeout: 10_000}).toBe(true)
+    s.asked.length = 0
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await expect.poll(() => s.asked).toContain('/zapas/now.json')
     await page.waitForTimeout(500)
     expect(n.is).toBe(0)
     await page.getByRole('navigation').getByRole('link', {name: 'Намаз'}).click()

@@ -41,8 +41,8 @@ export function zapas(dir: string) {
   }
   const files = globSync('_next/static/**/*.{js,css,woff2}', {cwd: dir}).filter(f => !SPARE.test(f)).sort().map(at)
   writeFileSync(join(out, `list-${build}.json`), JSON.stringify({build, packs, files}))
-  // по этому файлу кнопка «Проверить обновление» узнаёт, какая сборка на сайте
+  // по этому файлу открытая страница узнаёт, какая сборка на сайте
   writeFileSync(join(out, 'now.json'), JSON.stringify({build}))
-  buildSync({entryPoints: ['sw/sw.ts'], outfile: join(dir, 'sw.js'), bundle: true, format: 'iife', platform: 'browser', target: ['safari15.4', 'chrome100'], minify: true, legalComments: 'none', define: {BUILD: JSON.stringify(build), BASE: JSON.stringify(base)}})
+  buildSync({entryPoints: ['sw/sw.ts'], outfile: join(dir, 'sw.js'), bundle: true, format: 'iife', platform: 'browser', target: ['safari15.4', 'chrome100'], minify: true, legalComments: 'none', define: {BASE: JSON.stringify(base)}})
   return {build, packs: packs.length, files: files.length}
 }

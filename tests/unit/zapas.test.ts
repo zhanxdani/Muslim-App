@@ -13,7 +13,7 @@ function built(base: string, files: Record<string, string> = {}) {
     'index.html': `<script src="${base}/_next/static/chunks/a1.js"></script>`, 'index.txt': 'главная', 'namaz/index.html': 'намаз', 'koran/text/1.json': '{"а":1}', 'icon.svg': '<svg/>', 'icon-192.png': 'png',
     'robots.txt': 'User-agent: *', '_next/static/chunks/a1.js': 'a', '_next/static/media/onest-cyrillic-wght.woff2': 'f', '_next/static/media/onest-vietnamese-wght.woff2': 'f', '_next/static/mk000000/_buildManifest.js': 'b', ...files,
   }
-  for (const [f, text] of Object.entries(all)) { mkdirSync(dirname(join(dir, f)), {recursive: true}); writeFileSync(join(dir, f), text) }
+  for (const [f, text] of Object.entries(all)) { if (!text) continue; mkdirSync(dirname(join(dir, f)), {recursive: true}); writeFileSync(join(dir, f), text) }
   return zapas(dir)
 }
 const json = (f: string) => JSON.parse(readFileSync(join(dir, 'zapas', f), 'utf8'))
@@ -27,7 +27,6 @@ for (const base of ['', '/ky']) test(`в запасе каждая страни�
   expect(Object.assign({}, ...list.packs.map(([name]) => json(name)))[`${base}/namaz/index.html`]).toBe('намаз')
   expect(json('now.json')).toEqual({build: 'mk000000'})
   const sw = readFileSync(join(dir, 'sw.js'), 'utf8')
-  expect(sw).toContain('mk000000')
   expect(sw).toContain(`"${base}/zapas/"`)
 })
 test('тот же Коран в новой сборке лежит в той же пачке: заново его не качают', () => {
@@ -37,4 +36,12 @@ test('тот же Коран в новой сборке лежит в той ж�
   rmSync(dir, {recursive: true})
   built('', {'index.html': '<script src="/_next/static/chunks/b2.js"></script>'})
   expect(koran()).toBe(was)
+})
+test('служба, которая раздаёт страницы, в новой сборке та же самая: браузеру нечего менять', () => {
+  const sw = () => readFileSync(join(dir, 'sw.js'), 'utf8')
+  built('')
+  const was = sw()
+  rmSync(dir, {recursive: true})
+  built('', {'index.html': '<script src="/_next/static/chunks/b2.js"></script>', '_next/static/mk100000/_buildManifest.js': 'b', '_next/static/mk000000/_buildManifest.js': ''})
+  expect(sw()).toBe(was)
 })
