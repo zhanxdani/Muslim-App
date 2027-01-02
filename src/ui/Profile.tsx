@@ -18,6 +18,7 @@ import {SkyBand} from './scene/Land'
 import {peak} from './scene/shape'
 import {LevelBar, WeekRow} from './Tally'
 import {Transfer} from './Transfer'
+import {UpdateCard} from './UpdateCard'
 import {LangSwitch} from './LangSwitch'
 
 const NEXT = {curious: ['student', 7], student: ['knows', 30], knows: null} as const
@@ -81,7 +82,7 @@ export function Profile() {
   return (
     <>
       <SkyBand shared className="top self"><div className="wrap"><h1>{t.profile.title}</h1><Level p={p} /></div></SkyBand>
-      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><InstallCard /><div className="card looks" data-wait={wait}><LookSwitch /><SizeSwitch /><SexSwitch /><LangSwitch /></div><Transfer /></div></div>
+      <div className="wrap columns"><div><AccountCard />{owed(p) > 0 && <Link href="/ramadan/" className="card owed-link">{t.ramadan.owedLink(owed(p))}</Link>}<Study p={p} today={today} /><Awards p={p} /></div><div><PrayerMarks /><InstallCard /><div className="card looks" data-wait={wait}><LookSwitch /><SizeSwitch /><SexSwitch /><LangSwitch /></div><Transfer /><UpdateCard /></div></div>
     </>
   )
 }

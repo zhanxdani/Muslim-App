@@ -8,7 +8,7 @@ const passed = (r: Response) => r.headers.get('x-middleware-next') === '1'
 const enter = async (code = CODE) => (await ask(`/?kod=${encodeURIComponent(code)}`)).headers.get('set-cookie')!.split(';')[0]!
 
 test('без кода виден только вход, сами страницы не отдаются', async () => {
-  for (const path of ['/', '/urok/purity-01/', '/urok/purity-01/index.txt', '/_next/static/a.js', '/sw.js', '/namaz/fajr/', '/нет/']) {
+  for (const path of ['/', '/urok/purity-01/', '/urok/purity-01/index.txt', '/_next/static/a.js', '/zapas/list-mabc1234.json', '/ky/zapas/now.json', '/sw.js/x', '/namaz/fajr/', '/нет/']) {
     const r = await ask(path)
     expect(r.status, path).toBe(401)
     expect(await r.text(), path).toContain('Закрытый показ')
@@ -97,4 +97,7 @@ test('неверная пара не впускает, а без настрой�
   const off = await gate(new Request('https://put.example/', {method: 'POST', body: new URLSearchParams({imya: '', parol: ''})}), undefined, CODE, NOBODY, '')
   expect(off.status).toBe(401)
   expect(await off.text()).not.toContain('Войти по имени и паролю')
+})
+test('sw.js открыт и без входа: телефон с закончившимся доступом не застревает на старой версии', async () => {
+  for (const path of ['/sw.js', '/ky/sw.js']) expect(passed(await ask(path)), path).toBe(true)
 })

@@ -1,19 +1,13 @@
-import {cpSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs'
-import {createServer} from 'node:http'
-import type {AddressInfo} from 'node:net'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import {expect, test, type BrowserContext, type Page} from '@playwright/test'
-import handler from 'serve-handler'
+import {readFileSync} from 'node:fs'
+import {expect, test, type BrowserContext} from '@playwright/test'
 import {saved, seed} from './helpers'
+import {stored} from './versions'
 
 test.use({serviceWorkers: 'allow'})
 // в каждом тесте на устройство сначала ложится весь сайт
 test.describe.configure({timeout: 60_000})
 const API = 'https://api.muftyat.kz/**'
 const timetable = (c: BrowserContext) => c.route(API, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: readFileSync(`tests/fixtures/almaty-${r.request().url().includes('/2027/') ? 2027 : 2026}.json`, 'utf8')}))
-/** Сайт целиком лежит на устройстве. */
-const stored = (page: Page) => page.evaluate(() => navigator.serviceWorker.ready.then(r => new Promise<void>(done => { const w = r.active!; if (w.state === 'activated') done(); else w.addEventListener('statechange', () => w.state === 'activated' && done()) })))
 
 test('после первого открытия без сети работают уроки, намаз и время', async ({page, context}) => {
   await page.clock.setFixedTime(new Date('2026-12-21T08:29:00Z'))
@@ -77,48 +71,11 @@ test('без сети Коран открывается целиком, и та 
   await expect(page.getByRole('article', {name: 'Аят 255'})).toBeInViewport()
 })
 
-test('новая версия: «Обновить» на экранах с меню, урок не прерывается', async ({page}) => {
-  const dir = mkdtempSync(join(tmpdir(), 'put-')), index = join(dir, 'index.html'), sw = join(dir, 'sw.js')
-  cpSync('out', dir, {recursive: true})
-  const server = createServer((q, s) => handler(q, s, {public: dir, trailingSlash: true, cleanUrls: true})).listen(0)
-  const base = `http://localhost:${(server.address() as AddressInfo).port}`
-  try {
-    await seed(page, {})
-    let loads = 0
-    page.on('load', () => loads++)
-    await page.goto(`${base}/urok/purity-02/`)
-    await stored(page)
-    await page.waitForTimeout(300)
-    expect(loads, 'первая установка не перезагружает страницу').toBe(1)
-
-    writeFileSync(index, readFileSync(index, 'utf8').replace('<html ', '<html data-version="2" '))
-    const old = readFileSync(sw, 'utf8'), fresh = old.replace(/(url:"index\.html",revision:")\w+|("url":"index\.html","revision":")\w+/, '$1$2new')
-    expect(fresh).not.toBe(old)
-    writeFileSync(sw, fresh)
-    await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r!.update()))
-    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r!.waiting))).toBe(true)
-    await expect(page.getByRole('button', {name: 'Обновить'})).toHaveCount(0)
-    expect(loads).toBe(1)
-
-    await page.getByRole('link', {name: 'Закрыть урок'}).click()
-    await expect(page.getByText('Есть новая версия')).toBeVisible()
-    // метка на <html>: заголовок не годится, его программа при запуске пишет заново
-    const version = page.locator('html[data-version="2"]')
-    await expect(version).toHaveCount(0)
-    await page.getByRole('button', {name: 'Обновить'}).click()
-    await expect(version).toHaveCount(1)
-    await expect.poll(() => loads).toBe(2)
-    await page.waitForTimeout(300)
-    expect(loads, 'перезагрузка ровно одна').toBe(2)
-    await expect(page.getByText('Есть новая версия')).toHaveCount(0)
-  } finally { server.close() }
-})
-
 test('кыргызская сборка тоже работает без сети: свой запас, свой Коран', async ({page, context}) => {
   await seed(page, {lang: 'ky'})
   await page.goto('/ky/')
   await expect(page.getByRole('navigation', {name: 'Башкы меню'})).toBeVisible()
-  await stored(page)
+  await stored(page, '/ky')
   expect(await page.evaluate(() => navigator.serviceWorker.ready.then(r => new URL(r.scope).pathname))).toBe('/ky/')
   await context.setOffline(true)
   await page.goto('/ky/koran/sura/?s=1')

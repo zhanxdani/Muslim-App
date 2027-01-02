@@ -42,6 +42,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    "sw",
     "node_modules",
     "out",
     "out-public",

@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {"lib": ["webworker", "webworker.iterable", "es2023"], "types": [], "plugins": [], "incremental": false, "moduleDetection": "force"},
+  "include": ["sw.ts"],
+  "exclude": []
+}

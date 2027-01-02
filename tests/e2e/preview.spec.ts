@@ -9,7 +9,7 @@ import {mushaf} from '../../src/quran/mushaf'
 import {seed} from './helpers'
 
 /** Знаки аята в файлах бывают старыми и нынешними: сравниваем всё в нынешнем виде. */
-const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).map(f => [f, mushaf(readFileSync(f, 'utf8'))] as const)
+const files = (dir: string) => globSync(`${dir}/**/*.{html,js,txt,json,svg,webmanifest}`).filter(f => !f.includes('/zapas/')).map(f => [f, mushaf(readFileSync(f, 'utf8'))] as const)
 /** Куски текста без кавычек и переносов: в разных файлах сборки они записаны по-разному. */
 const pieces = (x: unknown, skip = ['review']): string[] =>
   typeof x === 'string' ? x.split(/["\\\n<>&]/).map(s => s.trim()).filter(s => s.length > 11 && /[А-Яа-я\u0600-\u06ff]/.test(s))
@@ -18,6 +18,15 @@ const pieces = (x: unknown, skip = ['review']): string[] =>
 const shown = (item: unknown) => pieces(item, ['review', 'quote'])
 const secret = globSync('content/{lessons,tests,prayers,articles,answers,duas,learn,ky}/**/*.json').map(f => [f, JSON.parse(readFileSync(f, 'utf8'))] as const).filter(([, x]) => !isApproved(x)).map(([f, x]) => [f, JSON.parse(mushaf(JSON.stringify(x)))] as const)
 
+// поэтому запас ниже отдельно не просматривается: в нём дословно эти же файлы и ничего сверх них
+test('в запасе для работы без сети только сами страницы, слово в слово', () => {
+  for (const [dir, base] of [['out', ''], ['out/ky', '/ky'], ['out-public', ''], ['out-public/ky', '/ky']] as const) {
+    const at = (f: string) => JSON.parse(readFileSync(`${dir}/zapas/${f}`, 'utf8')), names = globSync('*', {cwd: `${dir}/zapas`}), {build} = at('now.json') as {build: string}
+    const list = at(`list-${build}.json`) as {packs: [string, string[]][]; files: string[]}
+    expect(names.sort(), dir).toEqual([...list.packs.map(([n]) => n), `list-${build}.json`, 'now.json'].sort())
+    for (const [name] of list.packs) for (const [f, text] of Object.entries(at(name) as Record<string, string>)) expect(text === readFileSync(dir + f.slice(base.length), 'utf8'), `${dir}${f}`).toBe(true)
+  }
+})
 test('в открытой сборке нет ни строки без отметки имама', () => {
   test.skip(!secret.length, 'всё проверено')
   const open = files('out-public'), closed = files('out')

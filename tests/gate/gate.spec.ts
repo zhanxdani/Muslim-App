@@ -1,6 +1,7 @@
 import {createHmac, randomBytes} from 'node:crypto'
 import {readdirSync, readFileSync} from 'node:fs'
 import {expect, test} from '@playwright/test'
+import {stored} from '../e2e/versions'
 const code = process.env.GATE_CODE!
 
 test('без кода не открывается ни один файл сайта', async ({request}) => {
@@ -11,7 +12,9 @@ test('без кода не открывается ни один файл сай�
     await Promise.all(files.slice(i, i + 20).map(async f => { const r = await request.get(encodeURI(f)); if (r.ok()) seen.push(f) }))
   }
   // значок и описание приложения, свои у каждого языка: браузер просит их без отметки о входе, религиозных текстов в них нет
-  const open = [...['ru', 'ky'].flatMap(l => ['times', 'qibla', 'me', 'wide'].map(x => `/app-${l}-${x}.jpg`)), ...['times', 'quran', 'prayer', 'dua'].map(x => `/icon-${x}.png`), '/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt']
+  const open = [...['ru', 'ky'].flatMap(l => ['times', 'qibla', 'me', 'wide'].map(x => `/app-${l}-${x}.jpg`)), ...['times', 'quran', 'prayer', 'dua'].map(x => `/icon-${x}.png`), '/apple-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/icon.svg', '/manifest.webmanifest', '/robots.txt', '/sw.js']
+  // sw.js нужен телефону с закончившимся доступом, чтобы не застрять на старой версии: ни текстов, ни адресов страниц в нём нет
+  for (const f of ['out/sw.js', 'out/ky/sw.js']) expect(readFileSync(f, 'utf8')).not.toMatch(/[а-яё]|index\.html"|urok\/[a-z]/i)
   expect(seen.sort()).toEqual([...open, ...open.map(f => `/ky${f}`)].sort())
 })
 test('ссылка из приглашения: вход, урок, потом работа без сети', async ({page, context}) => {
@@ -20,7 +23,7 @@ test('ссылка из приглашения: вход, урок, потом �
   expect(page.url()).not.toContain('kod')
   await page.goto('/urok/purity-01/')
   await expect(page.getByRole('heading', {level: 1, name: 'Зачем нужна чистота'})).toBeVisible()
-  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await stored(page)
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), {timeout: 30_000}).toBe(true)
   await context.setOffline(true)
   await page.goto('/namaz/fajr/')

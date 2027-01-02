@@ -25,7 +25,7 @@ writeFileSync(`${OUT}/config.json`, JSON.stringify({
     {src: '^/((?:[^/\\\\]+/)*[^/\\\\.]+)$', headers: {Location: '/$1/'}, status: 308},
     // файлы программы носят в имени отпечаток содержимого и не меняются: браузер держит их у себя и не спрашивает заново при каждом переходе.
     // private: общим хранилищам по пути их отдавать нельзя, сайт закрыт кодом
-    {src: '^/(ky/)?_next/static/.*', headers: {'Cache-Control': 'private, max-age=31536000, immutable'}, continue: true},
+    {src: '^/(ky/)?(_next/static/.*|zapas/[0-9a-f]{16}\\.json)$', headers: {'Cache-Control': 'private, max-age=31536000, immutable'}, continue: true},
     {handle: 'filesystem'},
     // у кыргызской сборки своя страница «не найдено»
     {src: '^/ky(/.*)?$', dest: '/ky/404.html', status: 404},

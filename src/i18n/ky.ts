@@ -25,7 +25,10 @@ export const t: typeof ru = {
   dates: {dayMonth, parts, weekday: (day: string) => WEEK[new Date(day).getUTCDay()]!, number: (n: number) => n.toLocaleString('ru')},
   look: {title: 'Көрүнүш', playful: 'Жеңил', calm: 'Тынч'},
   lang: {title: 'Тил / Язык', ru: 'Русский', ky: 'Кыргызча'},
-  update: {text: 'Жаңы версия бар', button: 'Жаңыртуу'},
+  update: {
+    title: 'Жаңыртуулар', text: 'Интернет болгондо жаңы версиялар өзү келет. Прогрессиңиз мында өзгөрбөйт.', now: (day: string, time: string) => `Азыр турган версия: ${day}, ${time}.`,
+    button: 'Жаңыртууну текшерүү', busy: 'Текшерилип жатат…', same: 'Сизде акыркы версия.', none: 'Текшерүү мүмкүн болбоду: сайт менен байланыш жок.',
+  },
   notFound: {title: 'Мындай барак жок', text: 'Дарек ката терилген же барак али даяр эмес болушу мүмкүн.', home: 'Башкы бетке'},
   home: {
     none: 'Сабактар даярдалып жатат', noneText: 'Ар бир сабакты адегенде имам текшерет. Алгачкылары ушул жерде пайда болот.',
