@@ -5,6 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {config} from '../src/config'
 import {loadContent} from '../src/content/load'
 import {loadQuran} from '../src/content/quran'
+import {spell, type Spelled} from '../src/content/words'
 import {mushaf} from '../src/quran/mushaf'
 import {aboutFast, articleSources, FAST_GROUPS, GROUPS, type Article, type Card, type Answer, type Dua, type DuaGroup, type PrayerStep, type Learn, type Question, type Source, type Zakat} from '../src/content/schema'
 import {STAGES} from '../src/content/stages'
@@ -15,7 +16,7 @@ import {t} from '../src/i18n/ru'
 import {Still} from '../src/ui/scene/Shelves'
 import {sourceText} from '../src/ui/Sources'
 
-const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art, zakat, learn} = loadContent('preview')
+const {lessons, articles, answers, duas, guides: prayers, tests: stageTests, books, assets, art, zakat, learn, words: slova} = loadContent('preview')
 const quran = loadQuran('preview')!
 const ky = loadContent('preview', undefined, 'ky'), kyFast = aboutFast(ky.answers)
 const fast = aboutFast(answers), qibla = answers.filter(a => a.group === 'qibla'), alms = answers.filter(a => a.group === 'zakat')
@@ -144,6 +145,7 @@ const ASK: [string, string][] = [
   ['Шесть сур русскими буквами', 'Суры аль-Фатиха, аль-Каусар, аль-Ихляс, аль-Фаляк и ан-Нас записаны так же, как в уроках намаза. Для сур аль-Филь, Курайш, аль-Маун, аль-Кафирун, ан-Наср и аль-Масад чтение русскими буквами новое. Просьба прочитать его вслух и поправить. Отдельно: «салаатихим» в суре аль-Маун записано с твёрдой «л», а удвоенный айн в слове «ядууль-» буквами не показан. Оставить так?'],
   ['Заучивание во время месячных', 'По «Нур аль-идах» написано: без полного омовения, в дни месячных и после родов Коран не читают. Можно ли в эти дни слушать суру, повторять её про себя или читать по отдельным словам с паузами?'],
   ['Очки за заучивание', 'За выученную суру приложение не даёт ни очков, ни наград, ни дня в серии: это поклонение, а не игра. Человек видит только золотые лепестки у выученных аятов. Оставить так?'],
+  ['Слова намаза по строкам', 'Появилось заучивание слов намаза: такбир, сана, просьба о защите и басмала, слова поясного и земного поклона, ташаххуд, салават, просьба к Аллаху, приветствие, кунут и трое слов после намаза. Слова, чтение и перевод взяты из «Намаза по шагам» и «Дуа и зикра» без изменений. Новое только одно: длинные слова разделены на строки, и человек учит их по одной. Верно ли выбраны места, где строка кончается? Они показаны в разделе «Слова намаза наизусть: деление на строки».'],
 ]
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -212,6 +214,8 @@ const byHeart = (list: Learn['suras']) => list.map(s => {
   const {name, pack} = quran.suras[s.n - 1]!, ayahs = quran.packs.get(pack)![s.n]!
   return `<article><div><h3>Сура ${s.n}. ${esc(name)}</h3>${s.words.map((w, i) => ar(mushaf(ayahs[i]![0])) + p(`${i + 1}.`, glued(w))).join('')}</div><p>${s.lesson ? 'Чтение русскими буквами такое же, как в уроке намаза.' : 'Чтение русскими буквами новое, просьба проверить.'}</p></article>`
 }).join('')
+/** Слова намаза: те же слова и перевод, что в шагах. Проверить нужно только, где кончается строка. */
+const inLines = (list: Spelled[], where: string) => `<p>${where}</p>` + list.map(w => `<article><div><h3>${esc(w.title)}</h3>${w.parts.map((x, i, all) => ar(mushaf(x.arabic)) + p(`${i + 1}.`, glued(x.words)) + (x.sense === all[i + 1]?.sense ? '' : `<p class="says">${esc(x.sense)}</p>`)).join('')}</div><p>${esc(w.group === 'after' ? 'Из раздела «Дуа и зикр», полка «После намаза».' : `Из «Намаза по шагам»: ${prayers.find(g => w.href.includes(`/${g.id}/`))!.title}.`)}</p></article>`).join('')
 const parts: {id: string; title: string; html: string}[] = [
   ...STAGES.flatMap(stage => [
     ...lessons.filter(l => l.stage === stage).map(l => ({id: l.id, title: `${t.stages[stage]} ${l.order}. ${l.title}`, html: sheet(lesson(l))})),
@@ -224,7 +228,9 @@ const parts: {id: string; title: string; html: string}[] = [
   ...FAST_GROUPS.map(g => ({id: `post-${g}`, title: `Что можно в пост: ${t.ramadan.groups[g].toLowerCase()}`, html: sheet(fast.filter(a => a.group === g).map(answer()))})),
   ...shelves(duas).map(({group}) => ({id: `dua-${group}`, title: `Дуа: ${t.dua.groups[group].toLowerCase()}`, html: shelf(duas, group).map(said1(group)).join('')})),
   {id: 'naizust', title: 'Учить наизусть: советы', html: sheet(advice(learn!.tips))},
+  {id: 'ky-slova', title: 'Кыргызский перевод. Слова намаза: деление на строки', html: inLines(spell(ky.words!, ky.guides, ky.duas), 'Слова и перевод те же, что в кыргызских шагах намаза и дуа. Просьба проверить, где кончается каждая строка.')},
   {id: 'naizust-sury', title: 'Учить наизусть: суры русскими буквами', html: byHeart(learn!.suras)},
+  {id: 'slova', title: 'Слова намаза наизусть: деление на строки', html: inLines(spell(slova!, prayers, duas), 'Слова и перевод те же, что в «Намазе по шагам» и «Дуа и зикре». Просьба проверить, где кончается каждая строка.')},
   ...articles.map(a => ({id: `statya-${a.id}`, title: `Статья «${a.title}»`, html: sheet(article(a))})),
   // у перевода своя отметка, поэтому он показан отдельно и целиком
   ...STAGES.flatMap(stage => [
@@ -281,7 +287,7 @@ article ul.in{padding-left:22px;list-style:disc;font-size:inherit;margin:0 0 8px
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="p-round"><stop offset="0" stop-color="#fff" stop-opacity=".06" /><stop offset=".3" stop-color="#fff" stop-opacity=".34" /><stop offset=".56" stop-color="#fff" stop-opacity="0" /><stop offset=".6" stop-color="#0b2340" stop-opacity="0" /><stop offset="1" stop-color="#0b2340" stop-opacity=".26" /></linearGradient><radialGradient id="p-glow"><stop offset="0" stop-color="#ffd673" stop-opacity=".6" /><stop offset="1" stop-color="#ffd673" stop-opacity="0" /></radialGradient></defs></svg>
 <header><h1>Лист проверки для имама</h1>
-<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${fast.length}), о кибле (${qibla.length}) и о закяте (${alms.length}), правила расчёта закята, дуа (${duas.length}), заучивание сур (${learn!.suras.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
+<p>Здесь все религиозные тексты приложения «Путь» для новичков: уроки (${lessons.length}) и проверки к ним (${stageTests.length}), намазы по шагам (${prayers.length}), статьи энциклопедии (${articles.length}), ответы о посте (${fast.length}), о кибле (${qibla.length}) и о закяте (${alms.length}), правила расчёта закята, дуа (${duas.length}), заучивание сур (${learn!.suras.length}) и слов намаза (${slova!.items.length}) и рисунки (${pictures.length}). Мазхаб ханафитский. Сами аяты раздела «Коран» открываются в приложении, здесь названия сур и пояснения к ним. Пока имам не подтвердил текст, на открытом сайте его нет.</p>
 <p>Просьба к имаму: ответить на вопросы (их ${ASK.length}) и отметить ошибки. Начать просим с раздела <a href="#post-food">«Что можно в пост»</a>: рамадан уже скоро. Удобно называть место, например «Намаз 5, карточка 3» или «статья Закят, часть 2». Рядом с каждым текстом стоят книга, страница и слова из неё.</p>
 <div class="row">${row1.join('')}</div></header>
 <section><h2>Вопросы, где нужно ваше решение</h2><ol class="ask">${ASK.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join('')}</ol></section>

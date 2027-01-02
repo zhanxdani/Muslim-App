@@ -4,7 +4,8 @@ import {join, relative} from 'node:path'
 import {z} from 'zod'
 import type {Lang} from '@/i18n/lang'
 import {contentHash, isApproved} from './review'
-import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Learn, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, Zakat, zakatParts, type Source} from './schema'
+import {Answer, ANSWER_GROUPS, Article, articleSources, Asset, Book, cardArt, Dua, GROUPS, Learn, Lesson, poseArt, PRAYERS, PrayerGuide, STAGES, StageTest, Words, wordsBasis, Zakat, zakatParts, type Source} from './schema'
+import {spell} from './words'
 
 export type Mode = 'preview' | 'public'
 export type Marked<T> = T & {approved: boolean}
@@ -55,7 +56,7 @@ export function loadContent(mode: Mode, root = ROOT, lang: Lang = 'ru') {
       for (const b of usedBooks) if (!books.has(b)) throw new Error(`${where}: нет книги «${b}» в books.json`)
       const used = assetIds(x)
       for (const a of used) if (!assetById.has(a)) throw new Error(`${where}: нет рисунка или звука «${a}» в assets.json`)
-      for (const l of basis(x)) if (!hashes.has(l)) throw new Error(`${where}: нет урока «${l}»`)
+      for (const l of basis(x)) if (!hashes.has(l)) throw new Error(`${where}: нет текста «${l}»`)
       hashes.set(x.id, contentHash(x, [...books.values()]))
       const text = isApproved(x, [...books.values()], basis(x).map(l => hashes.get(l)!)) && usedBooks.every(b => books.get(b)!.status === 'approved')
       // отметка на экране относится и к рисункам: имя имама стоит только над тем, что он видел целиком
@@ -85,8 +86,13 @@ export function loadContent(mode: Mode, root = ROOT, lang: Lang = 'ru') {
     const at = ayahs.length === s.words.length ? ayahs.findIndex(([a], i) => a.split(' ').length !== s.words[i]!.length) : ayahs.length
     if (at >= 0) throw new Error(`${learn!.id}: в суре ${s.n} не сходится число слов или аятов (аят ${at + 1})`)
   }
+  // слова намаза показывают только вместе с самим намазом: пока он не проверен, деление на строки ничего не значит
+  const [lines] = take(Words, 'words', () => [], () => [], wordsBasis), firm = lines && wordsBasis(lines).every(id => [...guides, ...duas].some(x => x.id === id && x.approved))
+  if (lines && mode === 'public' && !firm) skipped.push(lines.id)
+  const words = lines && (mode === 'preview' || firm) ? {...lines, approved: lines.approved && !!firm} : undefined
+  if (words) spell(words, guides, duas)
   const shown = mode === 'public' ? assets.filter(a => a.approved) : assets
-  return {lessons, tests, guides, articles, answers, duas, zakat, learn, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
+  return {lessons, tests, guides, articles, answers, duas, zakat, learn, words, hashes, assets: shown, art: Object.fromEntries(Object.entries(art).filter(([id]) => shown.some(a => a.id === id))), books: [...books.values()], entries, skipped}
 }
 export type Content = ReturnType<typeof loadContent>
 export {contentHash}

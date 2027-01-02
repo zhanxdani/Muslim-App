@@ -16,5 +16,5 @@ export default async function LearnSuraPage(props: Props) {
   if (!all || !one) notFound()
   // с «Бисмиллях» начинают каждую суру, в аль-Фатихе это первый аят
   const first = all.suras.find(s => s.info.n === 1), basmala = one.info.n !== 1 && first ? {arabic: first.text[0]![0], reading: glued(first.words[0]!)} : null
-  return <LearnPlayer key={one.info.n} sura={one.info} ayahs={one.text.map(([arabic, sense, notes], i) => ({arabic, sense, notes, words: one.words[i]!}))} basmala={basmala} approved={all.approved} review={all.review} />
+  return <LearnPlayer key={one.info.n} piece={{kind: 'sura', id: String(one.info.n), name: one.info.name, arabic: one.info.arabic, means: one.info.means, open: `/koran/sura/?s=${one.info.n}`}} ayahs={one.text.map(([arabic, sense, notes], i) => ({arabic, sense, notes, words: one.words[i]!}))} basmala={basmala} approved={all.approved} review={all.review} />
 }

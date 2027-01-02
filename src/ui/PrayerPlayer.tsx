@@ -18,7 +18,7 @@ import {Solo} from './Solo'
 import {Sources} from './Sources'
 import {useWakeLock} from './useWakeLock'
 
-export function PrayerPlayer({guide, art, books, quran = false, after = false}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean; after?: boolean}) {
+export function PrayerPlayer({guide, art, books, quran = false, after = false, learn = {}}: {guide: Marked<PrayerGuide>; art: Art; books: Book[]; quran?: boolean; after?: boolean; learn?: Record<string, string>}) {
   const [{sex}] = useProgress()
   const [at, setAt] = useState(0)
   const top = useRef<HTMLHeadingElement>(null)
@@ -65,6 +65,8 @@ export function PrayerPlayer({guide, art, books, quran = false, after = false}: 
         {step.repeat > 1 && <p className="times">{t.prayer.repeat(step.repeat)}</p>}
         <p className={step.translation.includes('\n') ? 'lines many' : 'lines'}>{step.translation}</p>
         <div className="note"><p>{step.note}</p>{step.bySex && <BySexText text={step.bySex} />}</div>
+        {/* «Назад» из занятия вернёт на этот же шаг */}
+        {learn[step.id] && <p className="small"><Link href={learn[step.id]!} onClick={e => { e.stopPropagation(); history.replaceState(history.state, '', `#${step.id}`) }}>{t.learn.fromLesson}</Link></p>}
         {last && after && <Link href="/dua/after/" className="after"><Rosary />{t.dua.after}</Link>}
         </div>
       </article>

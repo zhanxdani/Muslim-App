@@ -82,7 +82,8 @@ test('выученное переживает файл, а чужое в нём 
   expect(importProgress(JSON.stringify(p))).toEqual(p)
   const {learn: _, ...old} = p
   expect(importProgress(JSON.stringify(old))!.learn).toEqual({})
-  for (const bad of [{115: {n: 1, step: 0, day}}, {112: {n: -1, step: 0, day}}, {112: {n: 1, step: 6, day}}, {112: {n: 1, step: 0, day: 'вчера'}}]) expect(importProgress(JSON.stringify({...p, learn: bad})), JSON.stringify(bad)).toBeNull()
+  expect(importProgress(JSON.stringify({...p, learn: {sana: {n: 3, step: 0, day}}}))!.learn.sana).toEqual({n: 3, step: 0, day})
+  for (const bad of [{'Сана': {n: 1, step: 0, day}}, {'sa-na': {n: 1, step: 0, day}}, {115: {n: 1, step: 0, day}}, {112: {n: -1, step: 0, day}}, {112: {n: 1, step: 6, day}}, {112: {n: 1, step: 0, day: 'вчера'}}]) expect(importProgress(JSON.stringify({...p, learn: bad})), JSON.stringify(bad)).toBeNull()
 })
 test('два устройства: выученное не пропадает, из двух повторений берётся позднее', () => {
   const join = (a: Progress['learn'], b: Progress['learn'], base: Progress | null = null) => merge(base && shared(base), shared({...emptyProgress, learn: a}), shared({...emptyProgress, learn: b})).learn
@@ -93,6 +94,23 @@ test('два устройства: выученное не пропадает, �
   // в один день на одном устройстве сбились, на другом нет: лучше повторить
   expect(join({112: k(4, 2)}, {112: k(4, 0)})).toEqual({112: k(4, 0)})
   expect(join({112: k(4, 1, addDays(day, 1))}, {112: k(4, 0)}, known(4))).toEqual({112: k(4, 1, addDays(day, 1))})
+})
+test('слова намаза учатся так же, как суры, и лежат рядом с ними', () => {
+  let p = learnAyah(known(4), 'sana', 3, day)
+  expect(p.learn).toEqual({112: {n: 4, step: 0, day}, sana: {n: 3, step: 0, day}})
+  p = recall(p, 'sana', true, addDays(day, 1))
+  expect(stateOf(p.learn.sana, 3, addDays(day, 1))).toEqual({kind: 'rest', days: 3})
+  expect({...p, learn: {}}).toEqual(emptyProgress)
+  // одна строка: прочитать, вспомнить, сказать, без «подряд»
+  expect(begin(undefined, 1, day).tasks.map(t => t.kind)).toEqual(['read', 'gaps', 'gaps', 'heart'])
+})
+test('слова намаза лежат в «Намазе», занятие открывается без меню', () => {
+  expect(wayOf('/namaz/', '/namaz/naizust/')).toBe('right')
+  expect(wayOf('/namaz/naizust/', '/namaz/')).toBe('left')
+  expect(wayOf('/namaz/naizust/', '/namaz/naizust/sana/')).toBe('in')
+  expect(wayOf('/namaz/naizust/sana/', '/namaz/naizust/')).toBe('out')
+  expect(wayOf('/namaz/', '/namaz/fajr/')).toBe('in')
+  expect(wayOf('/koran/naizust/', '/namaz/naizust/')).toBe('left')
 })
 test('заучивание лежит в «Коране», занятие открывается без меню', () => {
   expect(wayOf('/koran/', '/koran/naizust/')).toBe('right')

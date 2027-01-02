@@ -1,9 +1,11 @@
 import type {Metadata} from 'next'
 import Link from '@/ui/Go'
+import {siteWords} from '@/content/learn'
 import {siteContent} from '@/content/site'
 import {PRAYERS} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {DuaStrip} from '@/ui/DuaStrip'
+import {WordsDoor} from '@/ui/learn/LearnDoor'
 import {QiblaStrip} from '@/ui/qibla/QiblaStrip'
 import {SkyBand} from '@/ui/scene/Land'
 import {PRAYER_SKY} from '@/ui/scene/sky'
@@ -24,7 +26,7 @@ export default function PrayersPage() {
           })}
         </ul>
       </div>
-      <div className="strips"><QiblaStrip />{duas.length > 0 && <DuaStrip />}</div>
+      <div className="strips">{siteWords() && <WordsDoor />}<QiblaStrip />{duas.length > 0 && <DuaStrip />}</div>
       <div className="rug" aria-hidden="true" />
     </Shell>
   )

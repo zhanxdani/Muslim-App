@@ -15,6 +15,9 @@ export const VERDICTS = ['ok', 'breaks', 'stop', 'later', 'ask'] as const
 export const DUA_GROUPS = ['morning', 'evening', 'sleep', 'after', 'mosque', 'home', 'food', 'hard', 'people', 'ask', 'forgive', 'zikr', 'ramadan'] as const
 export const SCHOOLS = ['hanafi', 'maliki', 'shafii', 'hanbali'] as const
 
+/** Номера слов намаза: под ними же лежит выученное, рядом с номерами сур. */
+export const WORD = /^[a-z]{2,20}$/
+
 const text = z.string().trim().min(1), lang = z.enum(['ru', 'ky'])
 const id = z.string().regex(/^[a-zа-яё0-9-]+$/)
 
@@ -111,6 +114,16 @@ export const Learn = z.strictObject({
   tips: z.array(z.strictObject({title: text, text, sources})).min(1),
   suras: z.array(z.strictObject({n: z.number().int().min(1).max(114), lesson: id.optional(), words: z.array(z.array(text).min(1)).min(1)})).min(1).refine(s => new Set(s.map(x => x.n)).size === s.length, {message: 'сура названа дважды'}),
 })
+/**
+ * Слова намаза наизусть. Здесь только деление на строки: words русскими буквами, по записи на каждое арабское слово, sense: перевод строки.
+ * Сами слова, чтение и перевод берутся из «Намаза по шагам» (guide, step) или из «Дуа и зикра» (dua) и обязаны совпасть с ними.
+ * Если в переводе другой порядок слов, соседние строки делят один перевод. lessons: уроки, после которых сюда зовут.
+ */
+const parts = z.array(z.strictObject({words: z.array(text).min(1), sense: text})).min(1), word = z.string().regex(WORD)
+export const Words = z.strictObject({
+  id, lang, review: Review, lessons: z.array(id),
+  items: z.array(z.union([z.strictObject({id: word, guide: z.enum(PRAYERS), step: id, parts}), z.strictObject({id: word, dua: id, parts})])).min(1).refine(w => new Set(w.map(x => x.id)).size === w.length, {message: 'номер назван дважды'}),
+})
 export const Asset = z.strictObject({id, kind: z.enum(['art', 'audio']), file: text, review: Review})
 /** awaiting: имам ещё не подтвердил книгу. Тексты с такой книгой видны только в закрытом показе. */
 export const Book = z.strictObject({id, title: text, status: z.enum(['approved', 'awaiting']), url: z.url().optional()})
@@ -142,6 +155,9 @@ export const aboutFast = <A extends Answer>(all: A[]) => all.filter((a): a is A 
 export type Dua = z.infer<typeof Dua>
 export type Zakat = z.infer<typeof Zakat>
 export type Learn = z.infer<typeof Learn>
+export type Words = z.infer<typeof Words>
+/** Тексты, на которых стоят слова намаза. Правка любого из них снимает и эту отметку. */
+export const wordsBasis = (w: Pick<Words, 'items'>) => [...new Set(w.items.map(x => ('guide' in x ? x.guide : x.dua)))]
 export const zakatParts = (z: Pick<Zakat, 'nisab' | 'fields' | 'skip' | 'year' | 'herd' | 'give'>): {sources: Source[]}[] => [z.nisab, ...z.fields, z.skip, z.year, z.herd, z.give]
 export type DuaGroup = (typeof DUA_GROUPS)[number]
 export type Verdict = (typeof VERDICTS)[number]

@@ -1,7 +1,7 @@
 import type {Metadata} from 'next'
 import {plain} from '@/content/plain'
 import {siteContent} from '@/content/site'
-import {siteLearn} from '@/content/learn'
+import {siteLearn, siteWords} from '@/content/learn'
 import {t} from '@/i18n/ru'
 import {LearnList} from '@/ui/learn/LearnList'
 import {SkyBand} from '@/ui/scene/Land'
@@ -13,7 +13,7 @@ export default function LearnPage() {
   return (
     <Shell active="quran">
       <SkyBand shared className="top"><div className="wrap"><h1>{t.learn.title}</h1><p>{t.learn.text}</p></div></SkyBand>
-      {learn ? <LearnList suras={learn.suras.map(({info: {n, name, means, arabic, ayahs}, lesson}) => ({n, name, means, arabic, ayahs, lesson: !!lesson}))} tips={plain(learn.tips)} books={books} quran approved={learn.approved} review={learn.review} />
+      {learn ? <LearnList suras={learn.suras.map(({info: {n, name, means, arabic, ayahs}, lesson}) => ({n, name, means, arabic, ayahs, lesson: !!lesson}))} tips={plain(learn.tips)} books={books} quran words={!!siteWords()} approved={learn.approved} review={learn.review} />
         : <div className="wrap"><p className="card">{t.learn.soon}</p></div>}
     </Shell>
   )

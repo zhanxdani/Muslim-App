@@ -15,18 +15,20 @@ export function stateOf(k: Known | undefined, of: number, today: string): State 
   const days = left(k, today)
   return days > 0 ? {kind: 'rest', days} : {kind: 'due'}
 }
-const put = (p: Progress, sura: number, k: Known): Progress => ({...p, learn: {...p.learn, [sura]: k}})
+/** Что учат: номер суры или слова намаза («sana»). */
+export type Piece = number | string
+const put = (p: Progress, id: Piece, k: Known): Progress => ({...p, learn: {...p.learn, [id]: k}})
 
 /** Выучен аят a. Ни опыта, ни дня в серии за это нет: чтение Корана не игра. */
-export function learnAyah(p: Progress, sura: number, a: number, today: string): Progress {
-  const was = p.learn[sura]
-  return was && was.n >= a ? p : put(p, sura, {n: a, step: 0, day: today})
+export function learnAyah(p: Progress, id: Piece, a: number, today: string): Progress {
+  const was = p.learn[id]
+  return was && was.n >= a ? p : put(p, id, {n: a, step: 0, day: today})
 }
 /** Суру повторили целиком. Раньше срока повторять можно, но срок от этого не растёт. */
-export function recall(p: Progress, sura: number, clean: boolean, today: string): Progress {
-  const k = p.learn[sura]
+export function recall(p: Progress, id: Piece, clean: boolean, today: string): Progress {
+  const k = p.learn[id]
   if (!k) return p
-  if (!clean) return put(p, sura, {...k, step: 0, day: today})
-  if (k.day > today) return put(p, sura, {...k, day: today})
-  return left(k, today) > 0 ? p : put(p, sura, {...k, step: Math.min(k.step + 1, GAPS.length - 1), day: today})
+  if (!clean) return put(p, id, {...k, step: 0, day: today})
+  if (k.day > today) return put(p, id, {...k, day: today})
+  return left(k, today) > 0 ? p : put(p, id, {...k, step: Math.min(k.step + 1, GAPS.length - 1), day: today})
 }

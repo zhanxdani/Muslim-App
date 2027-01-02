@@ -1,6 +1,7 @@
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
+import {learnAt} from '@/content/learn'
 import {siteContent} from '@/content/site'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
@@ -15,6 +16,7 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({tit
 export default async function PrayerPage(props: Props) {
   const guide = await find(props)
   if (!guide) notFound()
-  const {art, books, duas} = siteContent(), poses = new Set(guide.steps.map(s => s.pose))
-  return <PrayerPlayer after={duas.some(d => d.places.some(p => p.group === 'after'))} quran={!!loadQuran(config.mode)} guide={plain(guide)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
+  const {art, books, duas} = siteContent(), poses = new Set(guide.steps.map(s => s.pose)), at = learnAt()
+  const learn = Object.fromEntries(guide.steps.flatMap(s => { const to = at(s.arabic); return to ? [[s.id, to.href]] : [] }))
+  return <PrayerPlayer learn={learn} after={duas.some(d => d.places.some(p => p.group === 'after'))} quran={!!loadQuran(config.mode)} guide={plain(guide)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} />
 }

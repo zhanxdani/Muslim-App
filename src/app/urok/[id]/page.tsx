@@ -1,7 +1,7 @@
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {config} from '@/config'
-import {siteLearn} from '@/content/learn'
+import {siteLearn, siteWords} from '@/content/learn'
 import {siteContent} from '@/content/site'
 import {plain} from '@/content/plain'
 import {loadQuran} from '@/content/quran'
@@ -21,5 +21,5 @@ export default async function LessonPage(props: Props) {
   if (!lesson) notFound()
   const {art, books, articles} = siteContent(), used = [...lesson.cards.flatMap(cardArt), 'hero-cub']
   const suras = siteLearn()?.suras.filter(s => s.lesson === lesson.id).map(s => s.info.n) ?? []
-  return <LessonPlayer learn={suras.length ? (suras.length > 1 ? '/koran/naizust/' : `/koran/naizust/${suras[0]}/`) : undefined} quran={!!loadQuran(config.mode)} lesson={plain(lesson)} articles={articlesOf(lesson.id, articles)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
+  return <LessonPlayer learn={suras.length ? (suras.length > 1 ? '/koran/naizust/' : `/koran/naizust/${suras[0]}/`) : siteWords()?.lessons.includes(lesson.id) ? '/namaz/naizust/' : undefined} quran={!!loadQuran(config.mode)} lesson={plain(lesson)} articles={articlesOf(lesson.id, articles)} books={books} art={Object.fromEntries(Object.entries(art).filter(([id]) => used.includes(id)))} />
 }

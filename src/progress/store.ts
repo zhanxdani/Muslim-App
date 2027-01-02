@@ -45,7 +45,7 @@ const Progress = z.object({
   marks: z.array(place),
   ayahSize: z.int().check(z.minimum(0), z.maximum(4)),
   /** Заучивание: сура, сколько её аятов выучено, какой идёт срок повторения и день последнего занятия. */
-  learn: z.record(z.string().check(z.regex(/^([1-9]|[1-9]\d|10\d|11[0-4])$/)), z.object({n: z.int().check(z.minimum(1), z.maximum(286)), step: z.int().check(z.minimum(0), z.maximum(5)), day})),
+  learn: z.record(z.string().check(z.regex(/^([1-9]|[1-9]\d|10\d|11[0-4]|[a-z]{2,20})$/)), z.object({n: z.int().check(z.minimum(1), z.maximum(286)), step: z.int().check(z.minimum(0), z.maximum(5)), day})),
   /** Рамадан: каким был день поста. */
   fasts: z.record(day, z.enum(['kept', 'missed'])),
   /** Поправка к числу пропущенных дней: прошлые годы прибавляют, восполненные дни убавляют. */
