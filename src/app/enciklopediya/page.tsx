@@ -9,7 +9,7 @@ export const metadata: Metadata = {title: t.wiki.title, description: t.wiki.text
 export default function WikiPage() {
   const {articles, zakat} = siteContent(), rows = articles.map(({id, group, title, also, lead}) => ({id, group, title, also, lead}))
   return (
-    <Shell active="wiki">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap"><h1>{t.wiki.title}</h1><p>{t.wiki.text}</p></div></SkyBand>
       {rows.length ? <Wiki rows={rows} zakat={!!zakat} /> : <div className="wrap"><p className="card">{t.wiki.soon}</p></div>}
     </Shell>

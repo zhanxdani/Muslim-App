@@ -2,7 +2,7 @@
 /* Пейзаж приложения. Людей, животных и надписей здесь нет, это оформление, а не учебный рисунок.
    Все цвета берутся из неба (см. scene.css), поэтому одна картинка живёт и на рассвете, и ночью.
    Пейзаж собран из слоёв: дальние едут медленнее ближних, когда страницу листают. */
-import {useId, useLayoutEffect, useRef, ViewTransition, type ReactNode} from 'react'
+import {useId, useLayoutEffect, useRef, type ReactNode} from 'react'
 import {useDepth} from './depth'
 import {Fade, mix} from './Fade'
 import {land, type P} from './shape'
@@ -106,7 +106,7 @@ const STARS = [[60, 40, 2], [180, 120, 1.4], [260, 60, 1.8], [340, 150, 1.2], [4
 const LOOPS = ['drift', 'breathe', 'twinkle', 'glint']
 /**
  * Небо со светилом, звёздами и облаками. children стоят поверх.
- * shared: главное небо экрана. При переходе оно не уезжает вместе с содержимым, а перетекает в небо следующего экрана. view: пейзаж вместо обычного.
+ * shared: главное небо экрана. Его облака и звёзды идут по общим часам, поэтому на следующем экране они там же. view: пейзаж вместо обычного.
  */
 export function SkyBand({land = 'hills', className = '', sky, shared = false, view, children}: {land?: 'land' | 'hills' | 'river'; className?: string; sky?: string; shared?: boolean; view?: ReactNode; children?: ReactNode}) {
   const k = useId(), back = useRef<HTMLDivElement>(null)
@@ -125,7 +125,7 @@ export function SkyBand({land = 'hills', className = '', sky, shared = false, vi
   )
   return (
     <div className={`sky ${className}`} data-sky={sky}>
-      {shared ? <ViewTransition name="sky" share="sky" default="none">{scene}</ViewTransition> : scene}
+      {scene}
       {children}
     </div>
   )

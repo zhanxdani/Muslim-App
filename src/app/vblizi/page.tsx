@@ -22,7 +22,7 @@ export default function Page() {
     else if (more.page === 'ramadan' || quran) links[m] = {href: `/${more.page}/`, label: s.pages[more.page]}
   }
   return (
-    <Shell active="wiki">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap">
         <Link className="up" href="/enciklopediya/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>{t.wiki.back}</Link>
         <h1>{s.title}</h1><p>{s.text}</p>

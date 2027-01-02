@@ -18,7 +18,7 @@ export default function Page() {
   const answers = all.answers.filter(a => a.group === 'qibla').map(a => ({...a, sources: plain(a.sources)}))
   const lesson = all.lessons.find(l => l.id === LESSON), article = all.articles.find(a => a.id === ARTICLE)
   return (
-    <Shell active="prayer">
+    <Shell>
       <QiblaPage>
         <div className="wrap qib-asks">
           <section aria-labelledby="asks">

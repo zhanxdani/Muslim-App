@@ -4,5 +4,5 @@ import {Profile} from '@/ui/Profile'
 import {Shell} from '@/ui/Shell'
 export const metadata: Metadata = {title: t.profile.title}
 export default function ProfilePage() {
-  return <Shell active="profile"><Profile /></Shell>
+  return <Shell><Profile /></Shell>
 }

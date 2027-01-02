@@ -25,7 +25,7 @@ export default function WordsPage() {
   for (const w of words?.items ?? []) if (!shown.has(w.id)) put(w.group, w.pose, {id: w.id, title: w.title, of: w.parts.length, href: `/namaz/naizust/${w.id}/`, arabic: w.parts[0]!.arabic})
   const poses = new Set(stances.map(s => s.pose))
   return (
-    <Shell active="prayer">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap"><h1>{t.words.title}</h1><p>{t.words.text}</p></div></SkyBand>
       {words ? <WordsList stances={stances} art={Object.fromEntries(Object.entries(art).filter(([id]) => poses.has(id.split('-')[1] as never)))} suras={!!siteLearn()} approved={words.approved} review={words.review} />
         : <div className="wrap"><p className="card">{t.learn.soon}</p></div>}

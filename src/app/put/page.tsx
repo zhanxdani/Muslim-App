@@ -8,5 +8,5 @@ import {Shell} from '@/ui/Shell'
 export const metadata: Metadata = {title: t.home.title}
 export default function RoadPage() {
   const {lessons, tests} = siteContent()
-  return <Shell active="path"><Road lessons={lessonLinks(lessons)} tests={tests.map(t => t.stage)} /></Shell>
+  return <Shell><Road lessons={lessonLinks(lessons)} tests={tests.map(t => t.stage)} /></Shell>
 }

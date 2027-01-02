@@ -167,7 +167,7 @@ for (const lang of ['', '/ky'])
     await expect(live(page)).toHaveCount(1)
     // слово не выходит за края своей кнопки, кнопки не заходят друг на друга и не выходят за карточку
     const wrong = await page.evaluate(() => {
-      const card = document.querySelector('.moves-view')!.getBoundingClientRect(), bad: string[] = [], tools = [...document.querySelectorAll<HTMLElement>('.figure-tools button')]
+      const card = document.querySelector('.moves-view')!.getBoundingClientRect(), bad: string[] = [], mid = (r: DOMRect) => Math.round(r.top + r.height / 2), tools = [...document.querySelectorAll<HTMLElement>('.figure-tools button')]
       for (const b of [...tools, ...document.querySelectorAll<HTMLElement>('.moves nav button, .moves-play .btn')]) {
         const r = document.createRange(), box = b.getBoundingClientRect()
         r.selectNodeContents(b)
@@ -176,9 +176,9 @@ for (const lang of ['', '/ky'])
       tools.forEach((b, i) => {
         const p = b.getBoundingClientRect(), n = tools[i + 1]?.getBoundingClientRect()
         if (p.left < card.left || p.right > card.right) bad.push(`край: ${b.innerText}`)
-        if (n && n.top === p.top && n.left < p.right - 0.5) bad.push(`рядом: ${b.innerText}`)
+        if (n && mid(n) === mid(p) && n.left < p.right - 0.5) bad.push(`рядом: ${b.innerText}`)
       })
-      if (new Set(tools.map(b => b.getBoundingClientRect().top)).size > 1) bad.push('кнопки под фигурой в два ряда')
+      if (new Set(tools.map(b => mid(b.getBoundingClientRect()))).size > 1) bad.push('кнопки под фигурой в два ряда')
       if (document.querySelector('.moves-play .btn')!.getBoundingClientRect().height > 56) bad.push('подпись кнопки показа в две строки')
       return bad
     })

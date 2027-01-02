@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {wayOf} from '../../src/ui/way'
+import {samePage, tabOf, wayOf, worldOf} from '../../src/ui/way'
 
 describe('куда едет экран', () => {
   it('вкладки едут в сторону нажатой', () => {
@@ -71,5 +71,28 @@ describe('куда едет экран', () => {
   it('без косой черты в конце и на том же адресе работает так же', () => {
     expect(wayOf('/namaz', '/koran')).toBe('right')
     expect(wayOf('/koran/', '/koran/')).toBe('right')
+  })
+})
+describe('какая вкладка горит', () => {
+  it('у страниц внутри раздела горит сам раздел', () => {
+    const where: [string, string][] = [['/', 'today'], ['/vremya/', 'today'], ['/ramadan/', 'today'], ['/put/', 'path'], ['/namaz/', 'prayer'], ['/namaz/pozy/', 'prayer'], ['/namaz/naizust/', 'prayer'], ['/dua/', 'prayer'], ['/kibla/', 'prayer'], ['/koran/', 'quran'], ['/koran/naizust/', 'quran'], ['/enciklopediya/', 'wiki'], ['/enciklopediya/omovenie/', 'wiki'], ['/zakyat/', 'wiki'], ['/vblizi/', 'wiki'], ['/profil/', 'profile'], ['/ustanovka/', 'profile']]
+    for (const [url, tab] of where) expect(tabOf(url), url).toBe(tab)
+  })
+  it('на экране без меню и на несуществующей странице не горит ничего', () => {
+    for (const url of ['/urok/purity-02/', '/namaz/fajr/', '/koran/sura/?s=2', '/dua/chetki/', '/start/', '/akkaunt/', '/_not-found', '/chego-net/']) expect(tabOf(url), url).toBeUndefined()
+  })
+})
+describe('каким цветом раскрывается экран без меню', () => {
+  it('тем же, что и сам экран', () => {
+    const where: [string, string | undefined][] = [['/urok/purity-02/', 'purity'], ['/urok/intro-01/', 'intro'], ['/stupen/faith/proverka/', 'faith'], ['/namaz/fajr/#r1-ruku', 'prayer'], ['/namaz/naizust/sana/', 'quran'], ['/koran/sura/?s=2', 'quran'], ['/koran/naizust/112/', 'quran'], ['/dua/chetki/', 'dua'], ['/povtorenie/', undefined], ['/akkaunt/', undefined], ['/koran/', undefined], ['/', undefined]]
+    for (const [url, stage] of where) expect(worldOf(url), url).toBe(stage)
+  })
+})
+describe('та же ли это страница', () => {
+  it('место на странице и вопрос в адресе не в счёт', () => {
+    expect(samePage('/namaz/fajr/', '/namaz/fajr/#r1-ruku')).toBe(true)
+    expect(samePage('/koran/sura/', '/koran/sura/?s=3')).toBe(true)
+    expect(samePage('/koran', '/koran/')).toBe(true)
+    expect(samePage('/koran/', '/koran/sura/')).toBe(false)
   })
 })

@@ -1,10 +1,13 @@
 'use client'
-import {useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {usePathname} from 'next/navigation'
+import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent} from 'react'
 import Link from './Go'
 import {t} from '@/i18n/ru'
 import {BASE} from '@/i18n/lang'
+import {pour} from './move/liquid'
+import {headingNow, onHeading} from './move/trip'
+import {alone, tabOf, type Tab} from './way'
 
-export type Tab = 'today' | 'path' | 'prayer' | 'quran' | 'wiki' | 'profile'
 const TABS: {id: Tab; href: string; icon: string}[] = [
   {id: 'today', href: '/', icon: 'M12 8.500a5.500 5.500 0 0 0-5.500 5.500v1h11v-1a5.500 5.500 0 0 0-5.500-5.500zM12 2.500v2.500M4.300 5.800 6 7.500M19.700 5.800 18 7.500M2 15h1M21 15h1M4 19.500h16'},
   {id: 'path', href: '/put/', icon: 'M5 20c8 0 2-8 9-8s3-8 6-8M5 20h.01'},
@@ -31,63 +34,93 @@ async function warm(now: string) {
   }
   document.documentElement.dataset.warm = ''
 }
-/** По нажатию прежнее содержимое сразу уходит, на экране остаются небо и меню. Метку снимает новая страница. */
-let stuck = 0
-function goAway() {
-  document.documentElement.dataset.leaving = ''
-  clearTimeout(stuck)
-  stuck = window.setTimeout(arrived, 4000) // переход не состоялся: вернём страницу
-}
-function arrived() { clearTimeout(stuck); delete document.documentElement.dataset.leaving }
-/** Где была метка, когда прежнее меню исчезло. Новое меню продолжает её путь с этого места. */
-let was: DOMRect | null = null
-/** Едет ли метка до вкладки. Движение считает видеочип, поэтому оно не замирает, пока собирается новый экран. */
-function fly(mark: HTMLElement, from: DOMRect, to: DOMRect, back = false) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const far = to.left - from.left, a = {translate: `${back ? -far : 0}px 0`}, b = {translate: `${back ? 0 : far}px 0`}
-  // на телефоне все вкладки одной ширины, на компьютере метка ещё и растягивается
-  const wide = Math.abs(to.width - from.width) > 1
-  mark.animate?.([wide ? {...a, width: `${from.width}px`} : a, wide ? {...b, width: `${to.width}px`} : b], {duration: 360, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: back ? 'none' : 'forwards'})
-}
-const LIT = 46
-/** Место метки внутри вкладки: на телефоне вокруг значка, на компьютере вся вкладка. */
-function seat(link: Element, mark: HTMLElement) {
-  const box = link.getBoundingClientRect(), small = mark.offsetWidth === LIT
-  return small ? new DOMRect(box.left + box.width / 2 - LIT / 2, box.top, LIT, box.height) : box
-}
-export function Nav({active}: {active?: Tab}) {
-  const mark = useRef<HTMLElement>(null), [to, setTo] = useState<Tab | null>(null)
-  useLayoutEffect(() => {
-    arrived()
-    const el = mark.current
+/** Палец на меню. on: он уже ведёт каплю, а не просто нажал. */
+type Hold = {id: number; from: number; x: number; on: boolean; at: number; frame: number}
+
+/** Меню одно на весь сайт. Капля под выбранной вкладкой перетекает к нажатой сразу, не дожидаясь страницы, и её можно вести пальцем. */
+export function Nav() {
+  const path = usePathname() ?? '/', heading = useSyncExternalStore(onHeading, headingNow, () => null)
+  const [under, setUnder] = useState<Tab | null>(null) // вкладка под пальцем
+  const dock = useRef<HTMLDivElement>(null), drop = useRef<HTMLElement>(null), hold = useRef<Hold | null>(null), led = useRef(0)
+  const now = tabOf(path), lit = under ?? (heading === null ? now : tabOf(heading) ?? now), at = TABS.findIndex(x => x.id === lit)
+  const [first] = useState(at), seated = useRef(at) // на первом кадре место капли известно уже из самой страницы
+
+  /** Сажает каплю на вкладку: она перетекает оттуда, где её сейчас видно. */
+  const seat = (to: number) => {
+    const el = drop.current, was = seated.current
     if (!el) return
-    if (was) fly(el, was, el.getBoundingClientRect(), true)
-    was = null
-    return () => { was = el.getBoundingClientRect() }
-  }, [])
+    const from = el.getBoundingClientRect()
+    seated.current = to
+    if (to < 0) return
+    el.getAnimations?.().forEach(a => a.cancel())
+    el.style.transform = ''
+    el.style.setProperty('--at', String(to))
+    if (was >= 0) pour(el, from, el.getBoundingClientRect())
+  }
+  useLayoutEffect(() => { if (!hold.current?.on && at !== seated.current) seat(at) }, [at])
   useEffect(() => {
     if (warmed) return
     warmed = true
-    const now = TABS.find(x => x.id === active)?.href ?? '', idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200))
-    idle(() => { void warm(now) })
-  }, [active])
-  const press = (id: Tab, link: Element) => {
-    if (id === active) return
-    setTo(id)
-    goAway()
-    if (mark.current) fly(mark.current, mark.current.getBoundingClientRect(), seat(link, mark.current))
+    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200)), here = TABS.find(x => x.id === now)?.href ?? ''
+    idle(() => { void warm(here) })
+  }, [now])
+
+  /** Капля догоняет палец и вытягивается тем сильнее, чем быстрее он едет. */
+  const follow = () => {
+    const h = hold.current, el = drop.current, box = dock.current
+    if (!h?.on || !el || !box) return
+    const w = el.offsetWidth, left = box.getBoundingClientRect().left + el.offsetLeft, aim = Math.max(0, Math.min((TABS.length - 1) * w, h.x - left - w / 2))
+    const step = (aim - h.at) * (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.4), long = Math.min(0.45, (Math.abs(step) / w) * 1.5)
+    h.at += step
+    el.style.transform = `translate(${h.at - seated.current * w - (long * w) / 2}px,0) scale(${1 + long},${1 / (1 + long * 0.45)})`
+    h.frame = requestAnimationFrame(follow)
   }
+  const down = (e: PointerEvent) => {
+    led.current = 0
+    if (e.isPrimary && !e.button) hold.current = {id: e.pointerId, from: e.clientX, x: e.clientX, on: false, at: 0, frame: 0}
+  }
+  const move = (e: PointerEvent) => {
+    const h = hold.current, el = drop.current, box = dock.current
+    if (!h || h.id !== e.pointerId || !el || !box) return
+    h.x = e.clientX
+    const first = box.getBoundingClientRect().left + el.offsetLeft
+    if (!h.on) {
+      if (Math.abs(h.x - h.from) < 10) return
+      h.on = true
+      h.at = seated.current < 0 ? h.x - first : el.getBoundingClientRect().left - first
+      el.getAnimations?.().forEach(a => a.cancel())
+      box.setPointerCapture?.(e.pointerId)
+      follow()
+    }
+    setUnder(TABS[Math.max(0, Math.min(TABS.length - 1, Math.floor((h.x - first) / el.offsetWidth)))]!.id)
+  }
+  const up = (e: PointerEvent) => {
+    const h = hold.current
+    hold.current = null
+    if (!h?.on) return
+    cancelAnimationFrame(h.frame)
+    led.current = e.timeStamp
+    setUnder(null)
+    const to = e.type === 'pointerup' && under ? TABS.findIndex(x => x.id === under) : TABS.findIndex(x => x.id === now)
+    seat(to)
+    if (e.type === 'pointerup') dock.current?.querySelectorAll<HTMLElement>('a')[to]?.click()
+  }
+  // после того как каплю отпустили, браузер шлёт ещё и обычное нажатие: вкладка уже выбрана, оно лишнее
+  const extra = (e: MouseEvent) => { if (led.current && e.nativeEvent.isTrusted && e.timeStamp - led.current < 400) { e.preventDefault(); e.stopPropagation() } }
+
   return (
-    <nav className="nav" aria-label={t.nav.label}>
+    <nav className="nav" aria-label={t.nav.label} hidden={alone(path)}>
       <img src="/icon.svg" alt="" width="44" height="44" />
-      {TABS.map(({id, href, icon}) => (
-        <Link key={id} href={href} aria-current={id === active ? 'page' : undefined} data-lit={id === to ? '' : undefined} data-dim={to && id === active ? '' : undefined}
-          onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) press(id, e.currentTarget) }}>
-          {id === active && <i className="here" ref={mark} />}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-          {t.nav[id]}
-        </Link>
-      ))}
+      <div className="dock" ref={dock} data-held={under ? '' : undefined} data-none={at < 0 ? '' : undefined}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={extra} onDragStart={e => e.preventDefault()}>
+        <i className="here" ref={drop} style={{'--at': Math.max(0, first)} as object} />
+        {TABS.map(({id, href, icon}) => (
+          <Link key={id} href={href} draggable={false} aria-current={id === now ? 'page' : undefined} data-lit={id === lit ? '' : undefined}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+            {t.nav[id]}
+          </Link>
+        ))}
+      </div>
     </nav>
   )
 }

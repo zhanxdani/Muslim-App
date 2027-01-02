@@ -6,6 +6,7 @@ import type {Sex} from '@/content/schema'
 import {t} from '@/i18n/ru'
 import {Pose, type Art} from '../Pose'
 import {figureShown} from './list'
+import {useBlob} from '../move/useBlob'
 import {Stage} from './Stage'
 
 const f = t.figure
@@ -35,7 +36,7 @@ export function Figure({id, sex, art, title, from, finger = false, look = LOOK, 
 }
 /** Кнопки под фигурой: показать движение ещё раз и посмотреть с другой стороны. Нужны и тем, кому неудобно поворачивать рукой. */
 export function FigureTools({look, onLook}: {look: Look; onLook: (l: Look) => void}) {
-  const box = useRef<HTMLDivElement>(null), [live, setLive] = useState(false)
+  const box = useRef<HTMLDivElement>(null), [live, setLive] = useState(false), [track, blob] = useBlob<HTMLDivElement>(live && look.view)
   // без объёма поворачивать нечего, и кнопок не видно
   useEffect(() => {
     const view = box.current!.parentElement!, read = () => setLive(!!view.querySelector('.figure[data-state=live]')), watch = new MutationObserver(read)
@@ -47,7 +48,7 @@ export function FigureTools({look, onLook}: {look: Look; onLook: (l: Look) => vo
     <div className="figure-tools" ref={box} onClick={e => e.stopPropagation()}>
       {live && <>
         <button type="button" onClick={() => onLook({...look, again: look.again + 1})}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.200-5.100M5 4v4.500h4.500" /></svg>{f.again}</button>
-        <div role="group" aria-label={f.from}>{f.views.map((name, i) => <button key={name} type="button" aria-pressed={look.view === i + 1} onClick={() => onLook({...look, view: look.view === i + 1 ? 0 : i + 1})}>{name}</button>)}</div>
+        <div role="group" aria-label={f.from} className="track" ref={track}><i className="blob" ref={blob} />{f.views.map((name, i) => <button key={name} type="button" aria-pressed={look.view === i + 1} data-on={look.view === i + 1 ? '' : undefined} onClick={() => onLook({...look, view: look.view === i + 1 ? 0 : i + 1})}>{name}</button>)}</div>
       </>}
     </div>
   )

@@ -28,7 +28,7 @@ test('программа всех вкладок подгружена заран
   expect(late).toEqual([])
 })
 for (const [w, h] of [[390, 844], [1280, 800]] as const)
-  test(`по нажатию прежнее содержимое сразу уходит, небо и меню остаются: ${w}`, async ({page}) => {
+  test(`переход начинается в миг нажатия и кончается полностью: ${w}`, async ({page}) => {
     await open(page, w, h)
     const nav = page.getByRole('navigation', {name: 'Главное меню'})
     // в тот же миг, что и нажатие, без ожидания новой страницы
@@ -39,14 +39,35 @@ for (const [w, h] of [[390, 844], [1280, 800]] as const)
     await expect(page.getByRole('heading', {level: 1})).toBeVisible()
     await expect.poll(() => page.locator('main .sky~*').first().evaluate(e => getComputedStyle(e).opacity)).toBe('1')
   })
-test('пока новая страница собирается, от прежней видны только небо и меню', async ({page}) => {
-  await open(page)
-  await page.evaluate(() => { document.documentElement.dataset.leaving = '' })
-  await expect.poll(() => page.locator('main .sky~*').first().evaluate(e => getComputedStyle(e).opacity)).toBe('0')
-  await expect.poll(() => page.locator('.hero>.wrap').evaluate(e => getComputedStyle(e).opacity)).toBe('0')
-  expect(await page.locator('.hero .back[vt-name=sky]').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
-  expect(await page.locator('.nav').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
-})
+for (const [w, h] of [[390, 844], [1280, 800]] as const)
+  test(`пока новая страница собирается, от прежней не видно ничего: ${w}`, async ({page}) => {
+    await open(page, w, h)
+    const shots: string[] = []
+    for (const [from, y] of [['/namaz/', 0], ['/profil/', 300], ['/enciklopediya/', 900]] as const) {
+      await page.goto(from)
+      await page.evaluate(() => { HTMLAnchorElement.prototype.click = () => {} }) // новая страница «не приходит»: плёнка остаётся на экране
+      await page.addStyleTag({content: '.here{visibility:hidden}'}) // капля приехала слева или справа: у неё доли пикселя разные
+      await page.evaluate(top => scrollTo(0, top), y)
+      await page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Коран'}).click()
+      // плёнка закрылась, меню успокоилось, показались места под содержимое
+      await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && (a.effect as KeyframeEffect).target?.closest('.mist,.nav')).length)).toBe(0)
+      await expect(page.locator('.mist')).toHaveCSS('opacity', '1')
+      await expect(page.locator('html[data-leaving=tab]')).toHaveCount(1)
+      shots.push((await page.screenshot()).toString('base64'))
+    }
+    // где картинки отличаются заметно для глаза. Мелочь в несколько ступеней из 255 бывает от округления у края тени меню
+    const apart = await page.evaluate(async all => {
+      const [first, ...rest] = await Promise.all(all.map(async data => {
+        const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = new OffscreenCanvas(img.width, img.height).getContext('2d')!
+        c.drawImage(img, 0, 0)
+        return c.getImageData(0, 0, img.width, img.height)
+      }))
+      const out: string[] = []
+      rest.forEach((x, n) => x.data.forEach((v, i) => { const d = Math.abs(v - first!.data[i]!); if (d > 8) out.push(`${n + 1}: ${(i >> 2) % x.width},${Math.floor((i >> 2) / x.width)} на ${d}`) }))
+      return out.slice(0, 20)
+    }, shots)
+    expect(apart, 'с какой бы страницы ни уходили, картинка одна и та же').toEqual([])
+  })
 test('нажатие на ту же вкладку ничего не прячет', async ({page}) => {
   await open(page)
   await page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Сегодня'}).click()

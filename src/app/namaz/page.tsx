@@ -19,7 +19,7 @@ export const metadata: Metadata = {title: t.prayer.title}
 export default function PrayersPage() {
   const {guides, duas, art} = siteContent()
   return (
-    <Shell active="prayer">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap"><h1>{t.prayer.title}</h1><p>{t.prayer.text}</p></div></SkyBand>
       <div className="wrap">
         <ul className="windows">

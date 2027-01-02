@@ -11,5 +11,5 @@ export default function TodayPage() {
   const words = siteWords()?.items.map(({id, title, parts}) => ({id, name: title, of: parts.length, href: `/namaz/naizust/${id}/`})) ?? []
   // порядок по имени страницы один на всех языках, и статья дня тоже одна
   const daily = articles.map(({id, group, title, lead}) => ({id, group, title, lead})).sort((a, b) => (a.id < b.id ? -1 : 1))
-  return <Shell active="today"><Today lessons={lessonLinks(lessons)} suras={suras} words={words} duas={shelves(duas).map(s => s.group)} articles={daily} zakat={!!zakat} cub={art['hero-cub']} /></Shell>
+  return <Shell><Today lessons={lessonLinks(lessons)} suras={suras} words={words} duas={shelves(duas).map(s => s.group)} articles={daily} zakat={!!zakat} cub={art['hero-cub']} /></Shell>
 }

@@ -25,7 +25,7 @@ export default function RamadanPage() {
   const answers = aboutFast(all.answers).map(a => ({...a, sources: plain(a.sources)})), articles = MORE.flatMap(id => all.articles.filter(a => a.id === id).map(({id, title}) => ({id, title})))
   const lesson = all.lessons.find(l => l.id === LESSON), books = all.books.filter(b => answers.some(a => a.sources.some(s => s.kind === 'book' && s.bookId === b.id)))
   return (
-    <Shell active="today" sky="isha">
+    <Shell sky="isha">
       <RamadanTop articles={articles} />
       <div className="wrap ram-body">
         {answers.length ? <FastAnswers rows={answers} books={books} from={from} /> : <p className="card">{r.soon}</p>}

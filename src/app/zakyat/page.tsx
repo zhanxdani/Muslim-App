@@ -67,7 +67,7 @@ export default function Page() {
     </>
   )
   return (
-    <Shell active="wiki">
+    <Shell>
       {calc ? <ZakatPage rules={calc}>{rest}</ZakatPage> : (
         <>
           <SkyBand shared className="top"><div className="wrap"><h1>{z.title}</h1><p>{z.text}</p></div></SkyBand>

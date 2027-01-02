@@ -4,5 +4,5 @@ import {Shell} from '@/ui/Shell'
 import {TimesPage} from '@/ui/Times'
 export const metadata: Metadata = {title: t.times.title}
 export default function Page() {
-  return <Shell active="today"><TimesPage /></Shell>
+  return <Shell><TimesPage /></Shell>
 }

@@ -38,7 +38,7 @@ function Links({title, list, href}: {title: string; list: Ref[]; href: (id: stri
 export function ArticleView({article: a, near, books, art, quran}: {article: Marked<Article>; near: ReturnType<typeof around>; books: Book[]; art: Art; quran: boolean}) {
   const from = quran ? `enciklopediya/${a.id}` : undefined, {ayah, hadith, note} = a.proof, parts = [a.what, a.how, a.why], first = parts.findIndex(p => p.pose), model = shown(config.mode).find(m => m === MODEL_OF[a.id])
   return (
-    <Shell active="wiki">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap">
         <Link className="up" href="/enciklopediya/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>{t.wiki.back}</Link>
         <h1>{a.title}</h1>

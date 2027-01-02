@@ -12,7 +12,7 @@ export const metadata: Metadata = {title: t.quran.title}
 export default function QuranPage() {
   const quran = loadQuran(config.mode, undefined, LANG)
   return (
-    <Shell active="quran">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap"><h1>{t.quran.title}</h1><p>{t.quran.text}</p></div></SkyBand>
       {quran ? <SuraList suras={quran.suras} about={quran.about} approved={quran.approved} review={quran.review} learn={!!siteLearn()} /> : <div className="wrap"><p className="card">{t.quran.soon}</p></div>}
     </Shell>

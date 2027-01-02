@@ -14,7 +14,7 @@ export default function DuaPage() {
   // одно дуа бывает на нескольких полках, в поиске оно одно
   const rows = duas.map(d => ({id: d.id, title: d.title, also: d.also ?? [], lead: d.when, group: DUA_GROUPS.find(g => d.places.some(p => p.group === g))!}))
   return (
-    <Shell active="prayer">
+    <Shell>
       <SkyBand shared className="top dua-top">
         <div className="wrap"><h1>{t.dua.title}</h1><p>{t.dua.text}</p>{zikr && <Link href="/dua/chetki/" className="chip">{t.dua.openBeads}</Link>}</div>
         <BeadsDoor />

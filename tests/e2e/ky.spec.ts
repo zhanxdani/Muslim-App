@@ -126,6 +126,7 @@ for (const [url, lang] of [['/put/', 'ru'], ['/ky/put/', 'ky']] as const) for (c
     await page.setViewportSize({width, height: 800})
     await seed(page, {lang})
     await page.goto(url)
+    await expect(page.locator('.dot .tag').first()).toBeVisible()
     const count = (await page.locator('.stage-head p').first().boundingBox())!, tag = (await page.locator('.dot .tag').first().boundingBox())!
     const words = await page.locator('.stage-head p').first().evaluate(p => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().right })
     expect(words < tag.x || count.y + count.height < tag.y, JSON.stringify({count, tag})).toBe(true)

@@ -23,7 +23,7 @@ export default function Page() {
     moves.push({id: s.id, pose: s.pose, rakat: s.rakat, name, note: s.note, bySex: s.bySex, sources: plain(s.sources)})
   }
   return (
-    <Shell active="prayer">
+    <Shell>
       <SkyBand shared className="top"><div className="wrap">
         <Link className="up" href="/namaz/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>{f.back}</Link>
         <h1>{f.title}</h1><p>{f.text}</p>

@@ -14,8 +14,10 @@ import {config} from '@/config'
 import {BASE, LANG} from '@/i18n/lang'
 import {bootScript} from '@/progress/boot'
 import {BackInPlace} from '@/ui/BackInPlace'
+import {Nav} from '@/ui/Nav'
 import {Offline} from '@/ui/Offline'
 import {TopBar} from '@/ui/TopBar'
+import {Curtain} from '@/ui/move/Curtain'
 import {Shapes} from '@/ui/scene/Shapes'
 
 export const metadata: Metadata = {
@@ -32,7 +34,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang={LANG} data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body><Shapes />{children}<BackInPlace /><TopBar /><Offline /></body>
+      <body><Shapes />{children}<Nav /><Curtain /><BackInPlace /><TopBar /><Offline /></body>
     </html>
   )
 }

@@ -43,10 +43,10 @@
 /* рисунок уходит раньше, чем проступает фигура: они смотрят в разные стороны и не должны просвечивать друг через друга */
 .figure .stage-still{transition-duration:.15s}.figure>canvas{transition:opacity .35s .15s}
 .figure-tools{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 10px 12px}
-.figure-tools [role=group]{display:flex;border-radius:99px;background:color-mix(in srgb,var(--card) 84%,transparent)}
-.figure-tools button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:99px;color:var(--ink);font-size:.875rem;font-weight:700;white-space:nowrap}
-.figure-tools>button{background:color-mix(in srgb,var(--card) 84%,transparent);padding-left:10px}.figure-tools svg{width:20px;height:20px}
-.figure-tools [aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+.figure-tools .track{flex-wrap:nowrap;gap:0;padding:3px}
+.figure-tools button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 9px;border-radius:99px;color:var(--ink);font-size:.84rem;font-weight:700;white-space:nowrap}
+.figure-tools>button{background:var(--gel);box-shadow:var(--lift);min-height:50px;padding:0 13px 0 10px}.figure-tools svg{width:20px;height:20px}
+.figure-tools [aria-pressed=true]{color:var(--drop-ink)}
 .step .figure-tools{cursor:default}
 
 /* «Движения намаза»: фигура и всё, что к ней относится. */
