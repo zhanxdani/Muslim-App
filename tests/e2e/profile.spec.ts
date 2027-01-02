@@ -24,6 +24,24 @@ test('первый и последний уровень', async ({page}) => {
   await page.reload()
   await expect(page.getByRole('region', {name: 'Знающий основы'})).not.toContainText('До звания')
 })
+// палец уже опустился на карточку, а она уехала: нажатие пропадает
+for (const url of ['/profil/', '/ky/profil/']) test(`сайт открыли на профиле: карточки не сдвигаются под пальцем, ${url}`, async ({page}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as {tops: number[][]}, shot = () => {
+      const at = ['.study', '.awards', '.install-link'].map(e => Math.round(document.querySelector(e)?.getBoundingClientRect().top ?? 0))
+      if (at.every(Boolean)) w.tops.push(at)
+      requestAnimationFrame(shot)
+    }
+    w.tops = []
+    requestAnimationFrame(shot)
+  })
+  await seed(page, {done: {'intro-01': '2026-12-20'}, lang: url === '/profil/' ? 'ru' : 'ky'})
+  await page.goto(url)
+  await expect(page.locator('.marks input').first()).toBeEnabled()
+  await page.waitForTimeout(500)
+  const tops = await page.evaluate(() => (window as unknown as {tops: number[][]}).tops)
+  for (const i of [0, 1, 2]) { const at = tops.map(x => x[i]!); expect(Math.max(...at) - Math.min(...at)).toBeLessThanOrEqual(2) }
+})
 test('отметки намаза за сегодня и вчера, опыта за них нет', async ({page}) => {
   await seed(page, {xp: 10})
   await page.goto('/profil/')

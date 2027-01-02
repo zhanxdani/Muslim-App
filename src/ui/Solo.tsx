@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {lessonsHome} from './from'
 import {useRef, type MouseEvent, type ReactNode} from 'react'
 

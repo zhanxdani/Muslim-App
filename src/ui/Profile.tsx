@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {useId} from 'react'
 import {t} from '@/i18n/ru'
 import {AWARDS, awardsOf} from '@/progress/awards'

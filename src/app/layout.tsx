@@ -17,7 +17,7 @@ import {BackInPlace} from '@/ui/BackInPlace'
 import {Nav} from '@/ui/Nav'
 import {Offline} from '@/ui/Offline'
 import {TopBar} from '@/ui/TopBar'
-import {Curtain} from '@/ui/move/Curtain'
+import {Touch} from '@/ui/move/Touch'
 import {Shapes} from '@/ui/scene/Shapes'
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function Layout({children}: {children: ReactNode}) {
   return (
     <html lang={LANG} data-look="playful" data-sky="day" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: bootScript}} /></head>
-      <body><Shapes />{children}<Nav /><Curtain /><BackInPlace /><TopBar /><Offline /></body>
+      <body><Touch /><Shapes />{children}<Nav /><BackInPlace /><TopBar /><Offline /></body>
     </html>
   )
 }

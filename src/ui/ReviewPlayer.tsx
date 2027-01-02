@@ -7,7 +7,7 @@ import {completeReview, updateProgress, useProgress, useReady, type Progress} fr
 import {localDay} from '@/progress/streak'
 import {DraftBadge} from './DraftBadge'
 import {Finish} from './Finish'
-import Link from './Go'
+import Link from 'next/link'
 import {QuestionRun} from './QuestionRun'
 import {Report} from './Report'
 import {Solo} from './Solo'

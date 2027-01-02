@@ -4,7 +4,7 @@ import {DUA_GROUPS} from '@/content/schema'
 import {shelf, shelves} from '@/dua/shelves'
 import {t} from '@/i18n/ru'
 import {BeadsDoor, DuaShelves} from '@/ui/DuaShelves'
-import Link from '@/ui/Go'
+import Link from 'next/link'
 import {SkyBand} from '@/ui/scene/Land'
 import {Shell} from '@/ui/Shell'
 

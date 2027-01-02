@@ -8,7 +8,7 @@ import type {Device} from '@/install/device'
 import {install, useInstall} from '@/install/useInstall'
 import {useProgress} from '@/progress/store'
 import {Choice} from '../Choice'
-import Link from '../Go'
+import Link from 'next/link'
 import {SkyBand} from '../scene/Land'
 import {Handset, shots} from './Drawings'
 

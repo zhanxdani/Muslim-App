@@ -2,7 +2,7 @@
 import {unsaved, useAccount} from '@/account/account'
 import {t} from '@/i18n/ru'
 import {useProgress, useReady} from '@/progress/store'
-import Link from './Go'
+import Link from 'next/link'
 
 /** Одна строка о том, сохранён ли прогресс. */
 export function AccountState() {

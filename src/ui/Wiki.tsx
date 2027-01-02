@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {useDeferredValue, useId} from 'react'
 import type {Group} from '@/content/schema'
 import {config} from '@/config'

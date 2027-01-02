@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest'
 import {deviceOf, offer} from '@/install/device'
 import {bootFor} from '@/progress/boot'
-import {wayOf} from '@/ui/way'
+import {tabOf} from '@/ui/tabs'
 
 const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
 const DROID = 'Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36 (KHTML, like Gecko) '
@@ -43,9 +43,7 @@ test.each([
 ])('карточки нет: %s', (_, change) => { expect(offer({...fit, ...change})).toBe(false) })
 
 test('страница установки живёт внутри профиля', () => {
-  expect(wayOf('/profil/', '/ustanovka/')).toBe('right')
-  expect(wayOf('/ustanovka/', '/profil/')).toBe('left')
-  expect(wayOf('/ustanovka/', '/koran/')).toBe('left')
+  expect(tabOf('/ustanovka/')).toBe('profile')
 })
 
 /** Сценарий первой отрисовки: слушает раньше программы, потому что браузер предлагает установку один раз и сразу. */

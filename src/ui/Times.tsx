@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {useState} from 'react'
 import {t} from '@/i18n/ru'
 import {TIMES, useProgress, type TimeId} from '@/progress/store'

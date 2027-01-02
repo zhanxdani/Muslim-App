@@ -4,7 +4,7 @@ import {t} from '@/i18n/ru'
 import {useProgress, useReady} from '@/progress/store'
 import {cityName, guessCity, loadCities, type City} from '@/times/cities'
 import {useClockZone} from './CityPicker'
-import Link from './Go'
+import Link from 'next/link'
 import {chooseCity, type Times} from './useTimes'
 
 const ASKED = 'put.city-asked'

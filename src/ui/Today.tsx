@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {useRouter} from 'next/navigation'
 import {useEffect} from 'react'
 import type {DuaGroup, Group} from '@/content/schema'

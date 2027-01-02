@@ -5,7 +5,7 @@ import {offer} from '@/install/device'
 import {install, useInstall} from '@/install/useInstall'
 import {useProgress, useReady} from '@/progress/store'
 import {cityWasAsked} from '../CityAsk'
-import Link from '../Go'
+import Link from 'next/link'
 import {Mini} from './Drawings'
 
 const i = t.install, ASKED = 'put.install-asked'

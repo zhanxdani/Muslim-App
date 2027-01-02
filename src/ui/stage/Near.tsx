@@ -2,7 +2,7 @@
 import {useEffect, useState} from 'react'
 import {t} from '@/i18n/ru'
 import {useToday} from '@/progress/useToday'
-import Link from '../Go'
+import Link from 'next/link'
 import {ageAt} from '../Moon'
 import {Kaaba} from '../qibla/Kaaba'
 import {isModel, type ModelName} from './list'

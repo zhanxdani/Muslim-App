@@ -7,7 +7,7 @@ import {useMoment} from '@/dua/useMoment'
 import {t} from '@/i18n/ru'
 import {findArticles} from '@/wiki/search'
 import {Beads, Stone} from './Beads'
-import Link from './Go'
+import Link from 'next/link'
 import {SkyBand} from './scene/Land'
 import {useAsked} from './useAsked'
 

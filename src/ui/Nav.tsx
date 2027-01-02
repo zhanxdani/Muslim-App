@@ -1,12 +1,11 @@
 'use client'
 import {usePathname} from 'next/navigation'
-import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent} from 'react'
-import Link from './Go'
+import {useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent} from 'react'
+import Link from 'next/link'
 import {t} from '@/i18n/ru'
 import {BASE} from '@/i18n/lang'
 import {pour} from './move/liquid'
-import {headingNow, onHeading} from './move/trip'
-import {alone, tabOf, type Tab} from './way'
+import {alone, tabOf, type Tab} from './tabs'
 
 const TABS: {id: Tab; href: string; icon: string}[] = [
   {id: 'today', href: '/', icon: 'M12 8.500a5.500 5.500 0 0 0-5.500 5.500v1h11v-1a5.500 5.500 0 0 0-5.500-5.500zM12 2.500v2.500M4.300 5.800 6 7.500M19.700 5.800 18 7.500M2 15h1M21 15h1M4 19.500h16'},
@@ -39,10 +38,17 @@ type Hold = {id: number; from: number; x: number; on: boolean; at: number; frame
 
 /** Меню одно на весь сайт. Капля под выбранной вкладкой перетекает к нажатой сразу, не дожидаясь страницы, и её можно вести пальцем. */
 export function Nav() {
-  const path = usePathname() ?? '/', heading = useSyncExternalStore(onHeading, headingNow, () => null)
+  const path = usePathname() ?? '/'
+  const [heading, setHeading] = useState<{tab: Tab; from: string} | null>(null) // куда нажали, пока страница ещё прежняя
   const [under, setUnder] = useState<Tab | null>(null) // вкладка под пальцем
   const dock = useRef<HTMLDivElement>(null), drop = useRef<HTMLElement>(null), hold = useRef<Hold | null>(null), led = useRef(0)
-  const now = tabOf(path), lit = under ?? (heading === null ? now : tabOf(heading) ?? now), at = TABS.findIndex(x => x.id === lit)
+  const now = tabOf(path), lit = under ?? (heading?.from === path ? heading.tab : now), at = TABS.findIndex(x => x.id === lit)
+  // страница так и не открылась (нет связи): отметка возвращается на место
+  useEffect(() => {
+    if (!heading) return
+    const late = setTimeout(() => setHeading(null), 6000)
+    return () => clearTimeout(late)
+  }, [heading])
   const [first] = useState(at), seated = useRef(at) // на первом кадре место капли известно уже из самой страницы
 
   /** Сажает каплю на вкладку: она перетекает оттуда, где её сейчас видно. */
@@ -108,6 +114,12 @@ export function Nav() {
   // после того как каплю отпустили, браузер шлёт ещё и обычное нажатие: вкладка уже выбрана, оно лишнее
   const extra = (e: MouseEvent) => { if (led.current && e.nativeEvent.isTrusted && e.timeStamp - led.current < 400) { e.preventDefault(); e.stopPropagation() } }
 
+  /** Вкладка загорается под пальцем сразу, страница приходит следом. */
+  const choose = (e: MouseEvent, tab: Tab) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    setHeading(tab === now ? null : {tab, from: path})
+  }
+
   return (
     <nav className="nav" aria-label={t.nav.label} hidden={alone(path)}>
       <img src="/icon.svg" alt="" width="44" height="44" />
@@ -115,7 +127,7 @@ export function Nav() {
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={extra} onDragStart={e => e.preventDefault()}>
         <i className="here" ref={drop} style={{'--at': Math.max(0, first)} as object} />
         {TABS.map(({id, href, icon}) => (
-          <Link key={id} href={href} draggable={false} aria-current={id === now ? 'page' : undefined} data-lit={id === lit ? '' : undefined}>
+          <Link key={id} href={href} draggable={false} onClick={e => choose(e, id)} aria-current={id === now ? 'page' : undefined} data-lit={id === lit ? '' : undefined}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
             {t.nav[id]}
           </Link>

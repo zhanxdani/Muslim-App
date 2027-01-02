@@ -3,7 +3,7 @@ import {t} from '@/i18n/ru'
 import {useProgress, useReady} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
 import {around} from '@/zakat/year'
-import Link from '../Go'
+import Link from 'next/link'
 
 const NEAR = 30, z = t.zakat
 /** Дверь в «Закят». Без always стоит только в последние тридцать дней перед днём, который человек сам записал. */

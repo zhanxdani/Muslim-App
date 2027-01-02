@@ -1,4 +1,4 @@
-import Link from '@/ui/Go'
+import Link from 'next/link'
 import {t} from '@/i18n/ru'
 import {SkyBand} from '@/ui/scene/Land'
 import {Shell} from '@/ui/Shell'

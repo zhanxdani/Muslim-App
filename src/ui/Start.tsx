@@ -6,7 +6,7 @@ import {updateProgress, useProgress, useReady, type Progress} from '@/progress/s
 import {cityName} from '@/times/cities'
 import {cityAsked} from './CityAsk'
 import {CityPicker} from './CityPicker'
-import Link from './Go'
+import Link from 'next/link'
 import {SkyBand} from './scene/Land'
 import {SkyClock} from './scene/useSky'
 import {LangSwitch} from './LangSwitch'

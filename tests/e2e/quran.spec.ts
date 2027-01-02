@@ -31,8 +31,8 @@ test('чтение запоминает место и продолжает с н
   await expect(ayah(page, 'Аят 1')).toBeVisible()
   await page.waitForTimeout(900)
   expect((await saved(page)).reading ?? null, 'открыть суру ещё не значит читать').toBeNull()
-  await ayah(page, 'Аят 40').evaluate(el => el.scrollIntoView())
-  await expect.poll(async () => (await saved(page)).reading).toBe('12:40')
+  // высоту далёких аятов браузер узнаёт, только когда они рядом, и после прыжка текст может сдвинуться: доводим до места, как человек пальцем
+  await expect.poll(async () => { await ayah(page, 'Аят 40').evaluate(el => el.scrollIntoView()); return (await saved(page)).reading }).toBe('12:40')
   await page.getByRole('link', {name: 'Закрыть суру'}).click()
   await expect(page.getByText('Аят 40 из 111')).toBeVisible()
   await page.getByRole('link', {name: 'Продолжить чтение'}).click()

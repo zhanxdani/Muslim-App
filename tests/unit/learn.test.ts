@@ -4,7 +4,7 @@ import {GAPS, learnAyah, recall, stateOf} from '@/learn/plan'
 import {begin, next, redo, steps, veiled} from '@/learn/run'
 import {emptyProgress, importProgress, type Progress} from '@/progress/store'
 import {addDays} from '@/progress/streak'
-import {wayOf} from '@/ui/way'
+import {alone, tabOf} from '@/ui/tabs'
 
 const day = '2027-01-02'
 const known = (n: number, step = 0, at = day): Progress => ({...emptyProgress, learn: {112: {n, step, day: at}}})
@@ -105,18 +105,12 @@ test('слова намаза учатся так же, как суры, и ле
   expect(begin(undefined, 1, day).tasks.map(t => t.kind)).toEqual(['read', 'gaps', 'gaps', 'heart'])
 })
 test('слова намаза лежат в «Намазе», занятие открывается без меню', () => {
-  expect(wayOf('/namaz/', '/namaz/naizust/')).toBe('right')
-  expect(wayOf('/namaz/naizust/', '/namaz/')).toBe('left')
-  expect(wayOf('/namaz/naizust/', '/namaz/naizust/sana/')).toBe('in')
-  expect(wayOf('/namaz/naizust/sana/', '/namaz/naizust/')).toBe('out')
-  expect(wayOf('/namaz/', '/namaz/fajr/')).toBe('in')
-  expect(wayOf('/koran/naizust/', '/namaz/naizust/')).toBe('left')
+  expect(tabOf('/namaz/naizust/')).toBe('prayer')
+  expect(alone('/namaz/naizust/')).toBe(false)
+  expect(alone('/namaz/naizust/sana/')).toBe(true)
 })
 test('заучивание лежит в «Коране», занятие открывается без меню', () => {
-  expect(wayOf('/koran/', '/koran/naizust/')).toBe('right')
-  expect(wayOf('/koran/naizust/', '/koran/')).toBe('left')
-  expect(wayOf('/koran/naizust/', '/koran/naizust/112/')).toBe('in')
-  expect(wayOf('/koran/naizust/112/', '/koran/naizust/')).toBe('out')
-  expect(wayOf('/urok/prayer-06/', '/koran/naizust/112/')).toBe('right')
-  expect(wayOf('/', '/koran/naizust/112/')).toBe('in')
+  expect(tabOf('/koran/naizust/')).toBe('quran')
+  expect(alone('/koran/naizust/')).toBe(false)
+  expect(alone('/koran/naizust/112/')).toBe(true)
 })

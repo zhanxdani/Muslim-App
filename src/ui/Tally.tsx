@@ -1,5 +1,5 @@
 'use client'
-import Link from './Go'
+import Link from 'next/link'
 import {t} from '@/i18n/ru'
 import {levelOf, useWait, xpToday, type Progress} from '@/progress/store'
 import {streak, week} from '@/progress/streak'

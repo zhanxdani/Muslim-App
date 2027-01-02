@@ -4,7 +4,7 @@ import type {LessonLink} from './Today'
 import type {Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import type {Progress} from '@/progress/store'
-import Link from './Go'
+import Link from 'next/link'
 import {TrailMap, Vista, type Bed} from './scene/Trail'
 
 /** Что человек сам раскрыл или свернул, пока сайт открыт: вернётся из урока и увидит дорогу там же, где оставил. */

@@ -3,7 +3,7 @@ import type {DuaGroup} from '@/content/schema'
 import {useMoment} from '@/dua/useMoment'
 import {t} from '@/i18n/ru'
 import {Rosary} from './Beads'
-import Link from './Go'
+import Link from 'next/link'
 
 /** Дверь в «Дуа и зикр». byHour: какие полки есть, тогда ведёт сразу к словам этого часа. */
 export function DuaStrip({byHour}: {byHour?: DuaGroup[]}) {

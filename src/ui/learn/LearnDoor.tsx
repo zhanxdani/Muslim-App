@@ -1,7 +1,7 @@
 'use client'
 import {t} from '@/i18n/ru'
 import type {Due} from '@/today/plan'
-import Link from '../Go'
+import Link from 'next/link'
 import {Shamsa} from '../Shamsa'
 
 export const Go = () => <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>

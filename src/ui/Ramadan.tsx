@@ -1,6 +1,6 @@
 'use client'
 import {sourceText} from './Times'
-import Link from './Go'
+import Link from 'next/link'
 import {useRef, useState, type CSSProperties} from 'react'
 import {config} from '@/config'
 import {t} from '@/i18n/ru'

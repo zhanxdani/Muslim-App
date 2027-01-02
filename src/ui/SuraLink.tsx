@@ -1,4 +1,4 @@
-import Link from './Go'
+import Link from 'next/link'
 import type {ReactNode} from 'react'
 import {readUrl} from '@/quran/place'
 

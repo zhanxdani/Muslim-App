@@ -1,4 +1,4 @@
-import Link from './Go'
+import Link from 'next/link'
 import type {Marked} from '@/content/load'
 import {articleSources, poseArt, type Article, type Book} from '@/content/schema'
 import {config} from '@/config'

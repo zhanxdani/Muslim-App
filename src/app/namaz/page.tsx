@@ -1,5 +1,5 @@
 import type {Metadata} from 'next'
-import Link from '@/ui/Go'
+import Link from 'next/link'
 import {siteWords} from '@/content/learn'
 import {siteContent} from '@/content/site'
 import {config} from '@/config'

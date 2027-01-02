@@ -48,9 +48,10 @@
 @media(prefers-reduced-motion:no-preference){
   .clouds span{animation:drift var(--c-t,120s) linear infinite;animation-delay:calc(var(--c-t,120s)*var(--c-d,0)*-1)}
   .clouds span:nth-of-type(1){--c-t:150s;--c-d:.26}.clouds span:nth-of-type(2){--c-t:210s;--c-d:.58}.clouds span:nth-of-type(3){--c-t:180s;--c-d:.67}.clouds span:nth-of-type(4){--c-t:240s;--c-d:.87}
-  .window .clouds span,.opt .clouds span{animation:none}
   .orb::before{animation:breathe 8s ease-in-out infinite}
   .stars{animation:twinkle 5s ease-in-out infinite}.stars+.stars{animation-delay:-2.5s}
+  /* в маленьких окошках движения не видно, а телефон рисует каждое заново 60 раз в секунду */
+  :is(.window,.opt) :is(.clouds span,.stars,.orb::before){animation:none}
   .glint{animation:glint 5s ease-in-out infinite}
   /* солнце встаёт, когда сайт открыли. Между экранами оно уже на небе */
   [data-look=playful]:not([data-moved]) .hero .orb{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}

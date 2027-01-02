@@ -14,10 +14,10 @@ export function PrayerMarks({xp = config.prayerXp}: {xp?: boolean}) {
     <section className="card" aria-labelledby="marks">
       <h2 id="marks">{t.marks.title}</h2>
       <p className="small soft">{t.marks.text}{xp && <> <span>{t.marks.xp}</span></>}</p>
-      {today && ([[today, t.marks.today], [addDays(today, -1), t.marks.yesterday]] as const).map(([date, label]) => (
-        <fieldset key={date} className="choice marks">
+      {([[today, t.marks.today], [today && addDays(today, -1), t.marks.yesterday]] as const).map(([date, label]) => (
+        <fieldset key={label} className="choice marks" disabled={!date} data-wait={date ? 'no' : 'yes'}>
           <legend>{label}</legend>
-          <div>{FIVE.map(id => <label key={id}><input type="checkbox" checked={prayers[date]?.includes(id) ?? false} onChange={() => update(p => togglePrayer(p, date, id, xp))} /><span>{t.prayers[id]}</span></label>)}</div>
+          <div>{FIVE.map(id => <label key={id}><input type="checkbox" checked={(date && prayers[date]?.includes(id)) || false} onChange={() => date && update(p => togglePrayer(p, date, id, xp))} /><span>{t.prayers[id]}</span></label>)}</div>
         </fieldset>
       ))}
     </section>
