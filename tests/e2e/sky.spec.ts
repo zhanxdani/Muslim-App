@@ -4,7 +4,7 @@ import {LOOKS, seed} from './helpers'
 /* Небо меняется пять раз в день, и надписи должны читаться на любом. axe не видит цвет картинки под буквами,
    поэтому прячем буквы, снимаем экран и сравниваем цвет надписи с настоящими точками под ней. */
 const HOURS = {fajr: '06:30', day: '12:30', asr: '15:30', maghrib: '17:00', isha: '21:00'}
-const PAGES = ['/', '/vremya/', '/namaz/', '/koran/', '/profil/', '/kibla/', '/zakyat/']
+const PAGES = ['/', '/put/', '/vremya/', '/namaz/', '/koran/', '/profil/', '/kibla/', '/zakyat/']
 
 for (const look of LOOKS)
   for (const [sky, hour] of Object.entries(HOURS))
@@ -36,7 +36,7 @@ for (const look of LOOKS)
             while (walk.nextNode()) {
               const el = walk.currentNode.parentElement!
               // у карточек и плашек свой фон, их проверяет axe
-              if (!walk.currentNode.textContent!.trim() || el.closest('.sr,.city,.card,.times-list,.chips span,.chip,[aria-current]') || !el.checkVisibility()) continue
+              if (!walk.currentNode.textContent!.trim() || el.closest('.sr,.city,.card,.times-list,.five,.chips span,.chip,[aria-current]') || !el.checkVisibility()) continue
               const range = document.createRange(); range.selectNodeContents(walk.currentNode)
               const css = getComputedStyle(el), size = parseFloat(css.fontSize)
               for (const r of range.getClientRects()) if (r.width > 2) out.push({text: walk.currentNode.textContent!.trim(), color: el instanceof SVGElement ? css.fill : css.color, big: size >= 24 || (size >= 18.66 && +css.fontWeight >= 700), x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height})

@@ -166,7 +166,7 @@ test('на главной рамадан появляется за два мес
   await page.goto('/vremya/')
   await strip.click()
   await expect(page).toHaveURL('/ramadan/')
-  await expect(page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Время'})).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Сегодня'})).toHaveAttribute('aria-current', 'page')
 })
 for (const look of LOOKS) for (const width of [340, 390, 768, 900, 1024, 1280, 1920])
   test(`рамадан: ничего не обрезано и не наезжает, ${look}, ${width}`, async ({page}) => {

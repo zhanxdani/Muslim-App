@@ -1,6 +1,6 @@
 'use client'
 import {useEffect, useRef, useState, type CSSProperties} from 'react'
-import type {LessonLink} from './Home'
+import type {LessonLink} from './Today'
 import type {Stage} from '@/content/stages'
 import {t} from '@/i18n/ru'
 import type {Progress} from '@/progress/store'
@@ -10,7 +10,7 @@ import {TrailMap, Vista, type Bed} from './scene/Trail'
 /** Что человек сам раскрыл или свернул, пока сайт открыт: вернётся из урока и увидит дорогу там же, где оставил. */
 const turned = new Map<Stage, boolean>()
 
-/** Ступени на главной. Раскрыта та, где человек сейчас, остальные свёрнуты в полоски: иначе страница в девять экранов. */
+/** Ступени на «Пути». Раскрыта та, где человек сейчас, остальные свёрнуты в полоски: иначе страница в девять экранов. */
 export function Stages({stages, lessons, tests, p, next, ready}: {stages: Stage[]; lessons: LessonLink[]; tests: Stage[]; p: Progress; next?: string; ready: boolean}) {
   const [, redraw] = useState(0), now = lessons.find(l => l.id === next)?.stage
   return stages.map(stage => {

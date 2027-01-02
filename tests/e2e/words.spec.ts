@@ -114,10 +114,11 @@ test('двое слов к повторению: строка ведёт к сп
   await expect(strip).toContainText('и ещё 1')
   await expect(strip).toHaveAttribute('href', '/namaz/naizust/')
 })
-test('пора вспомнить и суру, и слова: сначала сура', async ({page}) => {
+test('пора вспомнить и суру, и слова: сначала сура, потом слова', async ({page}) => {
   await open(page, '/', {learn: {sana: known(3, 0, '2027-01-01'), 112: known(4, 0, '2027-01-01')}})
   await expect(page.getByRole('link', {name: l.dueTitle})).toHaveAttribute('href', '/koran/naizust/112/')
-  await expect(page.getByRole('link', {name: w.dueTitle})).toHaveCount(0)
+  await expect(page.getByRole('link', {name: w.dueTitle})).toHaveAttribute('href', '/namaz/naizust/sana/')
+  expect(await page.locator('.folio-strip').evaluateAll(all => all.map(a => a.getAttribute('href')))).toEqual(['/koran/naizust/112/', '/namaz/naizust/sana/'])
 })
 test('слова после намаза ведут в дуа, перевод аята подписан', async ({page}) => {
   await open(page, '/namaz/naizust/tahlil/')

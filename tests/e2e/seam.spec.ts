@@ -2,7 +2,7 @@ import {expect, test, type Page} from '@playwright/test'
 import {seed} from './helpers'
 
 /* Переход по меню без швов: старая страница не висит, пока собирается новая, и не накладывается на неё. */
-const TABS = ['Намаз', 'Коран', 'Время', 'Статьи', 'Профиль', 'Путь']
+const TABS = ['Намаз', 'Коран', 'Путь', 'Статьи', 'Профиль', 'Сегодня']
 async function open(page: Page, w = 1280, h = 800) {
   await page.setViewportSize({width: w, height: h})
   await page.route('https://api.muftyat.kz/**', r => r.abort())
@@ -44,12 +44,12 @@ test('пока новая страница собирается, от прежн
   await page.evaluate(() => { document.documentElement.dataset.leaving = '' })
   await expect.poll(() => page.locator('main .sky~*').first().evaluate(e => getComputedStyle(e).opacity)).toBe('0')
   await expect.poll(() => page.locator('.hero>.wrap').evaluate(e => getComputedStyle(e).opacity)).toBe('0')
-  expect(await page.locator('.hero .back').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
+  expect(await page.locator('.hero .back[vt-name=sky]').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
   expect(await page.locator('.nav').evaluate(e => getComputedStyle(e).opacity)).toBe('1')
 })
 test('нажатие на ту же вкладку ничего не прячет', async ({page}) => {
   await open(page)
-  await page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Путь'}).click()
+  await page.getByRole('navigation', {name: 'Главное меню'}).getByRole('link', {name: 'Сегодня'}).click()
   await page.waitForTimeout(300)
   await expect(page.locator('html[data-leaving]')).toHaveCount(0)
 })

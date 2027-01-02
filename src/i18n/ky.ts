@@ -20,7 +20,7 @@ const side = (w: Wind) => (w in SIDES ? SIDES[w as keyof typeof SIDES] : `${SIDE
 
 /** Надписи интерфейса на кыргызском. Ключи те же, что в ru.ts. Религиозных текстов здесь нет: они лежат в content/ и проверяются имамом. */
 export const t: typeof ru = {
-  nav: {label: 'Башкы меню', path: 'Жол', prayer: 'Намаз', quran: 'Куран', times: 'Убакыт', wiki: 'Макала', profile: 'Профиль'},
+  nav: {label: 'Башкы меню', today: 'Бүгүн', path: 'Жол', prayer: 'Намаз', quran: 'Куран', wiki: 'Макала', profile: 'Профиль'},
   skip: 'Мазмунга өтүү',
   dates: {dayMonth, parts, weekday: (day: string) => WEEK[new Date(day).getUTCDay()]!, number: (n: number) => n.toLocaleString('ru')},
   look: {title: 'Көрүнүш', playful: 'Жеңил', calm: 'Тынч'},
@@ -33,6 +33,11 @@ export const t: typeof ru = {
     streak: (n: number) => `Катары менен ${count(n, 'күн')}`, xp: (n: number) => `${n} тажрыйба`,
     begin: 'Сабакты баштоо', resume: 'Сабакты улантуу', go: 'Баштоо', goOn: 'Улантуу', review: 'Өткөндү кайталоо', allDone: 'Даяр сабактардын баары өтүлдү', allDoneText: 'Аларды каалаган убакта кайталаса болот. Жаңы сабактар имам текшергенден кийин чыгат.',
     minutes: (n: number) => `${n} мүн`, passed: 'өтүлдү', soon: 'Жакында', soonTitle: 'Калган баскычтар', test: 'Өзүңүздү текшериңиз', testPassed: 'Баскыч өтүлдү', stageDone: 'Өтүлдү', lessonsDone: (n: number, of: number) => `${of} ичинен ${n}`,
+  },
+  today: {
+    next: (name: string, left: string) => `${name} ${left} кийин`, windows: 'Бүгүнкү намаздарды белгилөө', soon: 'кийинки', hint: 'Намаз окудуңузбу? Анын терезесин басыңыз. Белгилерди сиз гана көрөсүз.', sunrise: (at: string) => `Күн чыгуу: ${at}`,
+    enough: 'Бүгүнкүгө жетиштүү. Мындан аркысы каалооңузча.', more: 'Дагы бир сабак', also: 'Бүгүнкүгө дагы', review: 'Сабактарды эстөө', reviewText: 'Сиз өткөн сабактардын суроолору', weak: 'Ката кеткен суроолордон баштайбыз', article: 'Күндүн макаласы',
+    road: (n: number, of: number) => (n ? `Өтүлгөн сабактар: ${of} ичинен ${n}` : `${count(of, 'сабак')}. Ирети менен өтүңүз же каалаганынан баштаңыз.`),
   },
   prayers: {fajr: 'Багымдат', sunrise: 'Күн чыгуу', dhuhr: 'Бешим', asr: 'Аср', maghrib: 'Шам', isha: 'Куптан', witr: 'Витр'},
   qibla: {

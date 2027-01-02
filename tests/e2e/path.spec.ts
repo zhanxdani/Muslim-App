@@ -47,7 +47,7 @@ test('спокойный вид: ни барса, ни серии, ни опыт
 })
 test('уроки всех пяти ступеней открыты сразу, пустого «Скоро» нет: свёрнутая ступень раскрывается касанием', async ({page}) => {
   await seed(page, {})
-  await page.goto('/')
+  await page.goto('/put/')
   await expect(page.getByText('Скоро')).toHaveCount(0)
   await expect(page.getByRole('heading', {name: 'Остальные ступени'})).toHaveCount(0)
   for (const [name, bed] of [['Знакомство', 'path'], ['Вера', 'rocks'], ['Чистота', 'river'], ['Намаз', 'carpet'], ['Жизнь мусульманина', 'street']]) {
@@ -85,7 +85,8 @@ test('начатый урок предлагается продолжить, п�
   await expect(page.getByRole('link', {name: /Продолжить урок/})).toHaveAttribute('href', '/urok/purity-02/')
   await page.evaluate(done => localStorage.setItem('put.v1', JSON.stringify({met: true, done})), Object.fromEntries(lessons.map(id => [id, '2026-12-22'])))
   await page.reload()
+  await expect(page.getByText('Все готовые уроки пройдены')).toBeVisible()
+  await page.goto('/put/')
   await page.getByRole('region', {name: 'Чистота'}).getByRole('button').click()
   await expect(page.getByRole('region', {name: 'Чистота'}).getByRole('link', {name: /Четыре/})).toContainText('пройден')
-  await expect(page.getByText('Все готовые уроки пройдены')).toBeVisible()
 })

@@ -10,8 +10,8 @@ const NO_CITY = {cityId: null}
 const LEARNT = {1: {n: 7, step: 0, day: '2026-12-20'}, 112: {n: 2, step: 0, day: '2026-12-21'}}
 const WORDS = {takbir: {n: 1, step: 0, day: '2026-12-20'}, sana: {n: 2, step: 0, day: '2026-12-21'}, qunut: {n: 10, step: 0, day: '2026-12-20'}}
 const SCREENS: [string, string, ((page: Page) => Promise<unknown>)?, object?][] = [
-  ['главная', '/'], ['главная, раскрыты все ступени', '/', async p => { await p.locator('.world[data-open]').waitFor(); for (const b of await p.locator('.world:not([data-open]) h2 button').all().then(all => all.reverse())) await b.click(); await p.waitForTimeout(900) }],
-  ['главная, ступень ждёт проверки', '/', undefined, {done: Object.fromEntries(['01', '02', '03', '04', '05', '06'].map(n => [`intro-${n}`, '2026-12-20']))}], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
+  ['главная', '/'], ['путь', '/put/'], ['путь, раскрыты все ступени', '/put/', async p => { await p.locator('.world[data-open]').waitFor(); for (const b of await p.locator('.world:not([data-open]) h2 button').all().then(all => all.reverse())) await b.click(); await p.waitForTimeout(900) }],
+  ['путь, ступень ждёт проверки', '/put/', undefined, {done: Object.fromEntries(['01', '02', '03', '04', '05', '06'].map(n => [`intro-${n}`, '2026-12-20']))}], ['первый запуск', '/start/'], ['намазы', '/namaz/'], ['намаз по шагам', '/namaz/fajr/'], ['длинный шаг', '/namaz/fajr/#r1-fatiha'],
   ['время', '/vremya/', p => p.getByText('Поправить минуты').click()], ['профиль', '/profil/'], ['урок', '/urok/purity-02/'],
   ['вопрос', '/urok/purity-02/', async p => { while (!(await p.getByRole('group').or(p.locator('.options')).first().isVisible())) await next(p) }],
   ['выбор города', '/vremya/', async p => { await p.getByRole('button', {name: 'Сменить город'}).click(); await p.getByRole('searchbox').fill('абай'); await p.getByRole('listitem').first().waitFor() }],

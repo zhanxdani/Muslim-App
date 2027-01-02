@@ -33,7 +33,7 @@ test('на главной видны серия, опыт, уровень и ц�
 })
 test('на дороге следующий урок зовёт сам, у начатого видно, сколько пройдено', async ({page}) => {
   await seed(page, {done: {'intro-01': '2026-12-24'}, at: {'intro-02': 3}})
-  await page.goto('/')
+  await page.goto('/put/')
   const stop = page.locator('[data-state=next]')
   await expect(stop).toHaveCount(1)
   await expect(stop).toHaveAttribute('href', '/urok/intro-02/')
@@ -99,7 +99,7 @@ test('повторение: пять вопросов, трудный первы
   await page.emulateMedia({reducedMotion: 'reduce'}) // двадцать вопросов подряд: листы не ждём
   await seed(page, {done: {'intro-01': '2026-12-20', 'intro-02': '2026-12-21'}, xp: 20, weak: [`intro-01/${hard.id}`]})
   await page.goto('/')
-  await page.getByRole('link', {name: 'Повторить пройденное'}).click()
+  await page.getByRole('link', {name: /^Вспомнить уроки.*где была ошибка/}).click()
   await expect(page).toHaveURL('/povtorenie/')
   await expect(page.getByRole('heading', {level: 2, name: hard.prompt, exact: true})).toBeVisible()
   await answerAll(page, [1])
@@ -123,7 +123,7 @@ test('повторять пока нечего: ссылки на главной
   await seed(page, {})
   await page.goto('/')
   await expect(page.getByRole('link', {name: 'Начать урок'})).toBeVisible()
-  await expect(page.getByRole('link', {name: 'Повторить пройденное'})).toHaveCount(0)
+  await expect(page.locator('a[href="/povtorenie/"]')).toHaveCount(0)
   await page.goto('/povtorenie/')
   await expect(page.getByRole('heading', {name: 'Пока повторять нечего'})).toBeVisible()
 })
@@ -141,7 +141,7 @@ for (const look of LOOKS) test(`профиль: уровень, неделя, ц
 })
 test('азарта нет: ни монет, ни жизней, ни сундуков, ни рейтингов', async ({page}) => {
   await seed(page, {xp: 130, done: {'intro-01': '2026-12-20'}, days: ['2026-12-20']})
-  for (const url of ['/', '/profil/', '/povtorenie/']) {
+  for (const url of ['/', '/put/', '/profil/', '/povtorenie/']) {
     await page.goto(url)
     await expect(page.getByRole('main')).toBeVisible()
     expect(await page.getByRole('main').innerText()).not.toMatch(/монет|кристалл|алмаз|жизней|сердечк|сундук|лига|рейтинг|ставк|купить/i)

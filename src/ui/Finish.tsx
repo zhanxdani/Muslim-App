@@ -6,6 +6,7 @@ import {levelOf, useProgress, type Progress} from '@/progress/store'
 import {useToday} from '@/progress/useToday'
 import {AccountHint} from './AccountCard'
 import Link from './Go'
+import {lessonsHome} from './from'
 import {Medals} from './Medal'
 import {Count} from './Count'
 import {Cub} from './Cub'
@@ -29,7 +30,7 @@ export function Finish({title, text, was, cub, action = t.lesson.finish, more, c
         <WeekRow days={p.days} today={today} fresh={!!today && !was.days.includes(today)} />
         {fresh.length > 0 && <section className="fresh"><h3>{fresh.length > 1 ? t.awards.many : t.awards.one}</h3><Medals ids={fresh} has={fresh} /></section>}
       </div>
-      <div className="pager sticky">{more}<Link href="/" className="btn">{action}</Link></div>
+      <div className="pager sticky">{more}<Link href={lessonsHome()} className="btn">{action}</Link></div>
       {Object.keys(was.done).length === 0 && Object.keys(p.done).length === 1 && <AccountHint />}
       {children}
     </section>

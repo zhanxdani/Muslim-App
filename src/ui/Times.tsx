@@ -17,12 +17,6 @@ import {useTimes, type Ready, type Times} from './useTimes'
 /** Откуда время: готовое расписание или расчёт, и чьим способом. */
 export const sourceText = (times: Ready, source = times.source) => (!times.official ? t.times.by[times.how.method] : countryOf(times.city) === 'kg' ? t.times.sourceKg[source] : t.times.source[source])
 
-/** Одна строка для лёгкого вида. */
-export function TimesChip({times}: {times: Times}) {
-  if (times.state === 'wait') return <div className="chip-wait" />
-  if (times.state === 'no-city') return <Link href="/vremya/" className="chip">{t.times.choose}</Link>
-  return <Link href="/vremya/" className="chip">{t.times.chip(t.prayers[times.next.id], times.next.at, t.times.left(times.next.inMinutes))}</Link>
-}
 /** Крупно время до намаза, дуга дня и шесть времён. */
 export function TimesBoard({times}: {times: Times}) {
   if (times.state === 'no-city') return <Link href="/vremya/" className="btn quiet">{t.times.choose}</Link>

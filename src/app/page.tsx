@@ -1,9 +1,15 @@
 import {siteLearn, siteWords} from '@/content/learn'
+import {lessonLinks} from '@/content/lesson-links'
 import {siteContent} from '@/content/site'
 import {shelves} from '@/dua/shelves'
-import {Home} from '@/ui/Home'
 import {Shell} from '@/ui/Shell'
-export default function HomePage() {
-  const {lessons, tests, art, duas, zakat} = siteContent()
-  return <Shell active="path"><Home lessons={lessons.map(({id, stage, title, minutes, cards, questions}) => ({id, stage, title, minutes, steps: cards.length + questions.length}))} tests={tests.map(t => t.stage)} cub={art['hero-cub']} duas={shelves(duas).map(s => s.group)} zakat={!!zakat} suras={siteLearn()?.suras.map(({info: {n, name, ayahs}}) => ({id: String(n), name, of: ayahs, href: `/koran/naizust/${n}/`})) ?? []} words={siteWords()?.items.map(({id, title, parts}) => ({id, name: title, of: parts.length, href: `/namaz/naizust/${id}/`})) ?? []} /></Shell>
+import {Today} from '@/ui/Today'
+
+export default function TodayPage() {
+  const {lessons, articles, art, duas, zakat} = siteContent()
+  const suras = siteLearn()?.suras.map(({info: {n, name, ayahs}}) => ({id: String(n), name, of: ayahs, href: `/koran/naizust/${n}/`})) ?? []
+  const words = siteWords()?.items.map(({id, title, parts}) => ({id, name: title, of: parts.length, href: `/namaz/naizust/${id}/`})) ?? []
+  // порядок по имени страницы один на всех языках, и статья дня тоже одна
+  const daily = articles.map(({id, group, title, lead}) => ({id, group, title, lead})).sort((a, b) => (a.id < b.id ? -1 : 1))
+  return <Shell active="today"><Today lessons={lessonLinks(lessons)} suras={suras} words={words} duas={shelves(duas).map(s => s.group)} articles={daily} zakat={!!zakat} cub={art['hero-cub']} /></Shell>
 }

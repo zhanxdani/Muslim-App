@@ -1,5 +1,6 @@
 'use client'
 import Link from './Go'
+import {lessonsHome} from './from'
 import {useState} from 'react'
 import type {Marked} from '@/content/load'
 import type {Book, StageTest} from '@/content/schema'
@@ -29,7 +30,7 @@ export function StageTestPlayer({test, books, cub, quran = false}: {test: Marked
           <h2 ref={el => el?.focus()} tabIndex={-1}>{t.test.failed}</h2>
           <p>{t.test.score(right)} {t.test.need}</p>
           <button type="button" className="btn wide" onClick={() => { setRight(null); setN(0); setRun(run + 1) }}>{t.test.again}</button>
-          <Link href="/" className="btn quiet wide">{t.test.finish}</Link>
+          <Link href={lessonsHome()} className="btn quiet wide">{t.test.finish}</Link>
           {sources}
         </section>
       )}

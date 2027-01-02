@@ -24,7 +24,7 @@ test('новый человек: город угадан по часам тел�
   await page.getByRole('button', {name: 'Недавно в исламе'}).click()
   await page.getByRole('button', {name: /Лёгкий/}).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('link', {name: /^Аср в 1\d:\d\d/})).toBeVisible()
+  await expect(page.getByText(/^Аср через/)).toBeVisible()
   await expect(card(page)).toHaveCount(0)
 })
 test('ответ можно поменять: «Назад» возвращает к прошлому вопросу', async ({page}) => {

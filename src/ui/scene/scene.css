@@ -28,6 +28,8 @@
 .sky>.back{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 46%,var(--s3) 80%);background:linear-gradient(in oklab,var(--s1),var(--s2) 46%,var(--s3) 80%)}
 .back :is(.stars,.land,.orb,.clouds){position:absolute}
 .stars{inset:0 0 auto;width:100%;height:60%;fill:#fff;opacity:var(--stars)}
+/* на компьютере меню лежит прямо на небе: за буквами звёзд нет */
+@media(min-width:900px){:is(.hero,.top)>.back>.stars{mask-image:linear-gradient(#0000 56px,#000 84px)}}
 .land{inset:auto 0 0;width:100%;height:100%;overflow:visible}.land.hills{height:min(46%,260px)}
 .glint{opacity:.7}
 /* солнце: мягкий шар и сияние без края */

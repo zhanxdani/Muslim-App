@@ -9,7 +9,7 @@ test('кыргызская главная: меню и надписи на кы�
   await page.goto('/ky/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ky')
   const menu = page.getByRole('navigation', {name: 'Башкы меню'})
-  for (const name of ['Жол', 'Намаз', 'Куран', 'Убакыт', 'Макала', 'Профиль']) await expect(menu.getByRole('link', {name, exact: true})).toBeVisible()
+  for (const name of ['Бүгүн', 'Жол', 'Намаз', 'Куран', 'Макала', 'Профиль']) await expect(menu.getByRole('link', {name, exact: true})).toBeVisible()
   await expect(page.getByText(/орус тилинде/)).toHaveCount(0)
   await menu.getByRole('link', {name: 'Намаз', exact: true}).click()
   await expect(page).toHaveURL('/ky/namaz/')
@@ -121,7 +121,7 @@ test('рамадан на кыргызском: дни и месяц напис�
   await expect(page.locator('main')).toContainText('февраль')
   await expect(page.locator('main')).not.toContainText(/February|Monday|февраля/)
 })
-for (const [url, lang] of [['/', 'ru'], ['/ky/', 'ky']] as const) for (const width of [340, 390, 430])
+for (const [url, lang] of [['/put/', 'ru'], ['/ky/put/', 'ky']] as const) for (const width of [340, 390, 430])
   test(`счётчик уроков не прячется под подсказкой у первого урока: ${lang}, ${width}`, async ({page}) => {
     await page.setViewportSize({width, height: 800})
     await seed(page, {lang})

@@ -113,14 +113,17 @@ test('город задаётся при первом запуске', async ({p
   await page.getByRole('button', {name: 'Недавно в исламе'}).click()
   await page.getByRole('button', {name: /Лёгкий/}).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('link', {name: 'Аср в 14:41, через 1 ч 12 мин'})).toBeVisible()
+  await expect(page.getByText('Аср через 1 ч 12 мин', {exact: true})).toBeVisible()
 })
-test('спокойный вид: сверху время до намаза и дуга дня', async ({page}) => {
+test('спокойный вид: сверху крупно время до намаза', async ({page}) => {
   await at(page, '2026-12-21T08:29:00Z'); await service(page); await withCity(page, {look: 'calm'})
   await page.goto('/')
   await expect(page.getByText('1 ч 12 мин', {exact: true})).toBeVisible()
+  await expect(page.getByText('до намаза Аср', {exact: true})).toBeVisible()
+  await expect(page.getByText('Аср через 1 ч 12 мин')).toBeHidden()
+  await page.getByRole('link', {name: 'Время намаза'}).click()
+  await expect(page).toHaveURL('/vremya/')
   await expect(page.getByRole('img', {name: /Дуга дня/})).toBeVisible()
-  await expect(page.getByRole('link', {name: /Аср в 14:41/})).toBeHidden()
 })
 test('чужие точные координаты никуда не уходят: запрос только по городу из списка', async ({page}) => {
   const urls: string[] = []

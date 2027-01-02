@@ -39,7 +39,7 @@ test('вопрос на большом экране: крупные ответы
 })
 for (const [w, h] of [[1536, 864], [1920, 1080], [2560, 1440]] as const)
   test(`на экране ${w} страницы не едут вбок и текст растёт вместе с экраном`, async ({page}) => {
-    for (const url of ['/', '/urok/intro-02/', '/enciklopediya/', '/enciklopediya/omovenie/', '/koran/', '/koran/sura/?s=1', '/vremya/', '/namaz/', '/profil/', '/ramadan/', '/kibla/', '/zakyat/', '/dua/', '/vblizi/']) {
+    for (const url of ['/', '/put/', '/urok/intro-02/', '/enciklopediya/', '/enciklopediya/omovenie/', '/koran/', '/koran/sura/?s=1', '/vremya/', '/namaz/', '/profil/', '/ramadan/', '/kibla/', '/zakyat/', '/dua/', '/vblizi/']) {
       await open(page, url, w, h)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), url).toBeLessThanOrEqual(0)
     }

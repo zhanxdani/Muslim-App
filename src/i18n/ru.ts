@@ -16,7 +16,7 @@ const ruDate = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTi
 
 /** Все надписи интерфейса. Религиозных текстов здесь нет: они лежат в content/ и проверяются имамом. */
 export const t = {
-  nav: {label: 'Главное меню', path: 'Путь', prayer: 'Намаз', quran: 'Коран', times: 'Время', wiki: 'Статьи', profile: 'Профиль'},
+  nav: {label: 'Главное меню', today: 'Сегодня', path: 'Путь', prayer: 'Намаз', quran: 'Коран', wiki: 'Статьи', profile: 'Профиль'},
   skip: 'К содержанию',
   /** Даты и числа словами этого языка. parts: число и месяц порознь. */
   dates: {
@@ -36,6 +36,11 @@ export const t = {
     streak: (n: number) => `${count(n, 'день', 'дня', 'дней')} подряд`, xp: (n: number) => `${n} опыта`,
     begin: 'Начать урок', resume: 'Продолжить урок', go: 'Начать', goOn: 'Продолжить', review: 'Повторить пройденное', allDone: 'Все готовые уроки пройдены', allDoneText: 'Их можно повторить в любой момент. Новые уроки появятся после проверки имамом.',
     minutes: (n: number) => `${n} мин`, passed: 'пройден', soon: 'Скоро', soonTitle: 'Остальные ступени', test: 'Проверить себя', testPassed: 'Ступень пройдена', stageDone: 'Пройдена', lessonsDone: (n: number, of: number) => `${n} из ${of}`,
+  },
+  today: {
+    next: (name: string, left: string) => `${name} через ${left}`, windows: 'Отметить намазы за сегодня', soon: 'следующий', hint: 'Совершили намаз? Нажмите на его окно. Отметки видите только вы.', sunrise: (at: string) => `Восход в ${at}`,
+    enough: 'На сегодня достаточно. Дальше по желанию.', more: 'Ещё один урок', also: 'Ещё на сегодня', review: 'Вспомнить уроки', reviewText: 'Вопросы из того, что вы прошли', weak: 'Начнём с вопросов, где была ошибка', article: 'Статья дня',
+    road: (n: number, of: number) => (n ? `Пройдено ${n} из ${of} уроков` : `${count(of, 'урок', 'урока', 'уроков')}. Идите по порядку или начните с любого.`),
   },
   prayers: {fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша', witr: 'Витр'},
   qibla: {

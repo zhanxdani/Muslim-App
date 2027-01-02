@@ -1,11 +1,12 @@
 'use client'
 import Link from './Go'
+import {lessonsHome} from './from'
 import {useRef, ViewTransition, type MouseEvent, type ReactNode} from 'react'
 
 const MOVE = {right: 'go-right', left: 'go-left', in: 'open', out: 'shut', default: 'soft'}
 
 /** Экран без меню: урок, проверка ступени, намаз по шагам. */
-export function Solo({stage, closeHref = '/', closeLabel, step, total, label, tools, children}: {stage?: string; closeHref?: string; closeLabel: string; step?: number; total?: number; label?: string; tools?: ReactNode; children: ReactNode}) {
+export function Solo({stage, closeHref = lessonsHome(), closeLabel, step, total, label, tools, children}: {stage?: string; closeHref?: string; closeLabel: string; step?: number; total?: number; label?: string; tools?: ReactNode; children: ReactNode}) {
   // второе нажатие двойного касания не должно попасть в кнопку, которая только что появилась под пальцем
   const last = useRef<EventTarget>(null)
   const guard = (e: MouseEvent) => {

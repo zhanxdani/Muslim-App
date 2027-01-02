@@ -36,7 +36,7 @@ function Round({questions, books, cub, quran, again}: Props & {again: () => void
     <Solo closeLabel={t.review.close} {...(set.length ? {step: now, total: asked.of, label: t.test.progress(Math.min(now + 1, asked.of), asked.of)} : {})}>
       <div className="row head"><h1 className="kicker">{t.review.title}</h1>{set.length > 0 && <DraftBadge approved={set.every(q => q.approved)} review={null} />}</div>
       {!set.length ? (
-        <section className="card"><h2>{t.review.none}</h2><p>{t.review.noneText}</p><Link href="/" className="btn">{t.review.home}</Link></section>
+        <section className="card"><h2>{t.review.none}</h2><p>{t.review.noneText}</p><Link href="/put/" className="btn">{t.review.home}</Link></section>
       ) : end ? (
         <Finish title={t.review.done} was={end.was} cub={cub} text={<p>{t.review.score(end.right, set.length)} {end.was.xp === p.xp && t.review.limit}</p>}
           more={<button type="button" className="btn quiet" onClick={again}>{t.review.again}</button>}>

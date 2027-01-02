@@ -38,7 +38,7 @@ test('метка меню трогается сразу, не дожидаясь
   await page.goto('/')
   // переход не начнётся: видно только ответ самого меню
   await page.evaluate(() => { document.startViewTransition = (() => { throw new Error('ещё нет') }) as never })
-  await page.getByRole('navigation').getByRole('link', {name: 'Время', exact: true}).dispatchEvent('click')
+  await page.getByRole('navigation').getByRole('link', {name: 'Путь', exact: true}).dispatchEvent('click')
   expect(await page.evaluate(() => document.querySelector('.nav .here')!.getAnimations().length)).toBe(1)
 })
 test('урок раскрывается из нажатой точки и сворачивается обратно', async ({page}) => {

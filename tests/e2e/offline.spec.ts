@@ -20,7 +20,7 @@ test('после первого открытия без сети работаю�
   await timetable(context)
   await seed(page, {cityId: 72, sex: 'male'})
   await page.goto('/')
-  await expect(page.getByRole('link', {name: /Аср в 14:41/})).toBeVisible()
+  await expect(page.getByRole('checkbox', {name: /^Аср\s*14:41/})).toBeVisible()
   await stored(page)
   await context.unroute(API)
   await context.setOffline(true)

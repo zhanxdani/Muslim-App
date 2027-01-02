@@ -5,14 +5,25 @@ describe('куда едет экран', () => {
   it('вкладки едут в сторону нажатой', () => {
     expect(wayOf('/', '/koran/')).toBe('right')
     expect(wayOf('/profil/', '/namaz/')).toBe('left')
+    expect(wayOf('/put/', '/')).toBe('left')
+    expect(wayOf('/', '/put/')).toBe('right')
+    expect(wayOf('/put/', '/namaz/')).toBe('right')
+  })
+  it('«Время намаза» лежит внутри «Сегодня», а «Рамадан» внутри него', () => {
+    expect(wayOf('/', '/vremya/')).toBe('right')
     expect(wayOf('/vremya/', '/')).toBe('left')
+    expect(wayOf('/vremya/', '/ramadan/')).toBe('right')
+    expect(wayOf('/ramadan/', '/')).toBe('left')
+    expect(wayOf('/ramadan/', '/koran/')).toBe('right')
   })
   it('урок, намаз и сура раскрываются из точки нажатия и сворачиваются обратно', () => {
     expect(wayOf('/', '/urok/purity-02/')).toBe('in')
     expect(wayOf('/namaz/', '/namaz/fajr/#r1-fatiha')).toBe('in')
     expect(wayOf('/koran/', '/koran/sura/?s=2&a=255')).toBe('in')
     expect(wayOf('/', '/stupen/faith/proverka/')).toBe('in')
+    expect(wayOf('/put/', '/urok/purity-02/')).toBe('in')
     expect(wayOf('/urok/purity-02/', '/')).toBe('out')
+    expect(wayOf('/urok/purity-02/', '/put/')).toBe('out')
     expect(wayOf('/namaz/fajr/', '/namaz/')).toBe('out')
   })
   it('вглубь раздела вправо, назад к разделу влево', () => {
@@ -33,7 +44,8 @@ describe('куда едет экран', () => {
   it('«Кибла» лежит внутри «Намаза»', () => {
     expect(wayOf('/namaz/', '/kibla/')).toBe('right')
     expect(wayOf('/kibla/', '/namaz/')).toBe('left')
-    expect(wayOf('/vremya/', '/kibla/')).toBe('left')
+    expect(wayOf('/vremya/', '/kibla/')).toBe('right')
+    expect(wayOf('/kibla/', '/vremya/')).toBe('left')
     expect(wayOf('/', '/kibla/')).toBe('right')
   })
   it('«Закят» лежит внутри «Статей»', () => {
